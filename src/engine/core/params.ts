@@ -294,7 +294,7 @@ export const P = {
     phSpread: ix(`grind${n}.ph_spread`), phAmount: ix(`grind${n}.ph_amount`), phRate: ix(`grind${n}.ph_rate`), phClock: ix(`grind${n}.ph_clock`),
     phFeedback: ix(`grind${n}.ph_feedback`), phStereo: ix(`grind${n}.ph_stereo`),
     bells: [1, 2, 3, 4].map((b) => ({ type: ix(`grind${n}.bell${b}_type`), freq: ix(`grind${n}.bell${b}_freq`), gain: ix(`grind${n}.bell${b}_gain`), q: ix(`grind${n}.bell${b}_q`), range: ix(`grind${n}.bell${b}_range`), dir: ix(`grind${n}.bell${b}_dir`), vrange: ix(`grind${n}.bell${b}_vrange`) })),
-    dFreq: ix(`grind${n}.drive_freq`), dWidth: ix(`grind${n}.drive_width`), dTone: ix(`grind${n}.drive_tone`), dDyn: ix(`grind${n}.drive_dyn`),
+    dFreq: ix(`grind${n}.drive_freq`), dWidth: ix(`grind${n}.drive_width`), dTone: ix(`grind${n}.drive_tone`), dDyn: ix(`grind${n}.drive_dyn`), dAuto: ix(`grind${n}.drive_auto`),
   })),
 };
 

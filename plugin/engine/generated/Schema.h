@@ -6,7 +6,7 @@ struct ParamSpec {
   const char* id; const char* label; PType type; double min, max, def; int curve; double exponent;
   const char* unit; const char* group; const char* options; const char* describes;
 };
-constexpr int PARAM_COUNT = 1398;
+constexpr int PARAM_COUNT = 1406;
 inline const ParamSpec PARAMS[PARAM_COUNT] = {
   { "voice.polyphony", "Polyphony", PType::Int, 1, 8, 1, 0, 3, "voices", "voice", "", "1 = monophonic (legato and glide work, the bass default). 2-8 = that many notes at once, for pads, keys and chords; the oldest note is taken over when more are played." },
   { "voice.legato", "Legato", PType::Bool, 0, 1, 0, 0, 3, "", "voice", "", "On: overlapping notes slide without retriggering the envelopes (303-style). Off: every note retriggers." },
@@ -1406,5 +1406,13 @@ inline const ParamSpec PARAMS[PARAM_COUNT] = {
   { "dist.band_width", "Drive width", PType::Float, 0.5, 9, 9, 0, 3, "oct", "dist", "", "How wide the drive's band is, in octaves: narrow drives one area, 9 the whole sound." },
   { "dist.dyn", "Drive dynamics", PType::Float, 0, 1, 0.5, 0, 3, "", "dist", "", "How much of the playing's dynamics survives the drive: low is squashed flat and dense, high keeps every swell and accent." },
   { "dist.output", "Drive output", PType::Float, -24, 12, 0, 0, 3, "dB", "dist", "", "The drive's output level. The drive is pushed hot (more Drive is louder and denser); turn this down to bring the level back." },
+  { "grind1.drive_auto", "Grind 1 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind1", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind2.drive_auto", "Grind 2 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind2", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind3.drive_auto", "Grind 3 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind3", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind4.drive_auto", "Grind 4 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind4", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind5.drive_auto", "Grind 5 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind5", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind6.drive_auto", "Grind 6 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind6", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind7.drive_auto", "Grind 7 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind7", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
+  { "grind8.drive_auto", "Grind 8 drive auto gain", PType::Bool, 0, 1, 0, 0, 3, "", "grind8", "", "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot." },
 };
 } // namespace lt

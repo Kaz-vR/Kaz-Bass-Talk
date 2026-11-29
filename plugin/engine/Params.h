@@ -167,7 +167,7 @@ struct ParamIndex {
   struct Slot { int src, dst, amt, on; };
   struct Eq { int type, freq, gain, q; };
   struct Bell { int type, freq, gain, q, range, dir, vrange; };
-  struct GrindStage { int on, filter, freq, range, rate, clock, width, depth, dtype, drive, mix, filterOn, driveOn, dFreq, dWidth, dTone, dDyn, fLevel, dLevel, eqOn, eqLevel, eqScale, eqCount; Eq eq[4]; Bell bells[4]; int bellLink, bellCount, phOn, phLevel, phNotches, phCenter, phSpread, phAmount, phRate, phClock, phFeedback, phStereo; };
+  struct GrindStage { int on, filter, freq, range, rate, clock, width, depth, dtype, drive, mix, filterOn, driveOn, dFreq, dWidth, dTone, dDyn, fLevel, dLevel, eqOn, eqLevel, eqScale, eqCount; Eq eq[4]; Bell bells[4]; int bellLink, bellCount, dAuto, phOn, phLevel, phNotches, phCenter, phSpread, phAmount, phRate, phClock, phFeedback, phStereo; };
   int legato, glide, octave, velocity, analog;
   Osc osc[2];
   int strTone, strDecay, accent, ampBend[3], modBend[3], chorusMode;
@@ -295,6 +295,7 @@ struct ParamIndex {
         const std::string bl = g + "bell" + std::to_string(b + 1) + "_";
         grind[n].bellLink = ix(g + "bell_link");
         grind[n].bellCount = ix(g + "bell_count");
+        grind[n].dAuto = ix(g + "drive_auto");
         grind[n].phOn = ix(g + "phaser_on");
         grind[n].phLevel = ix(g + "phaser_level");
         grind[n].phNotches = ix(g + "ph_notches");

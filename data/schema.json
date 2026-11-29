@@ -30957,6 +30957,70 @@
       "unit": "dB",
       "group": "dist",
       "describes": "The drive's output level. The drive is pushed hot (more Drive is louder and denser); turn this down to bring the level back."
+    },
+    {
+      "id": "grind1.drive_auto",
+      "label": "Grind 1 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind1",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind2.drive_auto",
+      "label": "Grind 2 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind2",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind3.drive_auto",
+      "label": "Grind 3 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind3",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind4.drive_auto",
+      "label": "Grind 4 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind4",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind5.drive_auto",
+      "label": "Grind 5 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind5",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind6.drive_auto",
+      "label": "Grind 6 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind6",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind7.drive_auto",
+      "label": "Grind 7 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind7",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "grind8.drive_auto",
+      "label": "Grind 8 drive auto gain",
+      "type": "bool",
+      "default": false,
+      "group": "grind8",
+      "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
     }
   ]
 }
