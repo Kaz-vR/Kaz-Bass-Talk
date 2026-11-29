@@ -425,9 +425,12 @@ class Synth {
         r += texR;
       }
       // RUIN → DRIVE → bitcrusher → tape on everything together (Bus.h); the sub waits as long
+      const int tp = tapPos;
+      taps[0][(size_t)tp] = (float)(0.5 * (l + r));
       bus.process(l, r);
       l = bus.l;
       r = bus.r;
+      for (int k = 0; k < 10; k++) taps[(size_t)(1 + k)][(size_t)tp] = (float)bus.tap[k];
       {
         const int p = subWaitPos;
         subWait[p] = sub;
@@ -441,6 +444,7 @@ class Synth {
         l = ott.l;
         r = ott.r;
       }
+      taps[11][(size_t)tp] = (float)(0.5 * (l + r));
       if (!direct && texThru) {  // NOISE THRU: after RUIN's OTT, still into the effects
         l += texL;
         r += texR;
@@ -528,6 +532,8 @@ class Synth {
       postDcYR = yr;
       outL[n] = (float)yl;
       outR[n] = (float)yr;
+      taps[12][(size_t)tp] = (float)(0.5 * (yl + yr));
+      tapPos = (tp + 1) & (TAP_LEN - 1);
       const double a = std::fabs(yl) > std::fabs(yr) ? std::fabs(yl) : std::fabs(yr);
       if (a > pk) pk = a;
       if (a > overPeak) overPeak = a;
@@ -1014,6 +1020,14 @@ class Synth {
  public:
   // for the page: [0] how many dials are moved, then index x 4096 + position (as synth.ts)
   std::array<double, 1 + LIVE_DIALS> liveDials{};
+  /**
+   * The RUIN page's taps (display only, nothing on the audio thread reads them), as synth.ts: (L + R) / 2 at
+   * 0 the chain's input, 1-2 the input again, 3-10 after boxes 1-8, 11 after RUIN's OTT, 12 the output;
+   * a ring of the newest TAP_LEN samples each, `tapPos` the next write.
+   */
+  static constexpr int TAP_LEN = 1024;
+  std::array<std::array<float, TAP_LEN>, 13> taps{};
+  int tapPos = 0;
  private:
   int monSolo = 0, monMute = 0;
   double smoothCoef = 0, duckGain = 1, duckStep = 0;

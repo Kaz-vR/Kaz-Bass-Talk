@@ -916,40 +916,15 @@ class Grind {
     }
   }
 
-  void process(double inL, double inR) {
-    double lowL = 0, lowR = 0, L = inL, R = inR;
-    if (lcOn) {
-      lowL = split[1].process(split[0].process(inL));
-      L = split[3].process(split[2].process(inL));
-      lowR = split[5].process(split[4].process(inR));
-      R = split[7].process(split[6].process(inR));
-    }
-    const int pos = combPos;
-    for (int i = 0; i < GRIND_STAGES; i++) {
-      GrindStage& s = stages[i];
-      if (!s.on) continue;
-      s.g += s.gStep;
-      if (s.ftype == GF_COMB) s.delay += s.delayStep;
-      else if (s.ftype == GF_BELLS)
-        for (int b = 0; b < GRIND_BELLS; b++) {
-          s.bG[b] += s.bGStep[b];
-          if (s.bT[b] == BT_COMB) s.bDelay[b] += s.bDelayStep[b];
-        }
-      if (s.phOn)
-        for (int j = 0; j < s.phN; j++) {
-          s.phG[j] += s.phGStep[j];
-          s.phG[PH_MAX + j] += s.phGStep[PH_MAX + j];
-        }
-    }
-    // the eight boxes in their order: each holds filter n, drive n or nothing
-    for (int k = 0; k < GRIND_SLOTS; k++) {
-      const int v = slots[k];
-      if (v <= 0) continue;
+  /** One box of the chain (box k) on one stereo sample. */
+  void boxStep(int k, double& L, double& R, int pos) {
+    const int v = slots[k];
+    if (v <= 0) return;
       // 1-8 filter 1-8, 9-16 drive 1-8, 17-24 EQ 1-8
       const int kind = (v - 1) / GRIND_STAGES;
       const bool drive = kind == 1;
       GrindStage& s = stages[(v - 1) % GRIND_STAGES];
-      if (!s.on || !(kind == 0 ? s.filterOn : kind == 1 ? s.driveOn : kind == 2 ? s.eqOn : s.phOn)) continue;
+      if (!s.on || !(kind == 0 ? s.filterOn : kind == 1 ? s.driveOn : kind == 2 ? s.eqOn : s.phOn)) return;
       if (kind == 3) {
         L = s.phaser(L, 0);
         R = s.phaser(R, 1);
@@ -1010,6 +985,39 @@ class Grind {
         L = ox.l;
         R = ox.r;
       }
+      }
+
+  void process(double inL, double inR) {
+    double lowL = 0, lowR = 0, L = inL, R = inR;
+    if (lcOn) {
+      lowL = split[1].process(split[0].process(inL));
+      L = split[3].process(split[2].process(inL));
+      lowR = split[5].process(split[4].process(inR));
+      R = split[7].process(split[6].process(inR));
+    }
+    // the RUIN page's taps (display only): the chain's input twice (where SAT and PRE OTT were), then after each box
+    tap[0] = tap[1] = 0.5 * (L + R);
+    const int pos = combPos;
+    for (int i = 0; i < GRIND_STAGES; i++) {
+      GrindStage& s = stages[i];
+      if (!s.on) continue;
+      s.g += s.gStep;
+      if (s.ftype == GF_COMB) s.delay += s.delayStep;
+      else if (s.ftype == GF_BELLS)
+        for (int b = 0; b < GRIND_BELLS; b++) {
+          s.bG[b] += s.bGStep[b];
+          if (s.bT[b] == BT_COMB) s.bDelay[b] += s.bDelayStep[b];
+        }
+      if (s.phOn)
+        for (int j = 0; j < s.phN; j++) {
+          s.phG[j] += s.phGStep[j];
+          s.phG[PH_MAX + j] += s.phGStep[PH_MAX + j];
+        }
+    }
+    // the eight boxes in their order: each holds filter n, drive n or nothing
+    for (int k = 0; k < GRIND_SLOTS; k++) {
+      boxStep(k, L, R, pos);
+      tap[2 + k] = 0.5 * (L + R);
     }
     combPos = (pos + 1) & (GRIND_COMB_LEN - 1);
     dcY[0] = L - dcX[0] + dcR * dcY[0];
@@ -1029,6 +1037,12 @@ class Grind {
   Biquad split[8];
   double dcX[2] = {}, dcY[2] = {}, dcR = 0.999;
   double autoK = 1e-4;
+
+public:
+  /** The RUIN page's taps (display only, nothing on the audio thread reads them): (L + R) / 2 at the chain's input (0, 1) and after each box (2 + k), as grind.ts. */
+  double tap[2 + GRIND_SLOTS] = {};
+
+private:
   double outGain = 1;
 };
 

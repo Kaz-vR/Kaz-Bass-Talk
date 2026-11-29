@@ -16,6 +16,8 @@ class DirtBus {
  public:
   Grind grind;
   bool grindOn = false;
+  /** The RUIN page's taps at the base rate (the two oversampled samples averaged), see Grind::tap; as bus.ts. */
+  double tap[10] = {};
   double l = 0, r = 0;
 
   DirtBus(double fs, Rng& rng) : grind(rng), tape(fs) {}
@@ -67,6 +69,7 @@ class DirtBus {
   }
 
   void process(double L, double R) {
+    for (double& t : tap) t = 0;
     upL.process(L);
     upR.process(R);
     nonlinear(upL.out0, upR.out0, 0);
@@ -117,6 +120,10 @@ class DirtBus {
       grind.process(L, R);
       L = grind.l;
       R = grind.r;
+      for (int k = 0; k < 10; k++) tap[k] += 0.5 * grind.tap[k];
+    } else {
+      const double m = 0.25 * (L + R);
+      for (int k = 0; k < 10; k++) tap[k] += m;
     }
     if (distOn) {
       double lowL = 0, lowR = 0, hl = L, hr = R;
