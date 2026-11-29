@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "UiHost.h"
 #include <BinaryData.h>
 
 namespace {
@@ -72,6 +73,24 @@ LowTalkProcessor::LowTalkProcessor()
   mpeParam = apvts.getRawParameterValue(MPE_ID);
   loadPresets();
   if (!presets.empty()) setCurrentProgram(0);
+  // Build the window's page in the background a moment after loading (not at once: a host scanning plugins
+  // makes and drops instances quickly), so the window opens instantly the first time too.
+  startTimer(1500);
+}
+
+LowTalkProcessor::~LowTalkProcessor() {
+  stopTimer();
+  uiHost.reset();
+}
+
+void LowTalkProcessor::timerCallback() {
+  stopTimer();
+  ui();
+}
+
+UiHost& LowTalkProcessor::ui() {
+  if (!uiHost) uiHost = std::make_unique<UiHost>(*this);
+  return *uiHost;
 }
 
 void LowTalkProcessor::loadPresets() {
@@ -234,6 +253,18 @@ void LowTalkProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     for (int g = 0; g < 8; g++) live[(size_t)k++].store((float)synth->livePhaser[(size_t)g]);
     // 40-63: the dials the LFOs move (count, then index x 4096 + position)
     for (int d = 0; d < 1 + lt::LIVE_DIALS; d++) live[(size_t)k++].store((float)synth->liveDials[(size_t)d]);
+  }
+
+  // RUIN's taps, while the window's RUIN page shows them.
+  if (ruinWanted.load(std::memory_order_relaxed)) {
+    const int n = std::min(frames, lt::Synth::TAP_LEN), end = synth->tapPos;
+    int tp = tapsPos.load(std::memory_order_relaxed);
+    for (int i = 0; i < n; i++) {
+      const size_t src = (size_t)((end - n + i) & (lt::Synth::TAP_LEN - 1));
+      for (int k = 0; k < TAP_COUNT; k++) taps[(size_t)k][(size_t)tp] = synth->taps[(size_t)k][src];
+      tp = (tp + 1) & (TAP_SIZE - 1);
+    }
+    tapsPos.store(tp, std::memory_order_release);
   }
 
   // Feed the window's scope and meter.
