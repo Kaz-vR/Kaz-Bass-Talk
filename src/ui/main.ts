@@ -12,6 +12,7 @@ import { initMidi } from './midi';
 import { ParamsPanel } from './params-panel';
 import { Scope } from './scope';
 import { SynthView, type PresetSource } from './synth-view';
+import { primeTextures } from './texture-cache';
 import { installDropdowns } from './dropdown';
 import { UndoHistory } from '../history/undo';
 import builtInUser from '../../data/user-sounds.json';
@@ -113,6 +114,8 @@ const panel = new ParamsPanel(
   (solo, mute) => host?.monitor(solo, mute),
 );
 
+// The worn textures, painted once and kept (texture-cache.ts): read back before the page is built.
+await primeTextures();
 // The new synth page on top; the gear opens the full parameter view under it. Both edit the same patch.
 const synth = new SynthView($('synth-v2'), (id, value) => {
   noteEdit(id, value);
@@ -596,5 +599,7 @@ function startPlugin(): void {
   synth.setLiveDials(() => ph.liveDials());
   synth.setLiveLfos(() => ph.liveLfos());
   synth.setLiveGrind(() => ph.liveGrind());
+  // RUIN's meters and spectra: the plugin sends each point of the chain while the page shows them
+  synth.setRuinTaps(() => ph.ruinTaps());
 }
 if (inPlugin()) startPlugin();

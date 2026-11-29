@@ -8,6 +8,7 @@ import { fromNormalized, getParam, params, toNormalized, type ParamValue, type P
 import { formatValue } from './params-panel';
 import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage } from './ruin-recipes';
 import { corrosionTexture, frameTexture, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
+import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
 import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
 import { BELL_ARCHETYPES, type BellArchetype, rollBells } from './bells-roll';
@@ -6061,18 +6062,20 @@ export class SynthView {
 
   /** The header's scene (code-drawn for now; a painted image can replace it). */
   private build(): void {
-    this.page.style.setProperty('--dust', `url(${panelTexture()})`);
+    // (painted once and kept: texture-cache.ts)
+    const tex = cachedTexture;
+    this.page.style.setProperty('--dust', `url(${tex('dust', () => panelTexture())})`);
     // RUIN's boxes have other proportions: their own surface at their own size (2x), so the grain isn't stretched
-    this.page.style.setProperty('--dust-node', `url(${panelTexture(294, 300, 6)})`);
-    this.page.style.setProperty('--dust-wide', `url(${panelTexture(1194, 592, 7)})`);
-    this.page.style.setProperty('--light-grain', `url(${lightGrain()})`);
+    this.page.style.setProperty('--dust-node', `url(${tex('dust-node', () => panelTexture(294, 300, 6))})`);
+    this.page.style.setProperty('--dust-wide', `url(${tex('dust-wide', () => panelTexture(1194, 592, 7))})`);
+    this.page.style.setProperty('--light-grain', `url(${tex('light-grain', () => lightGrain())})`);
     // the frame behind the boxes, also round the page (the wrapper is outside this element, so it goes on the root)
-    document.documentElement.style.setProperty('--frame', `url(${frameTexture()})`);
-    this.page.style.setProperty('--corrosion', `url(${corrosionTexture()})`);
-    this.page.style.setProperty('--logo-wear', `url(${logoWear()})`);
-    this.page.style.setProperty('--wood-l', `url(${woodTexture('l')})`);
-    this.page.style.setProperty('--wood-r', `url(${woodTexture('r')})`);
-    this.page.style.setProperty('--key-grime', `url(${keyGrime()})`);
+    document.documentElement.style.setProperty('--frame', `url(${tex('frame', () => frameTexture())})`);
+    this.page.style.setProperty('--corrosion', `url(${tex('corrosion', () => corrosionTexture())})`);
+    this.page.style.setProperty('--logo-wear', `url(${tex('logo-wear', () => logoWear())})`);
+    this.page.style.setProperty('--wood-l', `url(${tex('wood-l', () => woodTexture('l'))})`);
+    this.page.style.setProperty('--wood-r', `url(${tex('wood-r', () => woodTexture('r'))})`);
+    this.page.style.setProperty('--key-grime', `url(${tex('key-grime', () => keyGrime())})`);
     const tabs = h('div', 'v2-tabs');
     for (const [t, ready] of [['OSC', true], ['LFO', true], ['RUIN', true], ['FX', true], ['PRESETS', true]] as const) {
       const b = h('button', 'tab' + (t === 'OSC' ? ' on' : ''), t);
