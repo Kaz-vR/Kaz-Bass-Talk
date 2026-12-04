@@ -1,6 +1,6 @@
 # Software UI reference library
 
-Our own hand-picked library of 60 software and instrument interfaces, the software twin of the website library in
+Our own hand-picked library of 62 software and instrument interfaces, the software twin of the website library in
 `references/` (owner's call). Use it for every synth UI decision, before relying on taste. **Read `RULES.md` first**:
 it sums up what the best of these share and how RUIN-1 should use it.
 
@@ -56,6 +56,8 @@ The genre: knobs, displays, dense panels, modulation. The most weight on how con
 - [Native Instruments Massive X](massive-x/DESIGN.md) (4 shots): Dense, dark, modular routing with a big tab structure
 - [Spectrasonics Omnisphere](omnisphere/DESIGN.md) (4 shots): A deep cinematic synth with layered pages and hardware-like panels
 - [Arturia Mini V](arturia-mini-v/DESIGN.md) (3 shots): A Minimoog recreation: wood, metal and real knobs on screen
+- [iZotope Ozone 12](ozone/DESIGN.md) (3 shots): Owner's pick (4 Dec): a dark, calm mastering suite: big spectrum displays, module cards, thin strokes, one accent
+- [oeksound Soothe](soothe/DESIGN.md) (2 shots): Owner's pick (4 Dec): near-monochrome, a huge live spectrum as the whole interface, almost no controls
 
 ## Hardware that feels expensive
 Materials, real skeuomorphism, light on dark objects.
@@ -98,19 +100,19 @@ How many controls stay calm on one page.
 - [SideFX Houdini](houdini/DESIGN.md) (2 shots): Deep technical software with clear parameter panels
 
 ## By tag
-- `dark` (25): hasselblad-phocus, apple-final-cut, serum-2, fabfilter-pro-q, minimal-audio-current, massive-x, omnisphere, elektron-digitone, eventide-h90, elektron-syntakt, erica-synths, output-portal, heavyocity-damage, ni-straylight, slate-ash, glitchmachines, davinci-resolve, bitwig, resolume, pixelmator-pro, cubase, linear, capture-one, max, houdini
+- `dark` (26): hasselblad-phocus, apple-final-cut, serum-2, fabfilter-pro-q, minimal-audio-current, massive-x, omnisphere, elektron-digitone, eventide-h90, elektron-syntakt, erica-synths, output-portal, heavyocity-damage, ni-straylight, slate-ash, glitchmachines, davinci-resolve, bitwig, resolume, pixelmator-pro, cubase, linear, capture-one, max, houdini, ozone
 - `synth` (25): te-op1, te-opxy, apple-logic-pro, te-op1-guide, te-opxy-guide, uhe-diva, uhe-zebra, uhe-repro, serum-2, surge-xt, phase-plant, pigments, arturia-v-collection, minimal-audio-current, output-arcade, massive-x, omnisphere, arturia-mini-v, moog-one, elektron-digitone, buchla, make-noise, elektron-syntakt, erica-synths, ni-straylight
 - `hardware` (17): hasselblad-x2d, hasselblad-x2d-ii, te-op1, te-opxy, te-ep133, te-opz, te-tx6, moog-one, elektron-digitone, buchla, make-noise, eventide-h90, elektron-syntakt, polyend-tracker, dirtywave-m8, erica-synths, ableton-push
+- `displays` (16): te-op1, te-opxy, te-op1-guide, te-opxy-guide, serum-2, pigments, fabfilter-pro-q, fabfilter-saturn, elektron-digitone, eventide-h90, elektron-syntakt, polyend-tracker, dirtywave-m8, ableton-push, ozone, soothe
 - `siren` (15): hasselblad-phocus, hasselblad-x2d, hasselblad-x2d-ii, te-op1, te-opxy, te-ep133, te-ep-sample-tool, te-opz, te-tx6, apple-logic-pro, te-op1-guide, apple-final-cut, te-opxy-guide, leica-fotos, pixelmator-pro
 - `dense` (15): hasselblad-phocus, te-tx6, apple-logic-pro, apple-final-cut, uhe-zebra, surge-xt, massive-x, omnisphere, dirtywave-m8, davinci-resolve, ableton-live, resolume, cubase, capture-one, houdini
-- `displays` (14): te-op1, te-opxy, te-op1-guide, te-opxy-guide, serum-2, pigments, fabfilter-pro-q, fabfilter-saturn, elektron-digitone, eventide-h90, elektron-syntakt, polyend-tracker, dirtywave-m8, ableton-push
-- `plugin` (10): fabfilter-pro-q, fabfilter-saturn, soundtoys-decapitator, baby-audio, valhalla, output-portal, goodhertz, glitchmachines, arturia-mello-fi, xln-rc20
+- `plugin` (12): fabfilter-pro-q, fabfilter-saturn, soundtoys-decapitator, baby-audio, valhalla, output-portal, goodhertz, glitchmachines, arturia-mello-fi, xln-rc20, ozone, soothe
 - `pro` (10): davinci-resolve, ableton-live, bitwig, resolume, pixelmator-pro, cubase, linear, capture-one, max, houdini
 - `software` (9): hasselblad-phocus, te-ep-sample-tool, te-opz, apple-logic-pro, apple-final-cut, leica-fotos, davinci-resolve, pixelmator-pro, linear
 - `lorn` (9): erica-synths, output-portal, heavyocity-damage, ni-straylight, slate-ash, goodhertz, glitchmachines, arturia-mello-fi, xln-rc20
+- `minimal` (8): hasselblad-x2d, hasselblad-x2d-ii, te-ep-sample-tool, leica-fotos, valhalla, polyend-tracker, linear, soothe
+- `modules` (8): uhe-diva, uhe-zebra, phase-plant, moog-one, buchla, xln-rc20, max, ozone
 - `modulation` (8): uhe-zebra, serum-2, surge-xt, phase-plant, pigments, minimal-audio-current, massive-x, bitwig
-- `minimal` (7): hasselblad-x2d, hasselblad-x2d-ii, te-ep-sample-tool, leica-fotos, valhalla, polyend-tracker, linear
-- `modules` (7): uhe-diva, uhe-zebra, phase-plant, moog-one, buchla, xln-rc20, max
 - `skeuo` (6): uhe-diva, uhe-repro, arturia-v-collection, soundtoys-decapitator, arturia-mini-v, arturia-mello-fi
 - `flat` (6): surge-xt, phase-plant, fabfilter-pro-q, valhalla, minimal-audio-current, ableton-live
 - `materials` (5): te-tx6, uhe-repro, arturia-v-collection, arturia-mini-v, moog-one
