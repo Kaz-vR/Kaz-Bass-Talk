@@ -1,5 +1,5 @@
 /**
- * The OSC page laid out on the owner's Grid Kid layout (26 Nov): a fixed 1914 x 1032 canvas, black gutters,
+ * The OSC page laid out on the owner's Grid Kid layout (26 Nov): a fixed 1877.26 x 1012.18 canvas, black gutters (5 px between boxes, 10 px to the wood),
  * every box on the exact px of the layout, 20 px (2 boxes) between and round the controls.
  *
  * Nothing here draws anything new: it moves and resizes the elements the page already has, at their own size
@@ -11,16 +11,16 @@ type Rect = [number, number, number, number];
 
 /** screen px per design px: the header strip (1711.04 px wide in the layout) is the old 1200 px page */
 export const GRID_SCALE = 1711.04 / 1200;
-export const GRID_W = 1914;
-export const GRID_H = 1032;
+export const GRID_W = 1877.26;
+export const GRID_H = 1012.18;
 
 /** the layout's boxes as the page uses them (Grid Kid, unrounded values) */
 const BOX: Record<number, Rect> = {
-  5: [0, 0, 81.97, 1032.18], 6: [102.46, 0, 1711.04, 103.35], 9: [1833.99, 0, 80.01, 1032.18],
-  11: [102.46, 113.35, 420.07, 310.06], 12: [532.78, 113.35, 420.07, 310.06], 13: [963.1, 113.35, 420.07, 310.06], 14: [1393.42, 113.35, 420.07, 310.06],
-  15: [102.46, 433.41, 420.07, 310.06], 17: [532.78, 433.41, 420.07, 310.06], 37: [963.1, 433.41, 420.07, 310.06], 38: [974.15, 444.48, 397.97, 287.91],
-  39: [1393.42, 433.41, 420.07, 310.06], 40: [102.46, 753.47, 1711.04, 62.01], 42: [102.46, 825.48, 420.07, 206.7], 43: [102.46, 825.48, 280.05, 206.7],
-  44: [385.3, 825.48, 1428.19, 206.7],
+  5: [0, 0, 81.97, 1012.18], 6: [91.97, 0, 1695.28, 103.35], 9: [1797.25, 0, 80.01, 1012.18],
+  11: [91.97, 108.35, 420.07, 310.06], 12: [517.04, 108.35, 420.07, 310.06], 13: [942.11, 108.35, 420.07, 310.06], 14: [1367.18, 108.35, 420.07, 310.06],
+  15: [91.97, 423.41, 420.07, 310.06], 17: [517.04, 423.41, 420.07, 310.06], 37: [942.11, 423.41, 420.07, 310.06], 38: [953.16, 434.48, 397.97, 287.91],
+  39: [1367.18, 423.41, 420.07, 310.06], 40: [91.97, 738.47, 1695.28, 62.01], 42: [91.97, 805.48, 420.07, 206.7], 43: [91.97, 805.48, 280.05, 206.7],
+  44: [374.81, 805.48, 1412.44, 206.7],
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
@@ -289,7 +289,7 @@ export class OscGrid {
     { const b = q('.v2-bottom', page); put(b, R(40)); b.style.alignItems = 'center'; }
     {
       const ks = q('.kb-strip', page), r42 = R(42);
-      put(ks, r42); Object.assign(ks.style, { display: 'block', padding: '0', width: `${d(1711.04)}px` });
+      put(ks, r42); Object.assign(ks.style, { display: 'block', padding: '0', width: `${d(1695.28)}px` });
       const org: [number, number] = [r42[0], r42[1]], cl = ks.clientLeft;
       const side = q('.kb-side', ks), r43 = R(43);
       put(side, r43, org, cl); Object.assign(side.style, { padding: '0', display: 'block' });
