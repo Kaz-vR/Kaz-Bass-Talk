@@ -25,8 +25,11 @@ const BOX: Record<number, Rect> = {
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
 
-// ring and power symbol in ONE image (centre 12,12): they are drawn by the same rasteriser at the same scale, so the symbol can never sit off the ring's centre.
-const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round'><circle cx='12' cy='12' r='11.1' stroke-width='1.8'/><g transform='translate(12 12) scale(.68) translate(-12 -11.5)' stroke-width='2.6'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></g></svg>";
+
+// the power switch as a pill toggle (owner's pick, 4 Dec, from the look tests): off = an outlined pill with the
+// knob at the left, on = a filled pill with the knob cut out at the right
+const SVG_PILL_OFF = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'><rect x='1.5' y='6' width='21' height='12' rx='6' stroke-width='1.5'/><circle cx='8' cy='12' r='3.2' fill='black' stroke='none'/></svg>";
+const SVG_PILL_ON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' fill='black' d='M7.5 6h9a6 6 0 0 1 0 12h-9a6 6 0 0 1 0-12zM16 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2z'/></svg>";
 
 const SVG_CARET = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='black' stroke-width='1.5'/></svg>";
 
@@ -59,10 +62,10 @@ const CSS = `
 .c.ob:not(.is-off) .chip-val { color: #e4e4e8 !important; }
 .c.ob.is-off .chip-val { color: #76767c !important; }
 .gk-led:not(.route) .lbl { font-size: ${d(11)}px !important; letter-spacing: ${d(2)}px !important; }
-.v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; background: #101011 !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.9) !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
+.v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
 .v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
-.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #46464c; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/100% 100% no-repeat; }
-.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); }
+.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_PILL_OFF}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_PILL_OFF}") center/100% 100% no-repeat; }
+.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); -webkit-mask-image: url("data:image/svg+xml;utf8,${SVG_PILL_ON}"); mask-image: url("data:image/svg+xml;utf8,${SVG_PILL_ON}"); }
 `;
 
 export class OscGrid {
