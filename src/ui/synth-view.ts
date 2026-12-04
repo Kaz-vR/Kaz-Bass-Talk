@@ -89,23 +89,13 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: (No
 /** A crisp canvas of a given CSS size. */
 function canvas(w: number, hgt: number, cls = ''): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = h('canvas', cls);
-  // drawn at the size it is shown at: the OSC page is scaled by GRID_SCALE, so a canvas drawn at the screen's pixel ratio alone is stretched (soft)
-  const dpr = Math.min(3, (window.devicePixelRatio || 1) * GRID_SCALE);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
   c.width = Math.round(w * dpr);
   c.height = Math.round(hgt * dpr);
   c.style.width = `${w}px`;
   c.style.height = `${hgt}px`;
   const g = c.getContext('2d')!;
   g.scale(dpr, dpr);
-  // strokes of 0.5 px and up land on whole screen pixels at the page's scale (no 1.43 px lines)
-  const lw = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'lineWidth');
-  if (lw?.set && lw.get) {
-    Object.defineProperty(g, 'lineWidth', {
-      configurable: true,
-      get: () => lw.get!.call(g) as number,
-      set: (v: number) => lw.set!.call(g, v >= 0.5 ? Math.max(1, Math.round(v * GRID_SCALE)) / GRID_SCALE : v),
-    });
-  }
   return [c, g];
 }
 

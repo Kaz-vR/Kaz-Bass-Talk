@@ -26,7 +26,7 @@ const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope
 type PanelKey = keyof typeof PANELS;
 
 // ring and power symbol in ONE image (centre 12,12): they are drawn by the same rasteriser at the same scale, so the symbol can never sit off the ring's centre.
-const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round'><circle cx='12' cy='12' r='11' stroke-width='2.4'/><g transform='translate(12 12) scale(.68) translate(-12 -11.5)' stroke-width='3.5'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></g></svg>";
+const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round'><circle cx='12' cy='12' r='11.1' stroke-width='1.8'/><g transform='translate(12 12) scale(.68) translate(-12 -11.5)' stroke-width='2.6'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></g></svg>";
 
 const d = (v: number): number => v / GRID_SCALE;
 const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T => {
@@ -104,42 +104,6 @@ export class OscGrid {
     this.styleEl = null;
   }
 
-
-  /**
-   * One type scale, one grey scale and whole-pixel lines for the OSC page (measured: 5 font sizes with fractional px and
-   * letter-spacing, 4 greys on the labels, 1.43 px borders). Done on the screen's pixel, the page's scale being GRID_SCALE.
-   * Every touched style is in `scope()`, so `leave()` puts it back.
-   */
-  private tidy(osc: HTMLElement): void {
-    const S = GRID_SCALE;
-    const set = (el: HTMLElement, k: string, v: string): void => el.style.setProperty(k, v, 'important');
-    const grey = (rgb: string): number => (rgb.match(/\d+/g) ?? ['200']).slice(0, 3).map(Number).reduce((a, b) => a + b, 0) / 3;
-    const done = new Set<HTMLElement>();
-    const w = document.createTreeWalker(osc, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const el = n.parentElement;
-      if (!el || done.has(el) || !n.textContent?.trim() || el.getBoundingClientRect().width === 0) continue;
-      done.add(el);
-      const cs = getComputedStyle(el), px = parseFloat(cs.fontSize) * S;
-      const big = px >= 14.5;
-      // sizes: 16 (titles, values) and 12 (labels, small readouts); spacing 6 / 2 (titles) / 0 (numbers)
-      set(el, 'font-size', `${(big ? 16 : 12) / S}px`);
-      const ls = parseFloat(cs.letterSpacing) * S || 0;
-      set(el, 'letter-spacing', `${(big ? (ls > 3 ? 6 : 0) : 2) / S}px`);
-      // greys: bright 220 (titles, values, lit), mid 168 (labels), dim 100 (off, unlit)
-      const g = grey(cs.color);
-      if (cs.color.match(/\d+/g)?.slice(0, 3).every((v, _i, a) => Math.abs(+v - +a[0]) < 8)) {
-        const v = g >= 190 ? 220 : g >= 140 ? 168 : 100;
-        set(el, 'color', `rgb(${v},${v},${v + 4})`);
-      }
-    }
-    // borders and chips on whole pixels
-    for (const el of [osc, ...qa('*', osc)]) {
-      const cs = getComputedStyle(el), bw = parseFloat(cs.borderTopWidth) * S;
-      if (bw > 0 && cs.borderTopStyle !== 'none') set(el, 'border-width', `${(bw > 2 ? 2 : 1) / S}px`);
-    }
-  }
-
   private ac(el: HTMLElement, ...cls: string[]): void {
     for (const c of cls) if (!el.classList.contains(c)) { el.classList.add(c); this.added.push([el, c]); }
   }
@@ -156,7 +120,6 @@ export class OscGrid {
 
     const R = (i: number): Rect => BOX[i];
     const S = GRID_SCALE;
-    this.tidy(osc);
     const put = (el: HTMLElement, r: (number | null)[], org: [number, number] = [0, 0], cl = 0): void => {
       const st = el.style;
       st.position = 'absolute'; st.margin = '0'; st.boxSizing = 'border-box'; st.right = 'auto'; st.bottom = 'auto';
