@@ -26,10 +26,10 @@ const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope
 type PanelKey = keyof typeof PANELS;
 
 
-// the power switch as a pill toggle (owner's pick, 4 Dec, from the look tests): off = an outlined pill with the
-// knob at the left, on = a filled pill with the knob cut out at the right
-const SVG_PILL_OFF = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'><rect x='1.5' y='6' width='21' height='12' rx='6' stroke-width='1.5'/><circle cx='8' cy='12' r='3.2' fill='black' stroke='none'/></svg>";
-const SVG_PILL_ON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' fill='black' d='M7.5 6h9a6 6 0 0 1 0 12h-9a6 6 0 0 1 0-12zM16 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0-7.2z'/></svg>";
+// the power switch as a square (owner's pick, 4 Dec, from the look tests): off = an outlined rounded square,
+// on = the same square with a filled square inside
+const SVG_SQ_OFF = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'><rect x='2' y='2' width='20' height='20' rx='4' stroke-width='1.6'/></svg>";
+const SVG_SQ_ON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'><rect x='2' y='2' width='20' height='20' rx='4' stroke-width='1.6'/><rect x='7.5' y='7.5' width='9' height='9' rx='1.5' fill='black' stroke='none'/></svg>";
 
 const SVG_CARET = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='black' stroke-width='1.5'/></svg>";
 
@@ -64,8 +64,8 @@ const CSS = `
 .gk-led:not(.route) .lbl { font-size: ${d(11)}px !important; letter-spacing: ${d(2)}px !important; }
 .v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
 .v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
-.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_PILL_OFF}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_PILL_OFF}") center/100% 100% no-repeat; }
-.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); -webkit-mask-image: url("data:image/svg+xml;utf8,${SVG_PILL_ON}"); mask-image: url("data:image/svg+xml;utf8,${SVG_PILL_ON}"); }
+.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_SQ_OFF}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_SQ_OFF}") center/100% 100% no-repeat; }
+.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); -webkit-mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); }
 `;
 
 export class OscGrid {
