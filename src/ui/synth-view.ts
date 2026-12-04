@@ -4105,16 +4105,22 @@ export class SynthView {
 
     // PITCH SHIFTER (owner's call, 27 Nov, in the delay's place; the delay is in archive/fx-delay.md): OCT / SEM / FIN as
     // OSC A / B's, the shifted wave as the print (its grains as dips, its pitch against the dry's two cycles)
-    const shDeps = ['shifter.on', 'shifter.mix', 'shifter.oct', 'shifter.semi', 'shifter.fine', 'shifter.grain', 'shifter.formant', 'shifter.feedback'];
-    const shifter = this.obox('PITCH SHIFTER', 'fx-box box-shifter', {
+    const shDeps = ['shifter.on', 'shifter.mode', 'shifter.mix', 'shifter.oct', 'shifter.semi', 'shifter.fine', 'shifter.grain', 'shifter.formant', 'shifter.feedback'];
+    const shRep = () => this.get('shifter.mode') === 'repitch';
+    const shDials = [md6('shifter.mix', 'Mix', { fmt: pct }), md6('shifter.feedback', 'Feedbk', { fmt: pct }), md6('shifter.grain', 'Grain', { fmt: pct }),
+      md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` })];
+    // REPITCH plays the whole synth at another speed (no grains, no dry / wet): its dials go away
+    this.watch(['shifter.mode'], () => shDials.forEach((d) => { d.style.display = shRep() ? 'none' : ''; }));
+    const shifter = this.obox('SHIFTER', 'fx-box box-shifter', {
       power: (el) => this.boolPower('shifter.on', el),
-      head: [h('div', 'ob-chips',
+      head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
         this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves'),
         this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -11, 11, ['shifter.semi'], 'Shift in semitones'),
         this.chip('FIN', () => this.num('shifter.fine'), (v) => this.set('shifter.fine', v), -100, 100, ['shifter.fine'], 'Fine shift (cents)'))],
       print: this.fxLine(shDeps, lit('shifter.on', 'shifter.mix'), (x) => {
         const st = 12 * this.num('shifter.oct') + this.num('shifter.semi') + this.num('shifter.fine') / 100;
         const cyc = Math.max(0.5, Math.min(24, 2 * Math.pow(2, st / 12)));
+        if (shRep()) return 0.82 * Math.sin(2 * Math.PI * cyc * x);   // the whole wave, squeezed or stretched
         // the grains: windows across the print, shorter and rougher as Grain goes up
         const gn = 3 + Math.round(12 * this.num('shifter.grain')), gp = x * gn - Math.floor(x * gn);
         const win = 1 - this.num('shifter.grain') * 0.8 * Math.pow(Math.cos(Math.PI * gp), 8);
@@ -4122,9 +4128,8 @@ export class SynthView {
         const f = this.num('shifter.formant') / 24;
         const y = Math.sin(2 * Math.PI * cyc * x) + (f > 0 ? 0.35 * f * Math.sin(6 * Math.PI * cyc * x) : 0) - (f < 0 ? 0.3 * f * Math.sin(Math.PI * cyc * x) : 0);
         return 0.82 * win * Math.max(-1.1, Math.min(1.1, y));
-      }, false, { lowcut: 'shifter.lowcut' }),
-      dials: [md6('shifter.mix', 'Mix', { fmt: pct }), md6('shifter.feedback', 'Feedbk', { fmt: pct }), md6('shifter.grain', 'Grain', { fmt: pct }),
-        md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` }), md6('shifter.lowcut', 'Lo cut', { fmt: (v) => `${Math.round(v)} Hz` })],
+      }),
+      dials: shDials,
     });
 
     // The tail as it is: pre-delay as a gap, each type's build-up (a room's early reflections, a

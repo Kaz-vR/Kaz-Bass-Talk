@@ -72,20 +72,30 @@ value (`packWob`, worklet control channels 2 and 11, the plugin's live values 2 
 to the same sound (`migrateWobOffsets`: matrix offset = depth x o, filter / gate offset = o x (1 - |depth|), o the
 old `wobble.off` or +1). Both engines.
 
-### PITCH SHIFTER (owner's call, 27 Nov: in the delay's place)
+### PITCH SHIFTER (owner's call, 27 Nov: in the delay's place; two modes and no Lo cut since 4 Dec)
 
 The FX page's delay is gone from both engines, the schema and the page (kept for recall in `archive/fx-delay.md`; its
 matrix slots `delay_time` / `delay_mix` stay only so the other destinations keep their numbers). In its place, after
-HYPER and before the reverb, the **PITCH SHIFTER** (`PitchShifter`, fx.ts / Fx.h; `shifter.*`): the reverb's octave-down
-shifter generalised: two read taps sliding through a short line at the ratio's speed, crossfaded sin² / cos², so the
-body moves with the pitch (the monstrous octave down). **Oct** (±3), **Sem** (±11), **Fine** (±100 ct) add up to one
-shift; an anti-alias low-pass in front when it shifts up. **Grain**: the window from 80 ms (smooth) down to 6 ms, and
-each grain's start jittering (grain² x half a window), so it goes granular and warbly. **Feedback** (x0.95): the shifted
-sound back in through a soft limit and a 7 kHz darkening, so it keeps climbing (shimmer) or falling. **Formant** (±24
-st, 0 = the body moves with the pitch): 24 log-spaced bands (60 Hz-15 kHz, Q 4.2) over the shifted sound, each band's
-gain its own envelope read Formant semitones away (down = the same note from something far bigger), held at the level
-it came in at and faded in over the first semitone. **Mix** crossfades the dry to the shifted above **Lo cut** (below
-it stays dry). Every dial is an LFO target.
+HYPER and before the reverb, the **PITCH SHIFTER** (`shifter.*`), with a **Mode** (`shifter.mode`, default GRAIN) and
+**Oct** (±3), **Sem** (±11), **Fine** (±100 ct) adding up to one shift. There is no Lo cut (owner's call, 4 Dec).
+
+- **GRAIN** (`PitchShifter`, fx.ts / Fx.h): the reverb's octave-down shifter generalised: two read taps sliding through
+  a short line at the ratio's speed, crossfaded sin² / cos², so the body moves with the pitch (the monstrous octave
+  down); an anti-alias low-pass in front when it shifts up. **Grain**: the window from 80 ms (smooth) down to 6 ms, and
+  each grain's start jittering (grain² x half a window), so it goes granular and warbly. **Feedback** (x0.95): the
+  shifted sound back in through a soft limit and a 7 kHz darkening, so it keeps climbing (shimmer) or falling.
+  **Formant** (±24 st, 0 = the body moves with the pitch): 24 log-spaced bands (60 Hz-15 kHz, Q 4.2) over the shifted
+  sound, each band's gain its own envelope read Formant semitones away, held at the level it came in at and faded in
+  over the first semitone. **Mix** crossfades the dry to the shifted. Every dial is an LFO target.
+- **REPITCH** (owner's call, 4 Dec: what Ableton's Repitch does to a printed bass, live): the whole synth plays at
+  another speed. The engine renders `ratio = 2^(shift / 12)` samples for every one played and is read back through a
+  variable-rate windowed-sinc resampler (`renderRepitch`, Blackman, 12 taps a side, widened by the ratio above 1 so it
+  also low-passes; every output normalised by its own weights; the ratio glides to its target). Oscillators, filters,
+  envelopes, LFOs, glides and effect tails all run at that speed, so everything is as slow or fast as a pitched print;
+  tempo-synced clocks free-run. Down is cheap, up costs CPU (+12 st = 2 engine samples per output sample): the shift
+  is capped at -36 / +12 st. Mix, Grain, Feedback and Formant do nothing in this mode (their dials hide). Oct down
+  (`voice.halfspeed`) uses the same resampler (ratio 0.5), and the two multiply. Switching mode, power or Oct / Sem
+  happens at the bottom of the engine's duck (no click); Fine glides.
 
 ### The WAVETABLE column cut to five (owner's call, 27 Nov)
 

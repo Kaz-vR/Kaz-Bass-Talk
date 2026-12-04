@@ -179,7 +179,7 @@ struct ParamIndex {
   int dType, dDrive, dMix, dTone, dSplit, dBandHz, dBandOct, dDyn, crushMix, crushBits, crushRate, crushLowcut, tapeLowcut, tapeWow, dOut;
   int osc2Sync;
   int driveOn, filterOn, distOn, crushOn, tapeOn, vibOn, lfoOn[6], modOn, eqOn, chorusOn, flangerOn,
-      phaserOn, shifterOn, reverbOn;
+      phaserOn, shifterOn, shifterMode, reverbOn;
   int wheelMove, wheelPreset;
   // the four custom LFOs: 'wobble.*' and 'wobble2.*' .. 'wobble4.*'
   struct Wob { int on, rate, free, hz, shape, pts, phase, smooth, oneShot, master, dests[4], amts[4], offs[4], x[32], y[32], s[32]; };
@@ -190,7 +190,7 @@ struct ParamIndex {
   int amp[4], mod[4], vibDepth, vibRate, vibDelay, vibFade;
   Lfo lfo[6];
   Slot slots[SLOT_COUNT];
-  int chorusMix, chorusDepth, phaserMix, phaserRate, reverbMix, fxLowcut[5], ottOn, ottDepth, ottLowcut;
+  int chorusMix, chorusDepth, phaserMix, phaserRate, reverbMix, fxLowcut[4], ottOn, ottDepth, ottLowcut;
   Eq eq[4];
   int eqScale, outGain, poly;
   int grindOn, grindMix, grindLowcut, grindKey, grindOneShot, grindOneShotUp, grindNoiseThru, grindOtt, grindOttBox, grindOttDrives, grindOttFilters, grindOut;
@@ -231,7 +231,7 @@ struct ParamIndex {
     tapeOn = ix("tape.on"); vibOn = ix("vibrato.on");
     for (int n = 0; n < 6; n++) lfoOn[n] = ix("lfo" + std::to_string(n + 1) + ".on");
     modOn = ix("mod.on"); eqOn = ix("eq.on"); chorusOn = ix("chorus.on"); flangerOn = ix("flanger.on");
-    phaserOn = ix("phaser.on"); shifterOn = ix("shifter.on"); reverbOn = ix("reverb.on");
+    phaserOn = ix("phaser.on"); shifterOn = ix("shifter.on"); shifterMode = ix("shifter.mode"); reverbOn = ix("reverb.on");
     wheelMove = ix("wheel.move"); wheelPreset = ix("wheel.preset");
     for (int n = 0; n < 4; n++) {
       const std::string w = n == 0 ? "wobble." : "wobble" + std::to_string(n + 1) + ".";
@@ -274,8 +274,8 @@ struct ParamIndex {
     chorusMix = ix("chorus.mix"); chorusDepth = ix("chorus.depth"); phaserMix = ix("phaser.mix"); phaserRate = ix("phaser.rate");
     reverbMix = ix("reverb.mix");
     ottOn = ix("ott.on"); ottDepth = ix("ott.depth"); ottLowcut = ix("ott.lowcut");
-    const char* fx[5] = {"chorus", "flanger", "phaser", "shifter", "reverb"};
-    for (int k = 0; k < 5; k++) fxLowcut[k] = ix(std::string(fx[k]) + ".lowcut");
+    const char* fx[4] = {"chorus", "flanger", "phaser", "reverb"};
+    for (int k = 0; k < 4; k++) fxLowcut[k] = ix(std::string(fx[k]) + ".lowcut");
     for (int b = 0; b < 4; b++) {
       const std::string e = "eq.b" + std::to_string(b + 1) + "_";
       eq[b] = {ix(e + "type"), ix(e + "freq"), ix(e + "gain"), ix(e + "q")};

@@ -65,15 +65,10 @@ class Synth {
       hsDcL[i].setHighpass(SUBSONIC_HZ, SUBSONIC_Q[i], fs);
       hsDcR[i].setHighpass(SUBSONIC_HZ, SUBSONIC_Q[i], fs);
     }
-    {
-      // Octave down: 2x windowed-sinc interpolator (Blackman), normalised to unity gain.
-      double sum = 0;
-      for (int j = 0; j < HS_TAPS; j++) {
-        const double t = j + 0.5, x = t / HS_TAPS;
-        hsCoef[j] = (std::sin(PI * t) / (PI * t)) * (0.42 + 0.5 * std::cos(PI * x) + 0.08 * std::cos(2 * PI * x));
-        sum += 2 * hsCoef[j];
-      }
-      for (int j = 0; j < HS_TAPS; j++) hsCoef[j] /= sum;
+    for (int i = 0; i < RP_TAPS * RP_RES + 2; i++) {
+      // Repitch: the Blackman-windowed sinc kernel as a table (the resampler normalises every output by its own weights).
+      const double u = (double)i / RP_RES, x = u / RP_TAPS;
+      rpTab[i] = i == RP_TAPS * RP_RES + 1 || x >= 1 ? 0 : (u == 0 ? 1 : std::sin(PI * u) / (PI * u)) * (0.42 + 0.5 * std::cos(PI * x) + 0.08 * std::cos(2 * PI * x));
     }
     lastFx.fill(NAN);
     eqLast.fill(NAN);
@@ -123,8 +118,8 @@ class Synth {
   void setTempo(double bpm) { tempo = clampd(bpm, 20, 400); }
   /** Align the internal clocks to a song position in beats (the bar for RUIN and the synced LFOs). */
   void syncBeat(double beat) {
-    // At half speed the engine's clock runs at half the host's: it free-runs (as a pitched-down render would).
-    if (cur[PI_().halfSpeed] >= 0.5) return;
+    // Repitched, the engine's clock runs at another speed than the host's: it free-runs (as a pitched render would).
+    if (repitchOn()) return;
     beatPos = beat - 4 * std::floor(beat / 4);
     songBeat = beat;
   }
@@ -246,7 +241,7 @@ class Synth {
       eqL[i].reset();
       eqR[i].reset();
     }
-    for (int k = 0; k < 5; k++) {
+    for (int k = 0; k < 4; k++) {
       hpL[k].reset();
       hpR[k].reset();
     }
@@ -283,42 +278,54 @@ class Synth {
   void render(float* outL, float* outR, int offset, int frames) {
     const int end = offset + frames;
     int n = offset;
-    while (n < end) n = hsOn ? renderHalf(outL, outR, n, end) : renderCore(outL, outR, n, end - n);
+    while (n < end) n = hsOn ? renderRepitch(outL, outR, n, end) : renderCore(outL, outR, n, end - n);
   }
 
  private:
-  // Octave down, live: the engine renders one sample for every two played (half speed, as a frozen
-  // render pitched down in Repitch mode), read back at the real rate through a windowed-sinc 2x
-  // interpolator; the output's safety stages run again at the real rate. Switches at the duck's bottom.
-  int renderHalf(float* outL, float* outR, int n, int end) {
-    constexpr int M = HS_TAPS;
+  /** Oct down, or the pitch shifter on in REPITCH mode: the engine renders at a speed ratio (see renderRepitch). */
+  bool repitchOn() const {
+    const auto& P = PI_();
+    return cur[P.halfSpeed] >= 0.5 || (cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5);
+  }
+
+  // Repitch, live (Oct down; the shifter's REPITCH mode): as a frozen render pitched in Ableton's Repitch mode. The engine
+  // renders `ratio` samples for every one played, read back at the real rate through a variable-rate windowed-sinc
+  // resampler; the output's safety stages run again at the real rate. Switches at the duck's bottom.
+  int renderRepitch(float* outL, float* outR, int n, int end) {
+    constexpr int M = RP_TAPS, mask = RP_RING - 1, lim = RP_TAPS * RP_RES;
     double pk = peak;
     while (n < end) {
-      double l, r;
-      if (hsPhase == 0) {
+      rpRatio += (rpTarget - rpRatio) * RP_GLIDE;
+      const double ratio = rpRatio;
+      const double cut = ratio > 1 ? 1 / ratio : 1;
+      const int L = ratio > 1 ? (int)std::ceil(M * ratio) : M;
+      const int64_t k0 = (int64_t)std::floor(rpTau);
+      while (rpCount <= k0 + L) {
         renderCore(&hsOne, &hsOneR, 0, 1);
-        for (int k = 2 * M - 1; k > 0; k--) {
-          hsL[k] = hsL[k - 1];
-          hsR[k] = hsR[k - 1];
-        }
-        hsL[0] = hsOne;
-        hsR[0] = hsOneR;
+        rpL[rpCount & mask] = hsOne;
+        rpR[rpCount & mask] = hsOneR;
+        rpCount++;
         if (hsDrain > 0 && --hsDrain == 0) {
           hsDrain = -1;
           hsOn = false;
         }
-        l = hsL[M];
-        r = hsR[M];
-        hsPhase = 1;
-      } else {
-        l = 0;
-        r = 0;
-        for (int j = 0; j < M; j++) {
-          l += hsCoef[j] * (hsL[M - 1 - j] + hsL[M + j]);
-          r += hsCoef[j] * (hsR[M - 1 - j] + hsR[M + j]);
-        }
-        hsPhase = 0;
       }
+      double l = 0, r = 0, sw = 0;
+      const double sc = cut * RP_RES;
+      for (int64_t k = k0 - L + 1; k <= k0 + L; k++) {
+        const double u = std::fabs((double)k - rpTau) * sc;
+        const int i = (int)u;
+        if (i >= lim) continue;
+        const double w = rpTab[i] + (rpTab[i + 1] - rpTab[i]) * (u - i);
+        l += w * rpL[k & mask];
+        r += w * rpR[k & mask];
+        sw += w;
+      }
+      if (sw > 1e-9) {
+        l /= sw;
+        r /= sw;
+      }
+      rpTau += ratio;
       l = hsDcL[1].process(hsDcL[0].process(l));
       r = hsDcR[1].process(hsDcR[0].process(r));
       outL[n] = (float)l;
@@ -351,11 +358,11 @@ class Synth {
         duckGain -= duckStep;
         if (duckGain <= 0) {
           duckGain = 0;
-          const double hs = cur[P.halfSpeed];
+          const bool hs = repitchOn();
           copyDiscrete();
           duckDir = 1;
           // Octave down switching: stay silent until what was in the limiter and the interpolator is out.
-          duckHold = cur[P.halfSpeed] != hs ? latency() + HS_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
+          duckHold = repitchOn() != hs ? latency() + 2 * RP_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
         }
       } else if (duckHold > 0) {
         duckHold--;
@@ -464,18 +471,17 @@ class Synth {
       }
       const double sMix = shifterMix;
       if (sMix > 1e-4) {
-        const double hl = hpL[3].process(l), hr = hpR[3].process(r);
-        shifter.process(hl, hr, out);
-        l += (out[0] - hl) * sMix;
-        r += (out[1] - hr) * sMix;
+        shifter.process(l, r, out);
+        l += (out[0] - l) * sMix;
+        r += (out[1] - r) * sMix;
       }
       const double rMix = reverbMix;
       if (rMix > 1e-4) {
         double vin;
         if (cur[P.reverbOct] < -0.5) {
           const double sh = verbOct.process(0.5 * (l + r));
-          vin = 0.5 * (hpL[4].process(sh) + hpR[4].process(sh));
-        } else vin = 0.5 * (hpL[4].process(l) + hpR[4].process(r));
+          vin = 0.5 * (hpL[3].process(sh) + hpR[3].process(sh));
+        } else vin = 0.5 * (hpL[3].process(l) + hpR[3].process(r));
         reverb.process(vin, cur[P.reverbType], cur[P.reverbDecay], cur[P.reverbPre], out);
         l += out[0] * rMix;
         r += out[1] * rMix;
@@ -537,19 +543,21 @@ class Synth {
       const double a = std::fabs(yl) > std::fabs(yr) ? std::fabs(yl) : std::fabs(yr);
       if (a > pk) pk = a;
       if (a > overPeak) overPeak = a;
-      const bool half = cur[P.halfSpeed] >= 0.5;
+      const bool half = repitchOn();
       if (half != hsOn) {
-        // Octave down switched (silent here: the bottom of the duck, or no note sounding).
+        // Repitch switched (silent here: the bottom of the duck, or no note sounding).
         if (half) {
           hsOn = true;
-          hsL.fill(0);
-          hsR.fill(0);
-          hsPhase = 0;
+          rpL.fill(0);
+          rpR.fill(0);
+          rpCount = 0;
+          rpTau = 0;
+          rpRatio = rpTarget;
           peak = pk;
           return n + 1;
         }
         // Off: play out what the limiter and the interpolator still hold first.
-        if (hsDrain < 0) hsDrain = latency() + HS_TAPS + 1;
+        if (hsDrain < 0) hsDrain = latency() + 2 * RP_TAPS + 2;
       }
     }
     peak = pk;
@@ -959,8 +967,11 @@ class Synth {
     reverbMix = clampd(cur[P.reverbMix] + dst[D_REVERB_MIX], 0, 1);
 
     chorusDepth = clampd(cur[P.chorusDepth] + dst[D_CHORUS_DEPTH], 0, 1);
-    shifterMix = clampd(cur[P.shifterMix], 0, 1);
-    shifter.set(12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
+    const double shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
+    const bool repitch = cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5;
+    shifterMix = repitch || cur[P.shifterMode] >= 0.5 ? 0 : clampd(cur[P.shifterMix], 0, 1);
+    rpTarget = clampd((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? std::pow(2, clampd(shSt, -36, 12) / 12) : 1), RP_MIN, RP_MAX);
+    shifter.set(shSt, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
     widthTarget = clampd(1 + dst[D_WIDTH], 0, 2);
     widthStep = (widthTarget - width) / CONTROL_BLOCK;
     for (int k = 0; k < 2; k++) {
@@ -969,7 +980,7 @@ class Synth {
       panStep[2 * k + 1] = (SQRT2 * std::sin(pa) - panG[2 * k + 1]) / CONTROL_BLOCK;
     }
 
-    for (int k = 0; k < 5; k++) {
+    for (int k = 0; k < 4; k++) {
       const double lowcut = cur[P.fxLowcut[k]];
       if (lowcut != lastLowcut[k]) {
         hpL[k].setHighpass(lowcut, SQRT1_2, fs);
@@ -1033,13 +1044,17 @@ class Synth {
   double smoothCoef = 0, duckGain = 1, duckStep = 0;
   int duckDir = 0, duckHold = 0;
 
-  // Octave down (half speed).
-  static constexpr int HS_TAPS = 12;
-  std::array<double, HS_TAPS> hsCoef{};
-  std::array<double, 2 * HS_TAPS> hsL{}, hsR{};
+  // Repitch (Oct down, the shifter's REPITCH mode): the engine's recent output, the read position in engine samples, the
+  // speed ratio (gliding to its target), the kernel table, the one-sample engine output, the real-rate safety stages.
+  static constexpr int RP_TAPS = 12, RP_RES = 128, RP_RING = 256;
+  static constexpr double RP_MIN = 1.0 / 16, RP_MAX = 2, RP_GLIDE = 1.0 / 256;
+  std::array<double, RP_TAPS * RP_RES + 2> rpTab{};
+  std::array<double, RP_RING> rpL{}, rpR{};
+  int64_t rpCount = 0;
+  double rpTau = 0, rpRatio = 1, rpTarget = 1;
   float hsOne = 0, hsOneR = 0;
   Biquad hsDcL[2], hsDcR[2];
-  int hsPhase = 0, hsDrain = -1;
+  int hsDrain = -1;
   bool hsOn = false;
 
   // Voices and notes.
@@ -1108,8 +1123,8 @@ class Synth {
   bool highcutOn = false;
   std::array<bool, 4> eqOn{};
   std::array<double, 16> eqLast{};
-  Biquad hpL[5], hpR[5];
-  std::array<double, 5> lastLowcut{};
+  Biquad hpL[4], hpR[4];
+  std::array<double, 4> lastLowcut{};
   Biquad eqL[4], eqR[4], dcL[2], dcR[2];
   double overPeak = 0;
   double outGain = 1, outGainStep = 0, outTarget = 1, lastOutDb = NAN;

@@ -246,7 +246,7 @@ export const P = {
   driveOn: ix('drive.on'), filterOn: ix('filter.on'), distOn: ix('dist.on'), crushOn: ix('crush.on'),
   tapeOn: ix('tape.on'), vibOn: ix('vibrato.on'), lfoOn: [1, 2, 3, 4, 5, 6].map((n) => ix(`lfo${n}.on`)),
   modOn: ix('mod.on'), eqOn: ix('eq.on'), chorusOn: ix('chorus.on'), flangerOn: ix('flanger.on'),
-  phaserOn: ix('phaser.on'), shifterOn: ix('shifter.on'), reverbOn: ix('reverb.on'),
+  phaserOn: ix('phaser.on'), shifterOn: ix('shifter.on'), shifterMode: ix('shifter.mode'), reverbOn: ix('reverb.on'),
   wheelMove: ix('wheel.move'), wheelPreset: ix('wheel.preset'),
   // the four custom LFOs (owner's call): 'wobble.*' is the first, 'wobble2.*' .. 'wobble4.*' the others
   wob: [1, 2, 3, 4].map((n) => {
@@ -277,7 +277,7 @@ export const P = {
   /** The FX page's OTT (its own, after the phaser; GRIND has another). */
   ottOn: ix('ott.on'), ottDepth: ix('ott.depth'), ottLowcut: ix('ott.lowcut'),
   /** Each modulation / space effect's own low cut: it only works above it. */
-  fxLowcut: ['chorus', 'flanger', 'phaser', 'shifter', 'reverb'].map((f) => ix(`${f}.lowcut`)),
+  fxLowcut: ['chorus', 'flanger', 'phaser', 'reverb'].map((f) => ix(`${f}.lowcut`)),
   /** The EQ's four bands (low shelf / high-pass, two bells / notches, high shelf / low-pass) and its gain scale. */
   eq: [1, 2, 3, 4].map((n) => ({ type: ix(`eq.b${n}_type`), freq: ix(`eq.b${n}_freq`), gain: ix(`eq.b${n}_gain`), q: ix(`eq.b${n}_q`) })), eqScale: ix('eq.scale'),
   outGain: ix('output.gain'), poly: ix('voice.polyphony'),

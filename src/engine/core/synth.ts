@@ -50,18 +50,17 @@ const BLOCK = K.CONTROL_BLOCK;
 const N_PARAMS = PARAM_COUNT;
 const LFO_COUNT = K.LFO_COUNT, SRC_COUNT = K.SRC_COUNT;
 const SYNC_BEATS = K.SYNC_BEATS, LFO_RATE_DEST = K.LFO_RATE_DEST;
-// Octave down: 2x windowed-sinc interpolator (Blackman), HS_TAPS taps a side, normalised to unity gain.
-const HS_TAPS = 12;
-const HS_COEF = (() => {
-  const c = new Float64Array(HS_TAPS);
-  let sum = 0;
-  for (let j = 0; j < HS_TAPS; j++) {
-    const t = j + 0.5, x = t / HS_TAPS;
-    c[j] = (Math.sin(Math.PI * t) / (Math.PI * t)) * (0.42 + 0.5 * Math.cos(Math.PI * x) + 0.08 * Math.cos(2 * Math.PI * x));
-    sum += 2 * c[j];
+// Repitch (Oct down and the pitch shifter's REPITCH mode): the engine runs at a speed ratio and is read back through a
+// variable-rate windowed-sinc resampler (Blackman, RP_TAPS taps a side, widened by the ratio when it is above 1 so it
+// also low-passes). The kernel is a table (RP_RES steps per tap); every output is normalised by its own weights.
+const RP_TAPS = 12, RP_RES = 128, RP_RING = 256, RP_MIN = 1 / 16, RP_MAX = 2, RP_GLIDE = 1 / 256;
+const RP_TAB = (() => {
+  const t = new Float64Array(RP_TAPS * RP_RES + 2);
+  for (let i = 0; i < t.length - 1; i++) {
+    const u = i / RP_RES, x = u / RP_TAPS;
+    t[i] = x >= 1 ? 0 : (u === 0 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u)) * (0.42 + 0.5 * Math.cos(Math.PI * x) + 0.08 * Math.cos(2 * Math.PI * x));
   }
-  for (let j = 0; j < HS_TAPS; j++) c[j] /= sum;
-  return c;
+  return t;
 })();
 const SUBSONIC_Q = K.SUBSONIC_Q, TEXTURE_GAIN = K.TEXTURE_GAIN;
 
@@ -243,9 +242,9 @@ export class Synth {
   /** Each EQ band's settings as last set (type, freq, gain × scale, q), to skip unchanged ones. */
   private readonly eqLast = new Float64Array(16).fill(NaN);
   // Each modulation / space effect's own low cut (chorus, flanger, phaser, delay, reverb).
-  private readonly hpL = [new Biquad(), new Biquad(), new Biquad(), new Biquad(), new Biquad()];
-  private readonly hpR = [new Biquad(), new Biquad(), new Biquad(), new Biquad(), new Biquad()];
-  private readonly lastLowcut = new Float64Array(5);
+  private readonly hpL = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
+  private readonly hpR = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
+  private readonly lastLowcut = new Float64Array(4);
   private readonly chorus: Chorus;
   private readonly reverb: Reverb;
   /** The reverb's -1 octave: its input shifted down before its Lo cut. */
@@ -271,14 +270,18 @@ export class Synth {
   private readonly vout = new Float64Array(3);
   private ctrlCount = 0;
 
-  // Octave down (half speed): interpolator history, the one-sample engine output, the real-rate safety stages.
-  private readonly hsL = new Float64Array(2 * HS_TAPS);
-  private readonly hsR = new Float64Array(2 * HS_TAPS);
+  // Repitch (Oct down, the shifter's REPITCH mode): the engine's recent output, the read position in engine samples, the
+  // speed ratio (gliding to its target), the one-sample engine output, the real-rate safety stages.
+  private readonly rpL = new Float64Array(RP_RING);
+  private readonly rpR = new Float64Array(RP_RING);
+  private rpCount = 0;
+  private rpTau = 0;
+  private rpRatio = 1;
+  private rpTarget = 1;
   private readonly hsOne = new Float32Array(1);
   private readonly hsOneR = new Float32Array(1);
   private readonly hsDcL = [new Biquad(), new Biquad()];
   private readonly hsDcR = [new Biquad(), new Biquad()];
-  private hsPhase = 0;
   private hsOn = false;
   private hsDrain = -1;
 
@@ -374,14 +377,20 @@ export class Synth {
     this.resolve();
   }
 
+  /** Oct down, or the pitch shifter on in REPITCH mode: the engine renders at a speed ratio (see renderRepitch). */
+  private repitchOn(): boolean {
+    const c = this.cur;
+    return c[P.halfSpeed] >= 0.5 || (c[P.shifterOn] >= 0.5 && c[P.shifterMode] >= 0.5);
+  }
+
   setTempo(bpm: number): void {
     this.tempo = clamp(bpm, 20, 400);
   }
 
   /** Align the internal beat clock to a song position in beats. */
   syncBeat(beat: number): void {
-    // At half speed the engine's clock runs at half the host's: it free-runs (as a pitched-down render would).
-    if (this.cur[P.halfSpeed] >= 0.5) return;
+    // Repitched, the engine's clock runs at another speed than the host's: it free-runs (as a pitched render would).
+    if (this.repitchOn()) return;
     this.beatPos = beat - 4 * Math.floor(beat / 4);
     this.songBeat = beat;
   }
@@ -585,7 +594,7 @@ export class Synth {
       this.eqL[i].reset();
       this.eqR[i].reset();
     }
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 4; k++) {
       this.hpL[k].reset();
       this.hpR[k].reset();
     }
@@ -957,8 +966,11 @@ export class Synth {
     // Modulated FX amounts.
     this.chorusDepth = clamp(cur[P.chorusDepth] + dst[K.D_CHORUS_DEPTH], 0, 1);
     // The pitch shifter: Oct, Sem and Fine as one shift in semitones.
-    this.shifterMix = clamp(cur[P.shifterMix], 0, 1);
-    this.shifter.set(12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
+    const shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
+    const repitch = cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5;
+    this.shifterMix = repitch || cur[P.shifterMode] >= 0.5 ? 0 : clamp(cur[P.shifterMix], 0, 1);
+    this.rpTarget = clamp((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? Math.pow(2, clamp(shSt, -36, 12) / 12) : 1), RP_MIN, RP_MAX);
+    this.shifter.set(shSt, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
     this.widthTarget = clamp(1 + dst[K.D_WIDTH], 0, 2);
     this.widthStep = (this.widthTarget - this.width) / BLOCK;
     for (let k = 0; k < 2; k++) {
@@ -969,7 +981,7 @@ export class Synth {
 
     // FX filters: only recompute coefficients when values move.
     const lf = this.lastFx;
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 4; k++) {
       const lowcut = cur[P.fxLowcut[k]];
       if (lowcut !== this.lastLowcut[k]) {
         this.hpL[k].setHighpass(lowcut, Math.SQRT1_2, fs);
@@ -1018,43 +1030,48 @@ export class Synth {
   render(outL: Float32Array, outR: Float32Array, offset: number, frames: number): void {
     const end = offset + frames;
     let n = offset;
-    while (n < end) n = this.hsOn ? this.renderHalf(outL, outR, n, end) : this.renderCore(outL, outR, n, end - n);
+    while (n < end) n = this.hsOn ? this.renderRepitch(outL, outR, n, end) : this.renderCore(outL, outR, n, end - n);
   }
 
-  // Octave down, live: the engine renders one sample for every two played (half speed, as a frozen
-  // render pitched down in Repitch mode: an octave lower, every time twice as long), read back at the
-  // real rate through a windowed-sinc 2x interpolator. The output's safety stages run again at the real
-  // rate (the engine's own sit an octave low now): the subsonic / DC filter.
+  // Repitch, live (Oct down; the shifter's REPITCH mode): as a frozen render pitched in Ableton's Repitch mode. The engine
+  // renders `ratio` samples for every one played (0.5 = an octave down, every time twice as long, 2 = an octave up),
+  // read back at the real rate through the windowed-sinc resampler. The output's safety stages run again at the real
+  // rate (the engine's own sit at the engine's rate): the subsonic / DC filter.
   // The mode changes where the parameter lands: at the bottom of the engine's duck, so it never clicks.
-  private renderHalf(outL: Float32Array, outR: Float32Array, n: number, end: number): number {
-    const hL = this.hsL, hR = this.hsR, c = HS_COEF, M = HS_TAPS;
+  private renderRepitch(outL: Float32Array, outR: Float32Array, n: number, end: number): number {
+    const rl = this.rpL, rr = this.rpR, tab = RP_TAB, M = RP_TAPS, mask = RP_RING - 1, lim = RP_TAPS * RP_RES;
     let peak = this.peak;
     while (n < end) {
-      let l: number, r: number;
-      if (this.hsPhase === 0) {
+      const ratio = (this.rpRatio += (this.rpTarget - this.rpRatio) * RP_GLIDE);
+      const cut = ratio > 1 ? 1 / ratio : 1;
+      const L = ratio > 1 ? Math.ceil(M * ratio) : M;
+      const k0 = Math.floor(this.rpTau);
+      while (this.rpCount <= k0 + L) {
         this.renderCore(this.hsOne, this.hsOneR, 0, 1);
-        for (let k = 2 * M - 1; k > 0; k--) {
-          hL[k] = hL[k - 1];
-          hR[k] = hR[k - 1];
-        }
-        hL[0] = this.hsOne[0];
-        hR[0] = this.hsOneR[0];
+        rl[this.rpCount & mask] = this.hsOne[0];
+        rr[this.rpCount & mask] = this.hsOneR[0];
+        this.rpCount++;
         if (this.hsDrain > 0 && --this.hsDrain === 0) {
           this.hsDrain = -1;
           this.hsOn = false;
         }
-        l = hL[M];
-        r = hR[M];
-        this.hsPhase = 1;
-      } else {
-        l = 0;
-        r = 0;
-        for (let j = 0; j < M; j++) {
-          l += c[j] * (hL[M - 1 - j] + hL[M + j]);
-          r += c[j] * (hR[M - 1 - j] + hR[M + j]);
-        }
-        this.hsPhase = 0;
       }
+      let l = 0, r = 0, sw = 0;
+      const sc = cut * RP_RES;
+      for (let k = k0 - L + 1; k <= k0 + L; k++) {
+        const u = Math.abs(k - this.rpTau) * sc;
+        const i = u | 0;
+        if (i >= lim) continue;
+        const w = tab[i] + (tab[i + 1] - tab[i]) * (u - i);
+        l += w * rl[k & mask];
+        r += w * rr[k & mask];
+        sw += w;
+      }
+      if (sw > 1e-9) {
+        l /= sw;
+        r /= sw;
+      }
+      this.rpTau += ratio;
       l = this.hsDcL[1].process(this.hsDcL[0].process(l));
       r = this.hsDcR[1].process(this.hsDcR[0].process(r));
       outL[n] = l;
@@ -1091,11 +1108,11 @@ export class Synth {
         this.duckGain -= this.duckStep;
         if (this.duckGain <= 0) {
           this.duckGain = 0;
-          const hs = cur[P.halfSpeed];
+          const hs = this.repitchOn();
           this.copyDiscrete();
           this.duckDir = 1;
           // Octave down switching: stay silent until what was in the limiter and the interpolator is out.
-          this.duckHold = cur[P.halfSpeed] !== hs ? this.latency + HS_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
+          this.duckHold = this.repitchOn() !== hs ? this.latency + 2 * RP_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
         }
       } else if (this.duckHold > 0) {
         this.duckHold--;
@@ -1220,13 +1237,13 @@ export class Synth {
         l = out[0];
         r = out[1];
       }
-      // the PITCH SHIFTER: above its low cut, the dry crossfaded to the shifted by Mix (below stays dry)
+      // the PITCH SHIFTER (grain mode): the dry crossfaded to the shifted by Mix (repitch mode runs the whole engine
+      // at another speed instead: see renderRepitch)
       const sMix = this.shifterMix;
       if (sMix > 1e-4) {
-        const hl = hpL[3].process(l), hr = hpR[3].process(r);
-        this.shifter.process(hl, hr, out);
-        l += (out[0] - hl) * sMix;
-        r += (out[1] - hr) * sMix;
+        this.shifter.process(l, r, out);
+        l += (out[0] - l) * sMix;
+        r += (out[1] - r) * sMix;
       }
       const rMix = this.reverbMix;
       if (rMix > 1e-4) {
@@ -1234,8 +1251,8 @@ export class Synth {
         if (cur[P.reverbOct] < -0.5) {
           // an octave down first, then the Lo cut, so the deeper cloud still stays off the low end
           const sh = this.verbOct.process(0.5 * (l + r));
-          vin = 0.5 * (hpL[4].process(sh) + hpR[4].process(sh));
-        } else vin = 0.5 * (hpL[4].process(l) + hpR[4].process(r));
+          vin = 0.5 * (hpL[3].process(sh) + hpR[3].process(sh));
+        } else vin = 0.5 * (hpL[3].process(l) + hpR[3].process(r));
         this.reverb.process(vin, cur[P.reverbType], cur[P.reverbDecay], cur[P.reverbPre], out);
         l += out[0] * rMix;
         r += out[1] * rMix;
@@ -1307,20 +1324,22 @@ export class Synth {
       const a = Math.abs(yl) > Math.abs(yr) ? Math.abs(yl) : Math.abs(yr);
       if (a > peak) peak = a;
       if (a > this.overPeak) this.overPeak = a;
-      const half = cur[P.halfSpeed] >= 0.5;
+      const half = this.repitchOn();
       if (half !== this.hsOn) {
-        // Octave down switched (silent here: the bottom of the duck, or no note sounding).
+        // Repitch switched (silent here: the bottom of the duck, or no note sounding).
         if (half) {
           this.hsOn = true;
-          this.hsL.fill(0);
-          this.hsR.fill(0);
-          this.hsPhase = 0;
+          this.rpL.fill(0);
+          this.rpR.fill(0);
+          this.rpCount = 0;
+          this.rpTau = 0;
+          this.rpRatio = this.rpTarget;
           this.peak = peak;
           return n + 1;
         }
         // Off: the interpolator still holds the last moments before the duck's bottom; play them out
         // first (the engine is silent meanwhile), then go back to the real rate.
-        if (this.hsDrain < 0) this.hsDrain = this.latency + HS_TAPS + 1;
+        if (this.hsDrain < 0) this.hsDrain = this.latency + 2 * RP_TAPS + 2;
       }
     }
     this.peak = peak;
