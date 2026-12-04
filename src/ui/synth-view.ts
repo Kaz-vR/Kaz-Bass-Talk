@@ -543,6 +543,58 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       pointer(kr * 0.2, kr * 0.85, 2, col, false);
       break;
     }
+    // Look tests (owner, 4 Dec): open arcs only, as in the HydroSwarm reference (hs-*), and the flat dial
+    // without its grey cap, rings only (ring-*).
+    case 'hs-a': case 'hs-b': case 'hs-c': {
+      const rad = r - 3, thick = style === 'hs-b';
+      g.save();
+      g.lineCap = 'round';
+      g.lineWidth = thick ? 2.6 : 1.7;
+      g.strokeStyle = off ? 'rgba(255,255,255,0.07)' : col;
+      g.globalAlpha = thick ? 0.12 : 0.2;
+      g.beginPath();
+      g.arc(cx, cy, rad, a0, a1);
+      g.stroke();
+      g.globalAlpha = 1;
+      if (!k.noValue && Math.abs(av - zero) > 0.02) {
+        g.strokeStyle = col;
+        g.lineWidth = thick ? 2.6 : 1.9;
+        if (thick && !off) {
+          g.shadowColor = col;
+          g.shadowBlur = 6;
+        }
+        g.beginPath();
+        g.arc(cx, cy, rad, Math.min(zero, av), Math.max(zero, av));
+        g.stroke();
+      }
+      g.restore();
+      if (style === 'hs-c') {
+        g.save();
+        g.fillStyle = '#0b0b0c';
+        g.strokeStyle = col;
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.arc(cx + Math.cos(av) * rad, cy + Math.sin(av) * rad, 3.2, 0, 2 * Math.PI);
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+      break;
+    }
+    case 'ring-a': case 'ring-b': case 'ring-c': {
+      arc(r - 1.5, 1.7, false);
+      if (style === 'ring-b') {
+        g.save();
+        g.strokeStyle = 'rgba(255,255,255,0.12)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
+        g.stroke();
+        g.restore();
+      }
+      if (style !== 'ring-c') pointer(kr * 0.2, kr * 0.85, 2, col, false);
+      break;
+    }
     case 'scale': {
       // Real hardware: a printed tick scale on the panel around a machined, knurled cap with a
       // printed white line. The value shows as the brighter ticks up to the pointer.
