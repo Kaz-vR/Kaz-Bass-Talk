@@ -161,7 +161,7 @@ export class OscGrid {
       const tr = nat(ttl, ox + 60, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); imp(sn, 'line-height', '1'); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const txt = sn.selectedOptions[0]?.textContent ?? '', ls = (parseFloat(cs.letterSpacing) || 0) * S;
@@ -326,6 +326,52 @@ export class OscGrid {
       const r44 = R(44), keys = q('.kb-keys', ks);
       put(keys, r44, org, cl); keys.style.transformOrigin = '0 0';
       keys.style.width = '998px'; keys.style.height = '144px'; keys.style.transform = `scale(${d(r44[2]) / 998}, ${d(r44[3]) / 144})`;
+    }
+    // --- every header item on one line by its GLYPHS, not its box: a font's ascent and descent sit differently in each
+    // element's box (the wave name was 7 px low, the titles 2 px high), so the ink of each text is put on the ring's centre line
+    {
+      const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+      /** [top, bottom] of the ink of the element's own text, in canvas px */
+      const ink = (el: HTMLElement): [number, number] | null => {
+        const tn = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
+        if (!tn) return null;
+        const cs = getComputedStyle(el), rg = document.createRange();
+        rg.selectNodeContents(tn);
+        const r = rg.getBoundingClientRect();
+        if (r.width === 0) return null;
+        cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
+        let txt = (tn.textContent ?? '').trim();
+        if (cs.textTransform === 'uppercase') txt = txt.toUpperCase();
+        const m = cx.measureText(txt), cap = cx.measureText('H').actualBoundingBoxAscent;
+        const base = r.top + m.fontBoundingBoxAscent, desc = /[gjpqy,;()]/.test(txt) ? m.actualBoundingBoxDescent : 0;
+        return [base - cap, base + desc];
+      };
+      /** the wave / type dropdown is a native select: its text sits on the centre of its line box (line-height 1) */
+      const inkSel = (sn: HTMLSelectElement): [number, number] => {
+        const cs = getComputedStyle(sn), r = sn.getBoundingClientRect();
+        cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
+        let txt = sn.selectedOptions[0]?.textContent ?? '';
+        if (cs.textTransform === 'uppercase') txt = txt.toUpperCase();
+        const m = cx.measureText(txt), cap = cx.measureText('H').actualBoundingBoxAscent, base = r.top + r.height / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+        return [base - cap, base + (/[gjpqy,;()]/.test(txt) ? m.actualBoundingBoxDescent : 0)];
+      };
+      const shift = (el: HTMLElement, dy: number): void => {
+        if (Math.abs(dy) < 0.15) return;
+        if (getComputedStyle(el).position === 'absolute') el.style.top = `${parseFloat(el.style.top) + d(dy)}px`;
+        else { el.style.position = 'relative'; el.style.top = `${(parseFloat(el.style.top) || 0) + d(dy)}px`; }
+      };
+      for (const k of Object.keys(PANELS) as PanelKey[]) {
+        const p = panels[k], y = O[k][1] + 35;
+        const one = (el: HTMLElement | null): void => { if (!el) return; const i = ink(el); if (i) shift(el, y - (i[0] + i[1]) / 2); };
+        one(qo('.ob-head > .c-title', p));
+        const sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
+        if (sn) { const i = inkSel(sn); shift(sn, y - (i[0] + i[1]) / 2); }
+        for (const c of qa('.ob-chips .chip', p)) {
+          const l = qo('.chip-label', c), v = qo('.chip-val', c), a = l && ink(l), b = v && ink(v);
+          if (a && b) shift(c, y - (a[0] + b[1]) / 2);
+        }
+        for (const lb of qa('.gk-led .lbl', p)) { if (!lb.closest('.route')) one(lb); }
+      }
     }
     // the page keeps the canvas size; its position and scale are the window fit's (synth-view.ts)
     for (const p of ['position', 'left', 'top']) page.style.removeProperty(p);
