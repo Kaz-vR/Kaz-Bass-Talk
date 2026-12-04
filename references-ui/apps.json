@@ -782,5 +782,19 @@
       "displays"
     ],
     "why": "Owner's pick (4 Dec): near-monochrome, a huge live spectrum as the whole interface, almost no controls"
+  },
+  {
+    "slug": "hydroswarm",
+    "name": "HydroSwarm (Luka Saamishvili, Behance concept)",
+    "group": "synth",
+    "url": "https://www.behance.net/gallery/257633281/HydroSwarm-Audio-Plugin-UIUX-Design",
+    "tags": [
+      "plugin",
+      "dark",
+      "minimal",
+      "line-art",
+      "colour-coding"
+    ],
+    "why": "Owner's pick (4 Dec): near-black, hairline strokes, one colour per source, a pixel display font, a big line-art visual as the hero"
   }
 ]

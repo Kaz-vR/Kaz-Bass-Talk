@@ -432,5 +432,12 @@
     "displays": "A filled spectrum in a slightly darker blue under one thin white curve with a few coloured handles.",
     "colour": "Pale periwinkle (about #9ab2d3 panel, #b1c6df display, #859acc fill), dark navy knobs, almost no other colour.",
     "lesson": "Fewer controls, bigger hero control, huge display, one hue family. Calm because nothing competes."
+  },
+  "hydroswarm": {
+    "works": "A concept UI in near-black: a big line-art visual (orbits, particles, rings) as the hero, a tall column of source tiles each in its own colour, hairline sliders and curves, small outlined buttons, and a chunky pixel font for titles and numbers.",
+    "controls": "Knobs drawn as hairline circles with a tiny dot or arc, no fills; sliders are 1 px lines with a small pill handle; buttons are tiny outlined rounded rectangles (a coloured outline when active); labels are tiny lowercase grey text under each control.",
+    "displays": "The filter curve is a thin line with a faint fill in blue and orange; the visuals are thin line art with a few glowing dots; everything reads as light drawn on black.",
+    "colour": "Near-black (about #0b0b11), one saturated colour per source (green, blue, violet, red, pink, orange) reused on that source's lines, dots and buttons, white for titles.",
+    "lesson": "Hairline strokes (1 px) and colour-by-role make a very dense page look clean; a pixel display font gives it character without noise. It only works if the type stays tiny and the black stays generous."
   }
 }
