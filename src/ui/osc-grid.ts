@@ -243,13 +243,10 @@ export class OscGrid {
     };
 
     // --- OSC A / B: UNI is the first of five 60 px slots (number in the knob spot, UNI in the label row)
-    for (const [k, a] of [['osca', true], ['oscb', false]] as const) {
+    for (const k of ['osca', 'oscb'] as const) {
       const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
-      print(k);   // before the SYNC light: its offset parent is the graph box
-      let right = 400;
-      const corner = qo('.ob-corner', p);
-      if (corner && !a) { const b = q('button', corner); Object.assign(corner.style, { display: 'block', position: 'static' }); right = 400 - ledAt(k, b, 400, 35, 'SYNC') - 10; }
-      header(k, { sel: true, chips: true, chipsRight: right });
+      print(k);
+      header(k, { sel: true, chips: true, chipsRight: 400 });
       this.ac(q('.ob-dials', p), 'gk-contents');
       const uni = q('.k.uni-dial', p);
       put(uni, [ox + 20, oy + 220, 60, 60], org, cl);

@@ -2234,7 +2234,6 @@ export class SynthView {
     const uniOff = () => this.num(`${o}.unison_voices`) <= 1;
     return this.obox(n === 1 ? 'OSC A' : 'OSC B', `c-src osc box-osc${n === 1 ? 'a' : 'b'}`, {
       power: (el) => this.levelPower(`${o}.level`, el),
-      corner: n === 2 ? [this.toggle('osc2.sync', 'Sync', 'small')] : [],
       head: [waveSel, h('div', 'ob-chips',
         this.chip('OCT', oct, (v) => setSemi(12 * v + sem()), -2, 2, [`${o}.semi`], 'Octave'),
         this.chip('SEM', sem, (v) => setSemi(12 * oct() + v), -11, 11, [`${o}.semi`], 'Semitones'),
@@ -2579,7 +2578,7 @@ export class SynthView {
     return h('div', 'v2-bottom',
       h('div', 'seg-wrap', mono, poly),
       this.toggle('voice.legato', 'Legato'),
-      this.toggle('voice.halfspeed', 'Oct down'),
+      this.toggle('osc2.sync', 'Osc B sync'),
       glide,
       gear,
       h('div', 'master', this.readout('output.gain', 'Master'), meter),
