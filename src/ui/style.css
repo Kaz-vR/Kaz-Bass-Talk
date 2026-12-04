@@ -1916,3 +1916,6 @@ html, body, .v2-wrap, .v2.v2, .v2.v2 .v2-top, .v2.v2 .v2-main { background: #000
 
 /* in the plugin the window's corner sets the size (owner's call, 28 Nov): no zoom button */
 html.in-plugin .v2 .zoom { display: none; }
+
+/* OSC A / B have four dials now (Lo cut removed, owner's call): a little more air between them so the labels do not touch */
+.v2 .box-osca .ob-dials, .v2 .box-oscb .ob-dials { gap: 16px; }
