@@ -28,6 +28,8 @@ type PanelKey = keyof typeof PANELS;
 // ring and power symbol in ONE image (centre 12,12): they are drawn by the same rasteriser at the same scale, so the symbol can never sit off the ring's centre.
 const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round'><circle cx='12' cy='12' r='11.1' stroke-width='1.8'/><g transform='translate(12 12) scale(.68) translate(-12 -11.5)' stroke-width='2.6'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></g></svg>";
 
+const SVG_CARET = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='black' stroke-width='1.5'/></svg>";
+
 const d = (v: number): number => v / GRID_SCALE;
 const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T => {
   const e = root.querySelector<T>(sel);
@@ -40,13 +42,27 @@ const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode):
 const CSS = `
 .gk-led { display: flex !important; align-items: center !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; white-space: nowrap !important; }
 .gk-contents { display: contents !important; }
-.gk-sel .sel-name { padding: 0 ${d(17)}px 0 ${d(6)}px !important; text-overflow: clip !important; }
-.gk-sel::after { right: ${d(5)}px !important; }
+/* the wave / type dropdown as in the mock: the word, 6 px, a 9 x 6 chevron, all on one centre line */
+.gk-sel { background: transparent !important; border: 0 !important; }
+.gk-sel .sel-name { padding: 0 ${d(15)}px 0 0 !important; text-overflow: clip !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+.c.ob:not(.is-off) .gk-sel .sel-name { color: #e4e4e8 !important; }
+.gk-sel::after { content: '' !important; position: absolute !important; left: auto !important; bottom: auto !important; right: 0 !important; top: 50% !important; width: ${d(9)}px !important; height: ${d(6)}px !important; margin: ${-d(3)}px 0 0 0 !important; padding: 0 !important; border: 0 !important; transform: none !important; background: #9a9aa0; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_CARET}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_CARET}") center/100% 100% no-repeat; }
+.c.ob:not(.is-off) .gk-sel::after { background: #d4d4d8; }
+/* the header lights as in the mock: an 8 px dot, 6 px, the label at 11 px / 2 px */
+.gk-led:not(.route) { gap: ${d(6)}px !important; }
+.gk-led:not(.route) .lamp { width: ${d(8)}px !important; height: ${d(8)}px !important; min-width: 0 !important; border: 0 !important; border-radius: 50% !important; background: #2a2a2e !important; box-shadow: none !important; margin: 0 !important; }
+.gk-led.on:not(.route) .lamp { background: var(--knob-accent, #fff) !important; box-shadow: 0 0 ${d(6)}px var(--knob-accent, #fff) !important; }
+.gk-led:not(.route) .lamp { flex: none !important; aspect-ratio: 1 !important; }
+.c.ob:not(.is-off) .c-title { color: #cfcfd4 !important; }
+.c.ob.is-off .c-title { color: #76767c !important; }
+.c.ob .chip-label { color: #76767c !important; }
+.c.ob:not(.is-off) .chip-val { color: #e4e4e8 !important; }
+.c.ob.is-off .chip-val { color: #76767c !important; }
+.gk-led:not(.route) .lbl { font-size: ${d(11)}px !important; letter-spacing: ${d(2)}px !important; }
 .v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; background: #101011 !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.9) !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
 .v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
 .gk-rpw::before { content: ''; position: absolute; inset: 0; background: #46464c; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/100% 100% no-repeat; }
-.v2 .gk-rpw.gk-rpw.gk-rpw.on, .v2 .gk-rpw.gk-rpw.gk-rpw.gk-bar { box-shadow: 0 0 7px color-mix(in srgb, var(--knob-accent, #fff) 55%, transparent), inset 0 0 6px color-mix(in srgb, var(--knob-accent, #fff) 30%, transparent) !important; }
-.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); filter: drop-shadow(0 0 2px var(--knob-accent, #fff)); }
+.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); }
 `;
 
 export class OscGrid {
@@ -161,11 +177,11 @@ export class OscGrid {
       const tr = nat(ttl, ox + 60, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); imp(sn, 'line-height', '1'); const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0'); imp(sn, 'font-weight', '500'); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const txt = sn.selectedOptions[0]?.textContent ?? '', ls = (parseFloat(cs.letterSpacing) || 0) * S;
-        const w = cx.measureText(txt).width + ls * txt.length + 24, x = ox + 60 + tr.width + 18;
+        const w = cx.measureText(txt).width + ls * txt.length + 15, x = ox + 60 + tr.width + 18;
         put(s, [x, oy + 25, w, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
         Object.assign(sn.style, { width: '100%', height: '100%' });
       }
@@ -175,12 +191,12 @@ export class OscGrid {
         const cs = qa('.chip', cont), w = 46;
         let x = ox + right - cs.length * w;
         for (const c of cs) {
-          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: `${d(3)}px`, padding: '0', whiteSpace: 'nowrap', position: 'absolute' });
-          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', `${d(w)}px`); imp(c, 'height', `${d(30)}px`); imp(c, 'margin', '0');
+          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: `${d(7)}px`, padding: '0', whiteSpace: 'nowrap', position: 'absolute' });
+          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', `${d(w)}px`); imp(c, 'height', `${d(34)}px`); imp(c, 'margin', '0');
           const l = q('.chip-label', c), v = q('.chip-val', c);
           imp(l, 'font-size', `${d(9)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
           imp(v, 'font-size', `${d(15)}px`); imp(v, 'line-height', '1');
-          put(c, [x, oy + 20, w, 30], org, cl); x += w;
+          put(c, [x, oy + 18, w, 34], org, cl); x += w;
         }
       }
     };
@@ -363,12 +379,12 @@ export class OscGrid {
       for (const k of Object.keys(PANELS) as PanelKey[]) {
         const p = panels[k], y = O[k][1] + 35;
         const one = (el: HTMLElement | null): void => { if (!el) return; const i = ink(el); if (i) shift(el, y - (i[0] + i[1]) / 2); };
-        one(qo('.ob-head > .c-title', p));
+        { const ti = qo('.ob-head > .c-title', p), i = ti && ink(ti); if (ti && i) shift(ti, y + 1.8 - (i[0] + i[1]) / 2); }
         const sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
         if (sn) { const i = inkSel(sn); shift(sn, y - (i[0] + i[1]) / 2); }
         for (const c of qa('.ob-chips .chip', p)) {
           const l = qo('.chip-label', c), v = qo('.chip-val', c), a = l && ink(l), b = v && ink(v);
-          if (a && b) shift(c, y - (a[0] + b[1]) / 2);
+          if (a && b) shift(c, y - 0.4 - (a[0] + b[1]) / 2);
         }
         for (const lb of qa('.gk-led .lbl', p)) { if (!lb.closest('.route')) one(lb); }
       }
