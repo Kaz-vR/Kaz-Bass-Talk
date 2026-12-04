@@ -2579,6 +2579,7 @@ export class SynthView {
       h('div', 'seg-wrap', mono, poly),
       this.toggle('voice.legato', 'Legato'),
       this.toggle('osc2.sync', 'Osc B sync'),
+      this.toggle('voice.halfspeed', 'Oct down'),
       glide,
       gear,
       h('div', 'master', this.readout('output.gain', 'Master'), meter),
