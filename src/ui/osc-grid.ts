@@ -1,5 +1,5 @@
 /**
- * The OSC page laid out on the owner's Grid Kid layout (26 Nov): a fixed 1877.26 x 1012.18 canvas, black gutters (5 px between boxes, 10 px to the wood),
+ * The OSC page laid out on the owner's Grid Kid layout (26 Nov): a fixed 1877.26 x 1032.18 canvas, black gutters (5 px between boxes, 10 px to the wood),
  * every box on the exact px of the layout, 20 px (2 boxes) between and round the controls.
  *
  * Nothing here draws anything new: it moves and resizes the elements the page already has, at their own size
@@ -12,15 +12,15 @@ type Rect = [number, number, number, number];
 /** screen px per design px: the header strip (1711.04 px wide in the layout) is the old 1200 px page */
 export const GRID_SCALE = 1711.04 / 1200;
 export const GRID_W = 1877.26;
-export const GRID_H = 1012.18;
+export const GRID_H = 1032.18;
 
 /** the layout's boxes as the page uses them (Grid Kid, unrounded values) */
 const BOX: Record<number, Rect> = {
-  5: [0, 0, 81.97, 1012.18], 6: [91.97, 0, 1695.28, 103.35], 9: [1797.25, 0, 80.01, 1012.18],
-  11: [91.97, 108.35, 420.07, 310.06], 12: [517.04, 108.35, 420.07, 310.06], 13: [942.11, 108.35, 420.07, 310.06], 14: [1367.18, 108.35, 420.07, 310.06],
-  15: [91.97, 423.41, 420.07, 310.06], 17: [517.04, 423.41, 420.07, 310.06], 37: [942.11, 423.41, 420.07, 310.06], 38: [953.16, 434.48, 397.97, 287.91],
-  39: [1367.18, 423.41, 420.07, 310.06], 40: [91.97, 738.47, 1695.28, 62.01], 42: [91.97, 805.48, 420.07, 206.7], 43: [91.97, 805.48, 280.05, 206.7],
-  44: [374.81, 805.48, 1412.44, 206.7],
+  5: [0, 0, 81.97, 1032.18], 6: [91.97, 0, 1695.28, 103.35], 9: [1797.25, 0, 80.01, 1032.18],
+  11: [91.97, 108.35, 420.07, 320.06], 12: [517.04, 108.35, 420.07, 320.06], 13: [942.11, 108.35, 420.07, 320.06], 14: [1367.18, 108.35, 420.07, 320.06],
+  15: [91.97, 433.41, 420.07, 320.06], 17: [517.04, 433.41, 420.07, 320.06], 37: [942.11, 433.41, 420.07, 320.06], 38: [953.16, 444.48, 397.97, 297.91],
+  39: [1367.18, 433.41, 420.07, 320.06], 40: [91.97, 758.47, 1695.28, 62.01], 42: [91.97, 825.48, 420.07, 206.7], 43: [91.97, 825.48, 280.05, 206.7],
+  44: [374.81, 825.48, 1412.44, 206.7],
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
@@ -134,7 +134,10 @@ export class OscGrid {
       put(el, [x, cy, null, null], org, cl);
       const r = el.getBoundingClientRect();
       st.left = `${d(right ? x - r.width - org[0] : x - org[0])}px`; st.top = `${d(cy - r.height / 2 - org[1])}px`;
-      return r;
+      // measured again: the element's real centre on the line (a font or a parent can shift it by a few px)
+      const r2 = el.getBoundingClientRect(), off = cy - (r2.top + r2.height / 2);
+      if (Math.abs(off) > 0.2) st.top = `${parseFloat(st.top) + d(off)}px`;
+      return r2;
     };
     const lsPx = (el: HTMLElement): number => parseFloat(getComputedStyle(el).letterSpacing) || 0;
 
@@ -148,37 +151,42 @@ export class OscGrid {
     const panels = {} as Record<PanelKey, HTMLElement>, O = {} as Record<PanelKey, [number, number]>;
     for (const [k, i] of Object.entries(PANELS) as [PanelKey, number][]) { panels[k] = q('.box-' + k, osc); const r = R(i); O[k] = [r[0], r[1]]; put(panels[k], r); }
 
+    const imp = (el: HTMLElement, k: string, v: string): void => el.style.setProperty(k, v, 'important');
     const header = (k: PanelKey, o: { sel?: boolean; chips?: boolean; chipsRight?: number }): void => {
-      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + 30;
+      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + 35;
       const head = q('.ob-head', p); this.ac(head, 'gk-contents');
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
-      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 20, oy + 20, 20, 20], org, cl); }
-      const tr = nat(q('.c-title', head), ox + 60, cy, org, cl);
-      let selEnd = ox + 60 + tr.width;
+      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 20, oy + 25, 20, 20], org, cl); }
+      const ttl = q('.c-title', head); imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', `${d(5)}px`);
+      const tr = nat(ttl, ox + 60, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s), cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const txt = sn.selectedOptions[0]?.textContent ?? '', ls = (parseFloat(cs.letterSpacing) || 0) * S;
-        const w = cx.measureText(txt).width + ls * txt.length + 24, x = ox + 60 + tr.width + 20;
-        put(s, [x, oy + 20, w, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
+        const w = cx.measureText(txt).width + ls * txt.length + 24, x = ox + 60 + tr.width + 18;
+        put(s, [x, oy + 25, w, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
         Object.assign(sn.style, { width: '100%', height: '100%' });
-        selEnd = x + w;
       }
       if (o.chips) {
+        // label over value, 46 px each, right-aligned (owner's pick: idea 03)
         const right = o.chipsRight ?? 400, cont = q('.ob-chips', head); this.ac(cont, 'gk-contents');
-        const cs = qa('.chip', cont);
-        const ws = cs.map((c) => { Object.assign(c.style, { display: 'flex', alignItems: 'center', gap: `${d(4)}px`, padding: '0', whiteSpace: 'nowrap', position: 'absolute', width: 'auto' }); return c.getBoundingClientRect().width; });
-        const sum = ws.reduce((a, b) => a + b, 0);
-        const gap = cs.length > 1 ? Math.max(6, Math.min(20, (ox + right - selEnd - 10 - sum) / (cs.length - 1))) : 0;
-        let x = ox + right - sum - gap * (cs.length - 1);
-        cs.forEach((c, i) => { put(c, [x, oy + 20, ws[i], 20], org, cl); c.style.justifyContent = 'flex-start'; x += ws[i] + gap; });
+        const cs = qa('.chip', cont), w = 46;
+        let x = ox + right - cs.length * w;
+        for (const c of cs) {
+          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: `${d(3)}px`, padding: '0', whiteSpace: 'nowrap', position: 'absolute' });
+          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', `${d(w)}px`); imp(c, 'height', `${d(30)}px`); imp(c, 'margin', '0');
+          const l = q('.chip-label', c), v = q('.chip-val', c);
+          imp(l, 'font-size', `${d(9)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
+          imp(v, 'font-size', `${d(15)}px`); imp(v, 'line-height', '1');
+          put(c, [x, oy + 20, w, 30], org, cl); x += w;
+        }
       }
     };
     const print = (k: PanelKey): void => {
       const p = panels[k], [ox, oy] = O[k], pr = q('.ob-print', p);
-      put(pr, [ox + 20, oy + 60, 380, 130], [ox, oy], p.clientLeft); Object.assign(pr.style, { padding: '0', display: 'block' });
+      put(pr, [ox + 20, oy + 70, 380, 130], [ox, oy], p.clientLeft); Object.assign(pr.style, { padding: '0', display: 'block' });
       const c = qo('canvas', pr); if (c) Object.assign(c.style, { width: '100%', height: '100%', position: 'static', display: 'block' });
     };
     const knobs = (k: PanelKey, xs: number[]): void => {
@@ -187,8 +195,8 @@ export class OscGrid {
       const ks = qa('.ob-dials > .k.k-lg', p).filter((e) => e.offsetWidth > 0);
       ks.forEach((kk, i) => {
         this.ac(kk, 'gk-contents');
-        put(q('canvas.knob', kk), [ox + xs[i], oy + 210, 60, 60], org, cl);
-        const lab = q('.k-label', kk); put(lab, [ox + xs[i], oy + 270, 60, 20], org, cl);
+        put(q('canvas.knob', kk), [ox + xs[i], oy + 220, 60, 60], org, cl);
+        const lab = q('.k-label', kk); put(lab, [ox + xs[i], oy + 280, 60, 20], org, cl);
         Object.assign(lab.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', overflow: 'visible', padding: '0', lineHeight: '1' });
         lab.style.paddingLeft = `${lsPx(lab)}px`;
         const v = qo('.k-val', kk); if (v) v.style.display = 'none';
@@ -196,7 +204,7 @@ export class OscGrid {
     };
     const even = (n: number): number[] => { const w = n * 60 + (n - 1) * 20, x0 = 20 + (380 - w) / 2; return Array.from({ length: n }, (_, i) => x0 + i * 80); };
     /** the round light and its text at their own size; right edge at dx (left edge when `left`), centre line at dy */
-    const ledAt = (k: PanelKey, btn: HTMLElement, dx: number, dy: number, text: string | null, left = false): void => {
+    const ledAt = (k: PanelKey, btn: HTMLElement, dx: number, dy: number, text: string | null, left = false): number => {
       const [ox, oy] = O[k]; this.ac(btn, 'gk-led');
       if (text) {
         let sp = qo('.lbl', btn);
@@ -209,7 +217,7 @@ export class OscGrid {
       }
       const par = btn.offsetParent as HTMLElement, pr = par.getBoundingClientRect();
       btn.style.width = 'auto'; btn.style.height = 'auto'; btn.style.position = 'absolute';
-      nat(btn, ox + dx, oy + dy, [pr.left + par.clientLeft * S, pr.top + par.clientTop * S], 0, !left);
+      return nat(btn, ox + dx, oy + dy, [pr.left + par.clientLeft * S, pr.top + par.clientTop * S], 0, !left).width;
     };
     /** a label under a 60 px slot, in the knob labels' own style */
     const slotLabel = (lab: HTMLElement): void => {
@@ -221,11 +229,14 @@ export class OscGrid {
     // --- OSC A / B: UNI is the first of five 60 px slots (number in the knob spot, UNI in the label row)
     for (const [k, a] of [['osca', true], ['oscb', false]] as const) {
       const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
-      header(k, { sel: true, chips: true, chipsRight: 400 });
-      print(k);
+      print(k);   // before the SYNC light: its offset parent is the graph box
+      let right = 400;
+      const corner = qo('.ob-corner', p);
+      if (corner && !a) { const b = q('button', corner); Object.assign(corner.style, { display: 'block', position: 'static' }); right = 400 - ledAt(k, b, 400, 35, 'SYNC') - 10; }
+      header(k, { sel: true, chips: true, chipsRight: right });
       this.ac(q('.ob-dials', p), 'gk-contents');
       const uni = q('.k.uni-dial', p);
-      put(uni, [ox + 20, oy + 210, 60, 60], org, cl);
+      put(uni, [ox + 20, oy + 220, 60, 60], org, cl);
       Object.assign(uni.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0', minWidth: '0', maxWidth: 'none', flex: 'none', boxSizing: 'border-box', overflow: 'visible' });
       uni.style.setProperty('width', `${d(60)}px`, 'important'); uni.style.setProperty('height', `${d(80)}px`, 'important'); uni.style.setProperty('margin', '0', 'important');
       const ch = q('.chip', uni);
@@ -234,8 +245,6 @@ export class OscGrid {
       const lab = q('.chip-label', ch); uni.appendChild(lab); this.undo.push(() => ch.insertBefore(lab, ch.firstChild));
       slotLabel(lab);
       knobs(k, [100, 180, 260, 340]);
-      const corner = qo('.ob-corner', p);
-      if (corner && !a) { const b = q('button', corner); Object.assign(corner.style, { display: 'block', position: 'static' }); ledAt(k, b, 390, 75, 'SYNC'); }
     }
     // --- AMP
     header('amp', {}); print('amp'); knobs('amp', even(4));
@@ -243,7 +252,7 @@ export class OscGrid {
     {
       const k: PanelKey = 'flt', p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
       header(k, { sel: true });
-      ledAt(k, q('.key-led', p), 400, 25, 'KEY');
+      ledAt(k, q('.key-led', p), 400, 35, 'KEY');
       print(k);
       this.ac(q('.ob-dials', p), 'gk-contents'); this.ac(q('.ob-routes', p), 'gk-contents');
       const ledC = (btn: HTMLElement, cx: number, cy: number): void => {
@@ -253,10 +262,10 @@ export class OscGrid {
         const r = nat(btn, ox + cx, oy + cy, o2, 0, false);
         nat(btn, ox + cx - r.width / 2, oy + cy, o2, 0, false);
       };
-      ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => ledC(q('.' + c, p), 20 + 15 + 30 * (i % 2), 225 + 10 + 30 * ((i / 2) | 0)));
+      ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => ledC(q('.' + c, p), 20 + 15 + 30 * (i % 2), 235 + 10 + 30 * ((i / 2) | 0)));
       const es = q('.envn-stack', p); this.ac(es, 'gk-contents');
       const en = q('.envn', es);
-      put(en, [ox + 100, oy + 210, 60, 80], org, cl);
+      put(en, [ox + 100, oy + 220, 60, 80], org, cl);
       Object.assign(en.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '0', padding: '0', margin: '0' });
       en.style.setProperty('width', `${d(60)}px`, 'important'); en.style.setProperty('height', `${d(80)}px`, 'important'); en.style.setProperty('margin', '0', 'important');
       const val = q('.envn-val', en), lab = q('.envn-label', en);
@@ -266,9 +275,10 @@ export class OscGrid {
       knobs(k, [180, 260, 340]);
     }
     // --- SUB, NOISE, FILTER ENVELOPE
-    { const k: PanelKey = 'sub'; header(k, { sel: true, chips: true, chipsRight: 350 }); ledAt(k, q('.direct-out', panels[k]), 400, 25, 'DI'); print(k); knobs(k, even(2)); }
-    { const k: PanelKey = 'noise', p = panels[k]; header(k, { sel: true, chips: true, chipsRight: 350 }); ledAt(k, q('.direct-out', p), 400, 25, 'DI');
-      print(k); const corner = q('.ob-corner', p); Object.assign(corner.style, { position: 'static', display: 'block' }); ledAt(k, q('button', corner), 400, 45, 'KEY'); knobs(k, even(5)); }
+    { const k: PanelKey = 'sub'; const wd = ledAt(k, q('.direct-out', panels[k]), 400, 35, 'DI'); header(k, { sel: true, chips: true, chipsRight: 400 - wd - 10 }); print(k); knobs(k, even(2)); }
+    { const k: PanelKey = 'noise', p = panels[k]; const corner = q('.ob-corner', p); Object.assign(corner.style, { position: 'static', display: 'block' }); print(k);
+      const wk = ledAt(k, q('button', corner), 400, 35, 'KEY'), wd = ledAt(k, q('.direct-out', p), 400 - wk - 12, 35, 'DI');
+      header(k, { sel: true, chips: true, chipsRight: 400 - wk - 12 - wd - 10 }); knobs(k, even(5)); }
     header('fenv', {}); print('fenv'); knobs('fenv', even(4));
     // --- the scope
     { const p = panels.scope, g = q('.scope-glass', p); put(g, R(38), O.scope, p.clientLeft); const c = qo('canvas', g); if (c) Object.assign(c.style, { width: '100%', height: '100%' }); }
