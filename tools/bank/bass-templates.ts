@@ -52,7 +52,7 @@ export function templateSettings(t: BassTemplate, s: Settings): Settings {
   const fine = num(s, 'osc2.fine', 0);
   const out: Settings = {
     'sub.wave': 'sine', 'sub.octave': -1, 'osc1.semi': 0,
-    'osc1.highpass': 130, 'osc2.highpass': 130,
+    'osc1.highpass': 20, 'osc2.highpass': 20,
     'fx.lowcut': Math.max(250, num(s, 'fx.lowcut', 250)),
   };
   switch (t) {
@@ -68,15 +68,15 @@ export function templateSettings(t: BassTemplate, s: Settings): Settings {
         'filter.cutoff': Math.round(num(s, 'filter.cutoff', 600) * 0.85) });
       break;
     case 'D':
-      // osc1 an octave under the note: a gentler high-pass, or the cut would take most of it.
-      Object.assign(out, { 'sub.octave': -2, 'osc1.semi': -12, 'osc1.highpass': 60, 'osc2.semi': 0, 'osc2.highpass': 200,
+      // osc1 an octave under the note (the oscillators' own high-pass was removed, owner's call, 4 Dec).
+      Object.assign(out, { 'sub.octave': -2, 'osc1.semi': -12, 'osc1.highpass': 20, 'osc2.semi': 0, 'osc2.highpass': 20,
         'osc2.level': Math.max(0.3, num(s, 'osc2.level', 0)) });
       break;
     case 'E':
       Object.assign(out, { 'osc2.level': 0, 'osc2.semi': 0, 'osc2.fine': 0, 'osc2.highpass': 20, 'sub.level': Math.max(0.6, num(s, 'sub.level', 0.5)) });
       break;
     case 'F':
-      Object.assign(out, { 'osc2.level': 0, 'osc2.semi': 0, 'osc2.fine': 0, 'osc2.highpass': 20, 'osc1.highpass': 120 });
+      Object.assign(out, { 'osc2.level': 0, 'osc2.semi': 0, 'osc2.fine': 0, 'osc2.highpass': 20, 'osc1.highpass': 20 });
       break;
     case 'G':
       Object.assign(out, { 'osc2.semi': 6 });

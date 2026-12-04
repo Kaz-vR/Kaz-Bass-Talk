@@ -1831,7 +1831,7 @@ export class SynthView {
     const [cv, g] = canvas(W, H, 'disp');
     const o = `osc${n}`;
     // Pitch (OCT / SEM / FIN) sets how many cycles show, level the height, unison draws its
-    // detuned copies (spread pulls them apart), the lo cut shows on a strip along the bottom.
+    // detuned copies (spread pulls them apart).
     const redraw = () => {
       paper(g, W, H);
       const wave = String(this.get(`${o}.wave`)), pw = this.num(`${o}.pulse_width`), wt = this.num(`${o}.wt_pos`);
@@ -1853,7 +1853,6 @@ export class SynthView {
         ghosts(g, copies, accentOf(cv), on);
       }
       silver(g, line(0, 0), on);
-      if (String(this.get(`${o}.filter_type`)).startsWith('high')) loCutStrip(g, W, H, this.num(`${o}.highpass`), on, accentOf(cv));
       vignette(g, W, H);
     };
     this.watch([`${o}.wave`, `${o}.pulse_width`, `${o}.wt_pos`, `${o}.level`, `${o}.semi`, `${o}.fine`, `${o}.unison_voices`, `${o}.unison_detune`, `${o}.unison_spread`, `${o}.highpass`, `${o}.filter_type`], redraw);

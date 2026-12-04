@@ -30,11 +30,10 @@ describe('dark bass architecture', () => {
     else {
       expect(p['osc2.semi']).toBe(e.o2! + 12 * shift);
       expect(p['osc2.level'] as number).toBeGreaterThan(0);
-      expect(p['osc2.highpass'] as number).toBeGreaterThanOrEqual(120);
     }
     if (t === 'B') expect((p['osc2.level'] as number) / (p['osc1.level'] as number)).toBeLessThanOrEqual(0.71); // at least 3 dB under
-    // (an oscillator an octave down keeps its body: high-passed at 60 Hz, as template D's)
-    expect(p['osc1.highpass'] as number).toBeGreaterThanOrEqual(t === 'D' || p['osc1.semi'] === -12 ? 60 : 120);
+    // (the oscillators' own high-pass was removed, owner's call, 4 Dec: it stays off)
+    expect(p['osc1.highpass'] as number).toBeLessThanOrEqual(20);
     expect(p['output.crossover']).toBe(250);
     for (const fx of ['chorus', 'flanger', 'phaser', 'delay', 'reverb']) expect(p[`${fx}.lowcut`] as number).toBeGreaterThanOrEqual(250);
   });
