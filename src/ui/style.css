@@ -1082,6 +1082,7 @@ html, body, .v2-wrap { background: #070708; }
 /* ==== The look (owner's pick, "Gallery"): flat graphite panels with hairline edges, minimal
    flat dials, barely any dust, more air between boxes, and one type system. ==== */
 .v2 { --knob-style: flat; }
+.v2 .osc-page { --knob-style: ring-a; }
 .v2, .v2 * { font-family: 'LT Inter', Inter, sans-serif; }
 /* panels */
 .v2 .osc-page > .c, .v2 .mod-page2 > .c, .v2 .preset-page .pp-col {
