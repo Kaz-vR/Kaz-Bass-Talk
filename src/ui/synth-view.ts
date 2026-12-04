@@ -402,7 +402,7 @@ function mainFilterIconPath(type: string): string {
  * 'glass' (a dark glass dome), 'scale' (a printed tick scale around a machined cap). Same geometry: the
  * value shows outside the cap.
  */
-function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string }): void {
+function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number }): void {
   const { cx, cy, r, av, zero, a0, a1, accent, off } = k;
   const col = off ? '#55555b' : accent;
   const kr = r - 5;
@@ -593,6 +593,55 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
         g.restore();
       }
       if (style !== 'ring-c') pointer(kr * 0.2, kr * 0.85, 2, col, false);
+      break;
+    }
+    case 'morph': {
+      // Look test (owner, 4 Dec): 0 = the flat dial with its grey cap, 1 = ring-a (no cap); the track
+      // takes a faint tint of the module colour as the cap goes.
+      const m = Math.max(0, Math.min(1, k.morph ?? 0));
+      g.save();
+      g.lineCap = 'round';
+      g.lineWidth = 1.7;
+      g.strokeStyle = 'rgba(255,255,255,0.07)';
+      g.globalAlpha = 1 - m;
+      g.beginPath();
+      g.arc(cx, cy, r - 1.5, a0, a1);
+      g.stroke();
+      g.strokeStyle = off ? 'rgba(255,255,255,0.07)' : col;
+      g.globalAlpha = off ? m : 0.2 * m;
+      g.beginPath();
+      g.arc(cx, cy, r - 1.5, a0, a1);
+      g.stroke();
+      g.globalAlpha = 1;
+      if (Math.abs(av - zero) > 0.02 && !k.noValue) {
+        g.strokeStyle = col;
+        g.beginPath();
+        g.arc(cx, cy, r - 1.5, Math.min(zero, av), Math.max(zero, av));
+        g.stroke();
+      }
+      g.restore();
+      if (m < 1) {
+        g.save();
+        g.globalAlpha = 1 - m;
+        circle(kr + 0.8, '#040405');
+        const bc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#222225';
+        const shade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(bc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
+        const body = g.createRadialGradient(cx, cy - kr * 0.25, kr * 0.1, cx, cy, kr);
+        body.addColorStop(0, shade(9));
+        body.addColorStop(0.7, bc);
+        body.addColorStop(1, shade(-9));
+        circle(kr, body);
+        const edge = g.createLinearGradient(cx, cy - kr, cx, cy + kr);
+        edge.addColorStop(0, 'rgba(255,255,255,0.22)');
+        edge.addColorStop(1, 'rgba(255,255,255,0.05)');
+        g.strokeStyle = edge;
+        g.lineWidth = 1;
+        g.beginPath();
+        g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
+        g.stroke();
+        g.restore();
+      }
+      pointer(kr * 0.2, kr * 0.85, 2, col, false);
       break;
     }
     case 'scale': {
@@ -1577,7 +1626,7 @@ export class SynthView {
       const style = cs.getPropertyValue('--knob-style').trim();
       // A modulation that is on takes the place of the value arc with its own lighter ring.
       const modOn = !!mod && (mod.on?.() ?? true) && Math.abs(this.num(mod.id)) > 1e-4;
-      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off, noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()) });
+      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off, noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()), morph: parseFloat(cs.getPropertyValue('--knob-morph')) || 0 });
       else {
       // shadow under the knob
       g.save();
