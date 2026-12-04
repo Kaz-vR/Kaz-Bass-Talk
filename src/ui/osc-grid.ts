@@ -25,7 +25,8 @@ const BOX: Record<number, Rect> = {
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
 
-const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></svg>";
+// ring and power symbol in ONE image (centre 12,12): they are drawn by the same rasteriser at the same scale, so the symbol can never sit off the ring's centre.
+const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round'><circle cx='12' cy='12' r='11.1' stroke-width='1.8'/><g transform='translate(12 12) scale(.68) translate(-12 -11.5)' stroke-width='2.6'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></g></svg>";
 
 const d = (v: number): number => v / GRID_SCALE;
 const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T => {
@@ -41,10 +42,10 @@ const CSS = `
 .gk-contents { display: contents !important; }
 .gk-sel .sel-name { padding: 0 ${d(17)}px 0 ${d(6)}px !important; text-overflow: clip !important; }
 .gk-sel::after { right: ${d(5)}px !important; }
-.v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid #3c3c42 !important; background: #101011 !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.9) !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
+.v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 50% !important; border: 0 !important; background: #101011 !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.9) !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
 .v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
-.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/68% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/68% no-repeat; }
-.v2 .gk-rpw.gk-rpw.gk-rpw.on, .v2 .gk-rpw.gk-rpw.gk-rpw.gk-bar { border-color: var(--knob-accent, #fff) !important; box-shadow: 0 0 7px color-mix(in srgb, var(--knob-accent, #fff) 55%, transparent), inset 0 0 6px color-mix(in srgb, var(--knob-accent, #fff) 30%, transparent) !important; }
+.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #46464c; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/100% 100% no-repeat; }
+.v2 .gk-rpw.gk-rpw.gk-rpw.on, .v2 .gk-rpw.gk-rpw.gk-rpw.gk-bar { box-shadow: 0 0 7px color-mix(in srgb, var(--knob-accent, #fff) 55%, transparent), inset 0 0 6px color-mix(in srgb, var(--knob-accent, #fff) 30%, transparent) !important; }
 .gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); filter: drop-shadow(0 0 2px var(--knob-accent, #fff)); }
 `;
 
@@ -278,8 +279,22 @@ export class OscGrid {
       put(top, r6);
       Object.assign(top.style, { display: 'block', padding: '0', overflow: 'visible', boxSizing: 'border-box' });
       const org: [number, number] = [r6[0], r6[1]], cy = 34.45 * 1.5;
-      const logo = q('.v2-logo', top); nat(logo, r6[0], cy, org); const lr = logo.getBoundingClientRect();
-      const brand = q('.v2-brand', top); brand.style.transform = 'none'; nat(brand, lr.right + 10, cy, org);
+      // the lock-up as on the website: RUIN-1 and SYNTHESIZER the same width, the triangle running from the top of the
+      // RUIN-1 capitals to the baseline of SYNTHESIZER (Inter: caps start .137 em under the line box, baseline .864 em)
+      const logo = q('.v2-logo', top), brand = q('.v2-brand', top), nm = q('.brand-name', brand), sb = q('.brand-sub', brand);
+      brand.style.transform = 'none'; nat(brand, r6[0] + 200, cy, org);
+      const px = (el: HTMLElement, prop: string): number => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
+      const visN = nm.getBoundingClientRect().width - px(nm, 'letter-spacing') * S;
+      const sw0 = sb.getBoundingClientRect().width - 11 * px(sb, 'letter-spacing') * S;
+      sb.style.setProperty('letter-spacing', `${(visN - sw0) / 10 / S}px`, 'important');
+      const nr = nm.getBoundingClientRect(), fs = px(nm, 'font-size') * S, fs2 = px(sb, 'font-size') * S;
+      const capTop = nr.top + 0.137 * fs, base = sb.getBoundingClientRect().top + 0.864 * fs2;
+      logo.style.setProperty('--logo-h', `${d(base - capTop)}px`);
+      logo.style.margin = '0';
+      put(logo, [r6[0], capTop, null, null], org);
+      const lr = logo.getBoundingClientRect();
+      const bx = lr.right + 14;
+      brand.style.left = `${d(bx - org[0])}px`;
       const ps = q('.pre-sel', top); ps.style.cssText += ';position:absolute;transform:none;width:auto';
       const w0 = ps.getBoundingClientRect().width; nat(ps, r6[0] + r6[2] / 2 - w0 / 2, cy, org);
       const tr = q('.v2-top-right', top); tr.style.cssText += ';position:absolute;transform:none;width:auto;display:flex';

@@ -5676,6 +5676,8 @@ export class SynthView {
       this.pageShelf = this.presets?.current().shelf || this.pageShelf || (this.presets?.shelves()[0]?.id ?? '');
       this.renderPresetPage();
     }
+    // leaving the OSC page: put its elements back first, so the display:none below is not undone by the restore
+    if (t !== 'OSC') this.grid.leave();
     for (const [name, el] of pages) {
       // The browser keeps the synth page's height; LFO and FX take what they need.
       if (name === 'PRESETS' && this.pageHeight) el.style.height = `${this.pageHeight}px`;
@@ -5683,7 +5685,6 @@ export class SynthView {
     }
     // the OSC page is on the Grid Kid layout; every other tab keeps the old look
     if (t === 'OSC') this.grid.enter();
-    else this.grid.leave();
   }
 
   /** Three columns: the shelves, the presets on the chosen shelf, the selected preset up close. */
