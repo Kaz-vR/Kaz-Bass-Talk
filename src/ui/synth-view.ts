@@ -15,6 +15,7 @@ import { BELL_ARCHETYPES, type BellArchetype, rollBells } from './bells-roll';
 import { BANK, bankKey } from '../engine/core/wavetable';
 import { WOB_MAX_POINTS, WOB_RANDOM_STEPS, WOB_TABLE, WOB_TEMPLATES, wobPointsAt, wobSmoothRadius, wobSmoothTable, wobTableAt, type WobPoint } from '../engine/core/wobshape';
 import { toHex } from './color';
+import { GRID_H, GRID_SCALE, GRID_W, OscGrid } from './osc-grid';
 
 type OnChange = (id: string, value: ParamValue) => void;
 
@@ -990,6 +991,8 @@ export class SynthView {
   private readonly menu = h('div', 'pre-menu');
   private menuShelf = '';
   private oscPage: HTMLElement | null = null;
+  /** the OSC page on the Grid Kid layout (the other tabs keep the old look until they get theirs) */
+  private grid!: OscGrid;
   // The envelope balls: when the newest note started and was released (ms), notes held, redraws.
   private noteT0 = -1;
   /** The newest note played (for RUIN's KEY on the page). */
@@ -1141,6 +1144,7 @@ export class SynthView {
       // no storage: stay at 100%
     }
     this.build();
+    this.grid = new OscGrid(this.page, this.oscPage!);
     const fit = () => {
       // Fit the window like a plugin: never wider than it, never taller than it (the keyboard
       // under the page counts too), so the top can't slide out of view.
@@ -1148,6 +1152,15 @@ export class SynthView {
       // in the plugin (owner's call, 28 Nov): the window is the synth's own shape, so the synth fills it exactly at any
       // size the corner gives (50-200%), no borders and no zoom button
       const inPlugin = document.documentElement.classList.contains('in-plugin');
+      if (this.grid.active) {
+        // the Grid Kid canvas (wood and gutters inside it): 100% is its own size
+        const k = inPlugin ? Math.min(root.clientWidth / GRID_W, window.innerHeight / GRID_H) : Math.max(0.3, Math.min(this.zoom, root.clientWidth / GRID_W, window.innerHeight / GRID_H));
+        this.page.style.transform = `scale(${k * GRID_SCALE})`;
+        this.page.style.marginLeft = `${Math.max(0, (root.clientWidth - GRID_W * k) / 2)}px`;
+        root.style.height = `${GRID_H * k}px`;
+        this.zoomBtn.textContent = `${Math.round(k * 100)}%`;
+        return;
+      }
       const s = inPlugin ? Math.min(root.clientWidth / (DESIGN_WIDTH + 2 * WOOD), tall) : Math.max(0.4, Math.min(this.zoom, root.clientWidth / (DESIGN_WIDTH + 2 * WOOD), tall));
       this.page.style.transform = `scale(${s})`;
       this.page.style.marginLeft = `${Math.max(0, (root.clientWidth - (DESIGN_WIDTH + 2 * WOOD) * s) / 2) + WOOD * s}px`;
@@ -1164,8 +1177,12 @@ export class SynthView {
       }
       fit();
     };
+    this.grid.onChange = fit;
     new ResizeObserver(fit).observe(root);
     new ResizeObserver(fit).observe(this.page);
+    // the OSC page is the first tab: lay it out once the page is up and the fonts are in (again when they arrive)
+    requestAnimationFrame(() => this.showTab('OSC'));
+    void document.fonts?.ready.then(() => { if (this.grid.active) this.grid.enter(); });
     window.addEventListener('resize', fit);
     // repaint every control (a dev colour tuner changes the boxes' colours; the dials only redraw on a value change)
     window.addEventListener('ruin:repaint', () => { for (const v of this.allViews) v(); });
@@ -5664,6 +5681,9 @@ export class SynthView {
       if (name === 'PRESETS' && this.pageHeight) el.style.height = `${this.pageHeight}px`;
       el.style.display = name === t ? '' : 'none';
     }
+    // the OSC page is on the Grid Kid layout; every other tab keeps the old look
+    if (t === 'OSC') this.grid.enter();
+    else this.grid.leave();
   }
 
   /** Three columns: the shelves, the presets on the chosen shelf, the selected preset up close. */

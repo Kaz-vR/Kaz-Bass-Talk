@@ -1,0 +1,310 @@
+/**
+ * The OSC page laid out on the owner's Grid Kid layout (26 Nov): a fixed 1914 x 1032 canvas, black gutters,
+ * every box on the exact px of the layout, 20 px (2 boxes) between and round the controls.
+ *
+ * Nothing here draws anything new: it moves and resizes the elements the page already has, at their own size
+ * (one scale factor for the whole canvas), and `leave()` puts every touched element back, so the other tabs keep
+ * their old look until they get theirs.
+ */
+
+type Rect = [number, number, number, number];
+
+/** screen px per design px: the header strip (1711.04 px wide in the layout) is the old 1200 px page */
+export const GRID_SCALE = 1711.04 / 1200;
+export const GRID_W = 1914;
+export const GRID_H = 1032;
+
+/** the layout's boxes as the page uses them (Grid Kid, unrounded values) */
+const BOX: Record<number, Rect> = {
+  5: [0, 0, 81.97, 1032.18], 6: [102.46, 0, 1711.04, 103.35], 9: [1833.99, 0, 80.01, 1032.18],
+  11: [102.46, 113.35, 420.07, 310.06], 12: [532.78, 113.35, 420.07, 310.06], 13: [963.1, 113.35, 420.07, 310.06], 14: [1393.42, 113.35, 420.07, 310.06],
+  15: [102.46, 433.41, 420.07, 310.06], 17: [532.78, 433.41, 420.07, 310.06], 37: [963.1, 433.41, 420.07, 310.06], 38: [974.15, 444.48, 397.97, 287.91],
+  39: [1393.42, 433.41, 420.07, 310.06], 40: [102.46, 753.47, 1711.04, 62.01], 42: [102.46, 825.48, 420.07, 206.7], 43: [102.46, 825.48, 280.05, 206.7],
+  44: [385.3, 825.48, 1428.19, 206.7],
+};
+const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
+type PanelKey = keyof typeof PANELS;
+
+const SVG_POWER = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'><path d='M12 3v9'/><path d='M5.87 7.86A8 8 0 1 0 18.13 7.86'/></svg>";
+
+const d = (v: number): number => v / GRID_SCALE;
+const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T => {
+  const e = root.querySelector<T>(sel);
+  if (!e) throw new Error(`osc-grid: missing ${sel}`);
+  return e;
+};
+const qo = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T | null => root.querySelector<T>(sel);
+const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T[] => [...root.querySelectorAll<T>(sel)];
+
+const CSS = `
+.gk-led { display: flex !important; align-items: center !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; white-space: nowrap !important; }
+.gk-contents { display: contents !important; }
+.gk-sel .sel-name { padding: 0 ${d(17)}px 0 ${d(6)}px !important; text-overflow: clip !important; }
+.gk-sel::after { right: ${d(5)}px !important; }
+.v2 .gk-rpw.gk-rpw.gk-rpw { box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid #3c3c42 !important; background: #101011 !important; box-shadow: inset 0 1px 3px rgba(0,0,0,.9) !important; padding: 0 !important; margin: 0 !important; flex: none !important; order: 0 !important; opacity: 1 !important; transform: none !important; }
+.v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
+.gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/68% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_POWER}") center/68% no-repeat; }
+.v2 .gk-rpw.gk-rpw.gk-rpw.on, .v2 .gk-rpw.gk-rpw.gk-rpw.gk-bar { border-color: var(--knob-accent, #fff) !important; box-shadow: 0 0 7px color-mix(in srgb, var(--knob-accent, #fff) 55%, transparent), inset 0 0 6px color-mix(in srgb, var(--knob-accent, #fff) 30%, transparent) !important; }
+.gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); filter: drop-shadow(0 0 2px var(--knob-accent, #fff)); }
+`;
+
+export class OscGrid {
+  active = false;
+  /** called after the layout changed (the page fits the window again) */
+  onChange: () => void = () => {};
+  private styleEl: HTMLStyleElement | null = null;
+  private saved = new Map<HTMLElement, string | null>();
+  private added: [HTMLElement, string][] = [];
+  private undo: (() => void)[] = [];
+  private pageStyle: Record<string, string> = {};
+
+  constructor(private readonly page: HTMLElement, private readonly osc: HTMLElement) {}
+
+  /** lay the OSC page out (again, if it already is) */
+  enter(): void {
+    if (this.active) this.restore();
+    try {
+      this.layout();
+      this.active = true;
+    } catch (e) {
+      console.warn('osc-grid: layout failed, back to the old look', e);
+      this.restore();
+      this.active = false;
+    }
+    this.onChange();
+  }
+
+  /** every touched element back to how it was */
+  leave(): void {
+    if (!this.active) return;
+    this.restore();
+    this.active = false;
+    this.onChange();
+  }
+
+  private scope(): HTMLElement[] {
+    const roots = [this.osc, ...['.v2-top', '.v2-bottom', '.kb-strip'].map((s) => q(s, this.page)), ...qa('.wood', this.page)];
+    return [...roots, ...roots.flatMap((r) => qa('*', r))];
+  }
+
+  private restore(): void {
+    for (const u of this.undo.reverse()) u();
+    this.undo = [];
+    for (const [el, c] of this.added) el.classList.remove(c);
+    this.added = [];
+    for (const [el, st] of this.saved) {
+      if (st === null) el.removeAttribute('style');
+      else el.setAttribute('style', st);
+    }
+    this.saved.clear();
+    for (const k of Object.keys(this.pageStyle)) this.page.style.setProperty(k, this.pageStyle[k]);
+    this.pageStyle = {};
+    this.styleEl?.remove();
+    this.styleEl = null;
+  }
+
+  private ac(el: HTMLElement, ...cls: string[]): void {
+    for (const c of cls) if (!el.classList.contains(c)) { el.classList.add(c); this.added.push([el, c]); }
+  }
+
+  private layout(): void {
+    const page = this.page, osc = this.osc;
+    for (const el of this.scope()) this.saved.set(el, el.getAttribute('style'));
+    // the page: the canvas, measured at the layout's scale from the top-left of the window
+    for (const p of ['position', 'left', 'top', 'width', 'height', 'padding', 'margin-left', 'transform', 'overflow']) this.pageStyle[p] = page.style.getPropertyValue(p);
+    Object.assign(page.style, { position: 'fixed', left: '0px', top: '0px', marginLeft: '0px', padding: '0px', width: `${d(GRID_W)}px`, height: `${d(GRID_H)}px`, transform: `scale(${GRID_SCALE})`, overflow: 'visible' });
+    this.styleEl = document.createElement('style');
+    this.styleEl.textContent = CSS;
+    document.head.append(this.styleEl);
+
+    const R = (i: number): Rect => BOX[i];
+    const S = GRID_SCALE;
+    const put = (el: HTMLElement, r: (number | null)[], org: [number, number] = [0, 0], cl = 0): void => {
+      const st = el.style;
+      st.position = 'absolute'; st.margin = '0'; st.boxSizing = 'border-box'; st.right = 'auto'; st.bottom = 'auto';
+      st.left = `${d((r[0] as number) - org[0]) - cl}px`; st.top = `${d((r[1] as number) - org[1]) - cl}px`;
+      if (r[2] != null) st.width = `${d(r[2])}px`;
+      if (r[3] != null) st.height = `${d(r[3])}px`;
+    };
+    /** an element at its own size: left edge x (right edge when `right`), vertically centred on cy */
+    const nat = (el: HTMLElement, x: number, cy: number, org: [number, number], cl = 0, right = false): DOMRect => {
+      const st = el.style;
+      st.display = st.display || 'flex'; st.alignItems = 'center'; st.whiteSpace = 'nowrap'; st.width = 'auto'; st.height = 'auto'; st.lineHeight = st.lineHeight || '1';
+      put(el, [x, cy, null, null], org, cl);
+      const r = el.getBoundingClientRect();
+      st.left = `${d(right ? x - r.width - org[0] : x - org[0])}px`; st.top = `${d(cy - r.height / 2 - org[1])}px`;
+      return r;
+    };
+    const lsPx = (el: HTMLElement): number => parseFloat(getComputedStyle(el).letterSpacing) || 0;
+
+    // --- the wood and the panels
+    for (const [sel, i] of [['.wood-l', 5], ['.wood-r', 9]] as const) {
+      const w = q(sel, page), r = R(i);
+      put(w, r);
+      Object.assign(w.style, { backgroundSize: 'cover', backgroundPosition: 'center', objectFit: 'cover' });
+    }
+    Object.assign(osc.style, { position: 'static', display: 'block', padding: '0', margin: '0' });
+    const panels = {} as Record<PanelKey, HTMLElement>, O = {} as Record<PanelKey, [number, number]>;
+    for (const [k, i] of Object.entries(PANELS) as [PanelKey, number][]) { panels[k] = q('.box-' + k, osc); const r = R(i); O[k] = [r[0], r[1]]; put(panels[k], r); }
+
+    const header = (k: PanelKey, o: { sel?: boolean; chips?: boolean; chipsRight?: number }): void => {
+      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + 30;
+      const head = q('.ob-head', p); this.ac(head, 'gk-contents');
+      const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
+      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 20, oy + 20, 20, 20], org, cl); }
+      const tr = nat(q('.c-title', head), ox + 60, cy, org, cl);
+      let selEnd = ox + 60 + tr.width;
+      if (o.sel) {
+        const s = q('.sel', head); this.ac(s, 'gk-sel');
+        const sn = q<HTMLSelectElement>('select', s), cs = getComputedStyle(sn);
+        const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+        cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
+        const txt = sn.selectedOptions[0]?.textContent ?? '', ls = (parseFloat(cs.letterSpacing) || 0) * S;
+        const w = cx.measureText(txt).width + ls * txt.length + 24, x = ox + 60 + tr.width + 20;
+        put(s, [x, oy + 20, w, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
+        Object.assign(sn.style, { width: '100%', height: '100%' });
+        selEnd = x + w;
+      }
+      if (o.chips) {
+        const right = o.chipsRight ?? 400, cont = q('.ob-chips', head); this.ac(cont, 'gk-contents');
+        const cs = qa('.chip', cont);
+        const ws = cs.map((c) => { Object.assign(c.style, { display: 'flex', alignItems: 'center', gap: `${d(4)}px`, padding: '0', whiteSpace: 'nowrap', position: 'absolute', width: 'auto' }); return c.getBoundingClientRect().width; });
+        const sum = ws.reduce((a, b) => a + b, 0);
+        const gap = cs.length > 1 ? Math.max(6, Math.min(20, (ox + right - selEnd - 10 - sum) / (cs.length - 1))) : 0;
+        let x = ox + right - sum - gap * (cs.length - 1);
+        cs.forEach((c, i) => { put(c, [x, oy + 20, ws[i], 20], org, cl); c.style.justifyContent = 'flex-start'; x += ws[i] + gap; });
+      }
+    };
+    const print = (k: PanelKey): void => {
+      const p = panels[k], [ox, oy] = O[k], pr = q('.ob-print', p);
+      put(pr, [ox + 20, oy + 60, 380, 130], [ox, oy], p.clientLeft); Object.assign(pr.style, { padding: '0', display: 'block' });
+      const c = qo('canvas', pr); if (c) Object.assign(c.style, { width: '100%', height: '100%', position: 'static', display: 'block' });
+    };
+    const knobs = (k: PanelKey, xs: number[]): void => {
+      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
+      this.ac(q('.ob-dials', p), 'gk-contents');
+      const ks = qa('.ob-dials > .k.k-lg', p).filter((e) => e.offsetWidth > 0);
+      ks.forEach((kk, i) => {
+        this.ac(kk, 'gk-contents');
+        put(q('canvas.knob', kk), [ox + xs[i], oy + 210, 60, 60], org, cl);
+        const lab = q('.k-label', kk); put(lab, [ox + xs[i], oy + 270, 60, 20], org, cl);
+        Object.assign(lab.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', overflow: 'visible', padding: '0', lineHeight: '1' });
+        lab.style.paddingLeft = `${lsPx(lab)}px`;
+        const v = qo('.k-val', kk); if (v) v.style.display = 'none';
+      });
+    };
+    const even = (n: number): number[] => { const w = n * 60 + (n - 1) * 20, x0 = 20 + (380 - w) / 2; return Array.from({ length: n }, (_, i) => x0 + i * 80); };
+    /** the round light and its text at their own size; right edge at dx (left edge when `left`), centre line at dy */
+    const ledAt = (k: PanelKey, btn: HTMLElement, dx: number, dy: number, text: string | null, left = false): void => {
+      const [ox, oy] = O[k]; this.ac(btn, 'gk-led');
+      if (text) {
+        let sp = qo('.lbl', btn);
+        if (sp) { const old = sp.textContent; sp.textContent = text; this.undo.push(() => { (sp as HTMLElement).textContent = old; }); }
+        else {
+          const t = [...btn.childNodes].find((n) => n.nodeType === 3) as ChildNode;
+          sp = document.createElement('span'); sp.className = 'lbl'; t.replaceWith(sp); sp.textContent = text;
+          const made = sp; this.undo.push(() => made.replaceWith(t));
+        }
+      }
+      const par = btn.offsetParent as HTMLElement, pr = par.getBoundingClientRect();
+      btn.style.width = 'auto'; btn.style.height = 'auto'; btn.style.position = 'absolute';
+      nat(btn, ox + dx, oy + dy, [pr.left + par.clientLeft * S, pr.top + par.clientTop * S], 0, !left);
+    };
+    /** a label under a 60 px slot, in the knob labels' own style */
+    const slotLabel = (lab: HTMLElement): void => {
+      this.ac(lab, 'k-label');
+      Object.assign(lab.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', height: `${d(20)}px`, width: `${d(60)}px`, lineHeight: '1', margin: '0' });
+      lab.style.paddingLeft = `${lsPx(lab)}px`;
+    };
+
+    // --- OSC A / B: UNI is the first of five 60 px slots (number in the knob spot, UNI in the label row)
+    for (const [k, a] of [['osca', true], ['oscb', false]] as const) {
+      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
+      header(k, { sel: true, chips: true, chipsRight: 400 });
+      print(k);
+      this.ac(q('.ob-dials', p), 'gk-contents');
+      const uni = q('.k.uni-dial', p);
+      put(uni, [ox + 20, oy + 210, 60, 60], org, cl);
+      Object.assign(uni.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0', minWidth: '0', maxWidth: 'none', flex: 'none', boxSizing: 'border-box', overflow: 'visible' });
+      uni.style.setProperty('width', `${d(60)}px`, 'important'); uni.style.setProperty('height', `${d(80)}px`, 'important'); uni.style.setProperty('margin', '0', 'important');
+      const ch = q('.chip', uni);
+      Object.assign(ch.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0', padding: '0' });
+      ch.style.setProperty('width', `${d(60)}px`, 'important'); ch.style.setProperty('height', `${d(60)}px`, 'important');
+      const lab = q('.chip-label', ch); uni.appendChild(lab); this.undo.push(() => ch.insertBefore(lab, ch.firstChild));
+      slotLabel(lab);
+      knobs(k, [100, 180, 260, 340]);
+      const corner = qo('.ob-corner', p);
+      if (corner && !a) { const b = q('button', corner); Object.assign(corner.style, { display: 'block', position: 'static' }); ledAt(k, b, 390, 75, 'SYNC'); }
+    }
+    // --- AMP
+    header('amp', {}); print('amp'); knobs('amp', even(4));
+    // --- FILTER: lights box, ENV box, then Cutoff, Res, Drive (five 60 px slots)
+    {
+      const k: PanelKey = 'flt', p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
+      header(k, { sel: true });
+      ledAt(k, q('.key-led', p), 400, 25, 'KEY');
+      print(k);
+      this.ac(q('.ob-dials', p), 'gk-contents'); this.ac(q('.ob-routes', p), 'gk-contents');
+      const ledC = (btn: HTMLElement, cx: number, cy: number): void => {
+        this.ac(btn, 'gk-led');
+        const par = btn.offsetParent as HTMLElement, pr = par.getBoundingClientRect(), o2: [number, number] = [pr.left + par.clientLeft * S, pr.top + par.clientTop * S];
+        Object.assign(btn.style, { width: 'auto', height: 'auto', position: 'absolute', flexDirection: 'row' });
+        const r = nat(btn, ox + cx, oy + cy, o2, 0, false);
+        nat(btn, ox + cx - r.width / 2, oy + cy, o2, 0, false);
+      };
+      ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => ledC(q('.' + c, p), 20 + 15 + 30 * (i % 2), 225 + 10 + 30 * ((i / 2) | 0)));
+      const es = q('.envn-stack', p); this.ac(es, 'gk-contents');
+      const en = q('.envn', es);
+      put(en, [ox + 100, oy + 210, 60, 80], org, cl);
+      Object.assign(en.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '0', padding: '0', margin: '0' });
+      en.style.setProperty('width', `${d(60)}px`, 'important'); en.style.setProperty('height', `${d(80)}px`, 'important'); en.style.setProperty('margin', '0', 'important');
+      const val = q('.envn-val', en), lab = q('.envn-label', en);
+      en.appendChild(lab); this.undo.push(() => en.insertBefore(lab, en.firstChild));
+      Object.assign(val.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', height: `${d(60)}px`, width: `${d(60)}px` });
+      slotLabel(lab);
+      knobs(k, [180, 260, 340]);
+    }
+    // --- SUB, NOISE, FILTER ENVELOPE
+    { const k: PanelKey = 'sub'; header(k, { sel: true, chips: true, chipsRight: 350 }); ledAt(k, q('.direct-out', panels[k]), 400, 25, 'DI'); print(k); knobs(k, even(2)); }
+    { const k: PanelKey = 'noise', p = panels[k]; header(k, { sel: true, chips: true, chipsRight: 350 }); ledAt(k, q('.direct-out', p), 400, 25, 'DI');
+      print(k); const corner = q('.ob-corner', p); Object.assign(corner.style, { position: 'static', display: 'block' }); ledAt(k, q('button', corner), 400, 45, 'KEY'); knobs(k, even(5)); }
+    header('fenv', {}); print('fenv'); knobs('fenv', even(4));
+    // --- the scope
+    { const p = panels.scope, g = q('.scope-glass', p); put(g, R(38), O.scope, p.clientLeft); const c = qo('canvas', g); if (c) Object.assign(c.style, { width: '100%', height: '100%' }); }
+
+    // --- the header strip (box 6; the light bar is its middle row): logo against the left edge, preset in the middle, tabs on the right
+    {
+      const r6 = R(6), top = q('.v2-top', page);
+      put(top, r6);
+      Object.assign(top.style, { display: 'block', padding: '0', overflow: 'visible', boxSizing: 'border-box' });
+      const org: [number, number] = [r6[0], r6[1]], cy = 34.45 * 1.5;
+      const logo = q('.v2-logo', top); nat(logo, r6[0], cy, org); const lr = logo.getBoundingClientRect();
+      const brand = q('.v2-brand', top); brand.style.transform = 'none'; nat(brand, lr.right + 10, cy, org);
+      const ps = q('.pre-sel', top); ps.style.cssText += ';position:absolute;transform:none;width:auto';
+      const w0 = ps.getBoundingClientRect().width; nat(ps, r6[0] + r6[2] / 2 - w0 / 2, cy, org);
+      const tr = q('.v2-top-right', top); tr.style.cssText += ';position:absolute;transform:none;width:auto;display:flex';
+      nat(tr, r6[0] + r6[2] - 6, cy, org, 0, true);
+    }
+    // --- the play bar (box 40) and the wheels + piano
+    { const b = q('.v2-bottom', page); put(b, R(40)); b.style.alignItems = 'center'; }
+    {
+      const ks = q('.kb-strip', page), r42 = R(42);
+      put(ks, r42); Object.assign(ks.style, { display: 'block', padding: '0', width: `${d(1711.04)}px` });
+      const org: [number, number] = [r42[0], r42[1]], cl = ks.clientLeft;
+      const side = q('.kb-side', ks), r43 = R(43);
+      put(side, r43, org, cl); Object.assign(side.style, { padding: '0', display: 'block' });
+      const wh = q('.kb-wheels', side), info = q('.kb-info', side);
+      const k = (206.7 - 40) / wh.getBoundingClientRect().height;
+      put(wh, [r43[0] + 20, r43[1] + 20, null, null], org, side.clientLeft); wh.style.transformOrigin = '0 0'; wh.style.transform = `scale(${k})`;
+      const ix = r43[0] + 20 + wh.getBoundingClientRect().width + 10;
+      put(info, [ix, r43[1] + 20, null, null], org, side.clientLeft); info.style.width = `${d(r43[0] + r43[2] - 20 - ix)}px`;
+      const r44 = R(44), keys = q('.kb-keys', ks);
+      put(keys, r44, org, cl); keys.style.transformOrigin = '0 0';
+      keys.style.width = '998px'; keys.style.height = '144px'; keys.style.transform = `scale(${d(r44[2]) / 998}, ${d(r44[3]) / 144})`;
+    }
+    // the page keeps the canvas size; its position and scale are the window fit's (synth-view.ts)
+    for (const p of ['position', 'left', 'top']) page.style.removeProperty(p);
+    page.style.setProperty('margin-left', this.pageStyle['margin-left']);
+    page.style.setProperty('transform', this.pageStyle['transform']);
+  }
+}
