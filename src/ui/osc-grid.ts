@@ -155,6 +155,8 @@ export class OscGrid {
       if (Math.abs(off) > 0.2) st.top = `${parseFloat(st.top) + d(off)}px`;
       return r2;
     };
+    /** lights whose label ink is lined up in the last pass: [button, 'top' = ink top on y | 'mid' = ink centre on y, y, right edge x or null] */
+    const lights: [HTMLElement, 'top' | 'mid', number, number | null][] = [];
     const lsPx = (el: HTMLElement): number => parseFloat(getComputedStyle(el).letterSpacing) || 0;
 
     // --- the wood and the panels
@@ -169,10 +171,10 @@ export class OscGrid {
 
     const imp = (el: HTMLElement, k: string, v: string): void => el.style.setProperty(k, v, 'important');
     const header = (k: PanelKey, o: { sel?: boolean; chips?: boolean; chipsRight?: number }): void => {
-      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + 35;
+      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + 30;
       const head = q('.ob-head', p); this.ac(head, 'gk-contents');
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
-      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 20, oy + 25, 20, 20], org, cl); }
+      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 20, oy + 20, 20, 20], org, cl); }
       const ttl = q('.c-title', head); imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', `${d(5)}px`);
       const tr = nat(ttl, ox + 60, cy, org, cl);
       if (o.sel) {
@@ -180,24 +182,33 @@ export class OscGrid {
         const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0'); imp(sn, 'font-weight', '500'); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
-        const txt = sn.selectedOptions[0]?.textContent ?? '', ls = (parseFloat(cs.letterSpacing) || 0) * S;
-        const w = cx.measureText(txt).width + ls * txt.length + 15, x = ox + 60 + tr.width + 18;
-        put(s, [x, oy + 25, w, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
+        const ls = (parseFloat(cs.letterSpacing) || 0) * S;
+        const fit = (): void => {
+          const t = sn.selectedOptions[0]?.textContent ?? '';
+          s.style.width = `${d(cx.measureText(t).width + ls * t.length + 15)}px`;
+        };
+        const x = ox + 60 + tr.width + 18;
+        put(s, [x, oy + 20, 0, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
         Object.assign(sn.style, { width: '100%', height: '100%' });
+        fit();
+        // the wave / type changes later (a preset, a click): the box follows the text, so a long name is never cut
+        const mo = new MutationObserver(fit); mo.observe(sn, { childList: true, subtree: true });
+        sn.addEventListener('change', fit); this.undo.push(() => { mo.disconnect(); sn.removeEventListener('change', fit); });
       }
       if (o.chips) {
-        // label over value, 46 px each, right-aligned (owner's pick: idea 03)
-        const right = o.chipsRight ?? 400, cont = q('.ob-chips', head); this.ac(cont, 'gk-contents');
-        const cs = qa('.chip', cont), w = 46;
-        let x = ox + right - cs.length * w;
-        for (const c of cs) {
-          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: `${d(7)}px`, padding: '0', whiteSpace: 'nowrap', position: 'absolute' });
-          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', `${d(w)}px`); imp(c, 'height', `${d(34)}px`); imp(c, 'margin', '0');
+        // label over value, flush right on the 2-box margin: a row of chips, 2 boxes apart, packed against the right edge
+        const right = o.chipsRight ?? 400, cont = q('.ob-chips', head);
+        Object.assign(cont.style, { display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-start', gap: `${d(20)}px`, pointerEvents: 'none' });
+        put(cont, [ox, oy + 20, right, null], org, cl); cont.style.height = 'auto';
+        const cs = qa('.chip', cont);
+        cs.forEach((c, i) => {
+          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: `${d(7)}px`, padding: '0', whiteSpace: 'nowrap', position: 'static', pointerEvents: 'auto', flex: 'none' });
+          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
           const l = q('.chip-label', c), v = q('.chip-val', c);
           imp(l, 'font-size', `${d(9)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
           imp(v, 'font-size', `${d(15)}px`); imp(v, 'line-height', '1');
-          put(c, [x, oy + 18, w, 34], org, cl); x += w;
-        }
+          if (i === cs.length - 1) c.style.marginRight = `${-lsPx(l)}px`;   // the label's last letter-space is not ink
+        });
       }
     };
     const print = (k: PanelKey): void => {
@@ -265,7 +276,7 @@ export class OscGrid {
     {
       const k: PanelKey = 'flt', p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
       header(k, { sel: true });
-      ledAt(k, q('.key-led', p), 400, 35, 'KEY');
+      { const kb = q('.key-led', p); ledAt(k, kb, 400, 30, 'KEY'); lights.push([kb, 'top', oy + 20, ox + 400]); }
       print(k);
       this.ac(q('.ob-dials', p), 'gk-contents'); this.ac(q('.ob-routes', p), 'gk-contents');
       const ledC = (btn: HTMLElement, cx: number, cy: number): void => {
@@ -288,10 +299,17 @@ export class OscGrid {
       knobs(k, [180, 260, 340]);
     }
     // --- SUB, NOISE, FILTER ENVELOPE
-    { const k: PanelKey = 'sub'; const wd = ledAt(k, q('.direct-out', panels[k]), 400, 35, 'DI'); header(k, { sel: true, chips: true, chipsRight: 400 - wd - 10 }); print(k); knobs(k, even(2)); }
-    { const k: PanelKey = 'noise', p = panels[k]; const corner = q('.ob-corner', p); Object.assign(corner.style, { position: 'static', display: 'block' }); print(k);
-      const wk = ledAt(k, q('button', corner), 400, 35, 'KEY'), wd = ledAt(k, q('.direct-out', p), 400 - wk - 12, 35, 'DI');
-      header(k, { sel: true, chips: true, chipsRight: 400 - wk - 12 - wd - 10 }); knobs(k, even(5)); }
+    { const k: PanelKey = 'sub', oy = O[k][1];
+      header(k, { sel: true, chips: true, chipsRight: 400 }); print(k); knobs(k, even(2));
+      // DI: 2 boxes right of the LEVEL knob (which ends at 280), its middle on the knob's middle line (250)
+      const di = q('.direct-out', panels[k]); ledAt(k, di, even(2)[1] + 60 + 20, 250, 'DI', true); lights.push([di, 'mid', oy + 250, null]); }
+    { const k: PanelKey = 'noise', p = panels[k], oy = O[k][1]; const corner = q('.ob-corner', p); Object.assign(corner.style, { position: 'static', display: 'block' }); print(k);
+      // no Tone knob on this page (still in All controls): Density, Tail, Lo cut, Level in the first four slots; KEY over DI take the fifth
+      for (const kk of qa('.ob-dials > .k.k-lg', p)) if (qo('.k-label', kk)?.textContent?.trim().toLowerCase() === 'tone') kk.style.display = 'none';
+      header(k, { sel: true, chips: true, chipsRight: 400 }); knobs(k, [20, 100, 180, 260]);
+      const kb = q('button', corner), db = q('.direct-out', p);
+      ledAt(k, kb, 340, 240, 'KEY', true); ledAt(k, db, 340, 260, 'DI', true);
+      lights.push([kb, 'mid', oy + 240, null], [db, 'mid', oy + 260, null]); }
     header('fenv', {}); print('fenv'); knobs('fenv', even(4));
     // --- the scope
     { const p = panels.scope, g = q('.scope-glass', p); put(g, R(38), O.scope, p.clientLeft); const c = qo('canvas', g); if (c) Object.assign(c.style, { width: '100%', height: '100%' }); }
@@ -368,22 +386,36 @@ export class OscGrid {
         const m = cx.measureText(txt), cap = cx.measureText('H').actualBoundingBoxAscent, base = r.top + r.height / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
         return [base - cap, base + (/[gjpqy,;()]/.test(txt) ? m.actualBoundingBoxDescent : 0)];
       };
-      const shift = (el: HTMLElement, dy: number): void => {
-        if (Math.abs(dy) < 0.15) return;
-        if (getComputedStyle(el).position === 'absolute') el.style.top = `${parseFloat(el.style.top) + d(dy)}px`;
-        else { el.style.position = 'relative'; el.style.top = `${(parseFloat(el.style.top) || 0) + d(dy)}px`; }
+      // Text snaps to whole layout pixels (1.43 canvas px here) when moved with left / top, so the last nudges are a
+      // `translate` (the ink lands where it was measured, not on the nearest pixel)
+      const moved = new Map<HTMLElement, [number, number]>();
+      const move = (el: HTMLElement, dx: number, dy: number): void => {
+        if (Math.abs(dx) < 0.02 && Math.abs(dy) < 0.02) return;
+        const m = moved.get(el) ?? [0, 0]; m[0] += dx; m[1] += dy; moved.set(el, m);
+        el.style.translate = `${d(m[0])}px ${d(m[1])}px`;
       };
+      const shift = (el: HTMLElement, dy: number): void => move(el, 0, dy);
       for (const k of Object.keys(PANELS) as PanelKey[]) {
-        const p = panels[k], y = O[k][1] + 35;
-        const one = (el: HTMLElement | null): void => { if (!el) return; const i = ink(el); if (i) shift(el, y - (i[0] + i[1]) / 2); };
+        const p = panels[k], y = O[k][1] + 30;
         { const ti = qo('.ob-head > .c-title', p), i = ti && ink(ti); if (ti && i) shift(ti, y + 1.8 - (i[0] + i[1]) / 2); }
         const sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
         if (sn) { const i = inkSel(sn); shift(sn, y - (i[0] + i[1]) / 2); }
-        for (const c of qa('.ob-chips .chip', p)) {
-          const l = qo('.chip-label', c), v = qo('.chip-val', c), a = l && ink(l), b = v && ink(v);
-          if (a && b) shift(c, y - 0.4 - (a[0] + b[1]) / 2);
+        // OCT / SEM / FIN: the top of the label ink on the 2-box margin (the chips' row is packed against the right margin)
+        const row = qo('.ob-chips', p), c0 = qo('.ob-chips .chip-label', p), a0 = c0 && ink(c0);
+        if (row && a0) shift(row, O[k][1] + 20 - a0[0]);
+      }
+      // the lights: the filter's KEY on the margin lines, DI and KEY on their knob row's lines (ink, not box)
+      for (const [btn, mode, ly, rx] of lights) {
+        const lb = q('.lbl', btn), i = ink(lb);
+        if (i) shift(btn, mode === 'top' ? ly - i[0] : ly - (i[0] + i[1]) / 2);
+        // the round light on the middle of the label's capitals (a font's box centre sits a little off its ink)
+        const j = ink(lb), lp = qo('.lamp', btn);
+        if (j && lp) { const lr = lp.getBoundingClientRect(); move(lp as HTMLElement, 0, (j[0] + j[1]) / 2 - (lr.top + lr.height / 2)); }
+        if (rx != null) {
+          const tn = [...lb.childNodes].find((n) => n.nodeType === 3) as ChildNode, rg = document.createRange(); rg.selectNodeContents(tn);
+          const dx = rx - (rg.getBoundingClientRect().right - lsPx(lb) * S);
+          move(btn, dx, 0);
         }
-        for (const lb of qa('.gk-led .lbl', p)) { if (!lb.closest('.route')) one(lb); }
       }
     }
     // the page keeps the canvas size; its position and scale are the window fit's (synth-view.ts)
