@@ -257,6 +257,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -264,7 +265,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -1430,7 +1430,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -1691,6 +1699,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -1698,7 +1707,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -2864,7 +2872,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -3125,6 +3141,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -3132,7 +3149,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -4298,7 +4314,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -4559,6 +4583,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -4566,7 +4591,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -5732,7 +5756,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -5993,6 +6025,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -6000,7 +6033,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -7166,7 +7198,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -7427,6 +7467,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -7434,7 +7475,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -8600,7 +8640,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -8861,6 +8909,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -8868,7 +8917,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -10034,7 +10082,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -10295,6 +10351,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -10302,7 +10359,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -11468,7 +11524,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -11729,6 +11793,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -11736,7 +11801,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.45,
       "reverb.type": "hall",
@@ -12902,7 +12966,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -13182,6 +13254,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -13189,7 +13262,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.34,
       "reverb.type": "cathedral",
@@ -14355,7 +14427,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -14635,6 +14715,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -14642,7 +14723,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.9233,
       "reverb.type": "cathedral",
@@ -15808,7 +15888,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -16069,6 +16157,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -16076,7 +16165,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.2944,
       "reverb.type": "hall",
@@ -17242,7 +17330,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -17503,6 +17599,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -17510,7 +17607,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.2944,
       "reverb.type": "hall",
@@ -18676,7 +18772,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -18937,6 +19041,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -18944,7 +19049,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.2944,
       "reverb.type": "hall",
@@ -20110,7 +20214,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -20371,6 +20483,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -20378,7 +20491,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.2944,
       "reverb.type": "hall",
@@ -21544,7 +21656,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -21805,6 +21925,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -21812,7 +21933,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.4722,
       "reverb.type": "hall",
@@ -22978,7 +23098,15 @@
       "dist.band_freq": 5418,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 1
+      "dist.output": 1,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -23258,6 +23386,7 @@
       "flanger.rate": 1.8451,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -23265,7 +23394,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.6,
       "reverb.type": "hall",
@@ -24431,7 +24559,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -24711,6 +24847,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -24718,7 +24855,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.34,
       "reverb.type": "cathedral",
@@ -25884,7 +26020,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -26164,6 +26308,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -26171,7 +26316,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.34,
       "reverb.type": "cathedral",
@@ -27337,7 +27481,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -27585,6 +27737,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -27592,7 +27745,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -28758,7 +28910,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -29019,6 +29179,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -29026,7 +29187,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -30192,7 +30352,15 @@
       "dist.band_freq": 5418,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 1
+      "dist.output": 1,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -30470,6 +30638,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -30477,7 +30646,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.1812,
       "reverb.type": "hall",
@@ -31643,7 +31811,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -31904,6 +32080,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -31911,7 +32088,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.6278,
       "reverb.type": "room",
@@ -33077,7 +33253,15 @@
       "dist.band_freq": 5418,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 1
+      "dist.output": 1,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -33338,6 +33522,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -33345,7 +33530,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -34511,7 +34695,15 @@
       "dist.band_freq": 5418,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 1
+      "dist.output": 1,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -34772,6 +34964,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -34779,7 +34972,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.3807,
       "reverb.type": "hall",
@@ -35945,7 +36137,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -36225,6 +36425,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -36232,7 +36433,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.34,
       "reverb.type": "cathedral",
@@ -37398,7 +37598,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -37678,6 +37886,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -37685,7 +37894,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.34,
       "reverb.type": "cathedral",
@@ -38851,7 +39059,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -39112,6 +39328,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -39119,7 +39336,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0,
       "reverb.type": "hall",
@@ -40285,7 +40501,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -40563,6 +40787,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -40570,7 +40795,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.3,
       "reverb.type": "hall",
@@ -41736,7 +41960,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -41997,6 +42229,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -42004,7 +42237,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 1,
       "reverb.type": "cathedral",
@@ -43170,7 +43402,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -43431,6 +43671,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -43438,7 +43679,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.745,
       "reverb.type": "hall",
@@ -44604,7 +44844,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -44889,6 +45137,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -44896,7 +45145,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.67,
       "reverb.type": "cathedral",
@@ -46062,7 +46310,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -46342,6 +46598,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -46349,7 +46606,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.38,
       "reverb.type": "cathedral",
@@ -47515,7 +47771,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -47776,6 +48040,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -47783,7 +48048,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0,
       "reverb.type": "room",
@@ -48949,7 +49213,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -49210,6 +49482,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -49217,7 +49490,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0,
       "reverb.type": "room",
@@ -50383,7 +50655,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -50644,6 +50924,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -50651,7 +50932,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -51817,7 +52097,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -52078,6 +52366,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -52085,7 +52374,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -53251,7 +53539,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -53512,6 +53808,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -53519,7 +53816,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -54685,7 +54981,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -54946,6 +55250,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -54953,7 +55258,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -56119,7 +56423,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -56397,6 +56709,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": true,
+      "shifter.mode": "grain",
       "shifter.oct": 0,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -56404,7 +56717,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0,
       "shifter.formant": -24,
-      "shifter.lowcut": 20,
       "reverb.on": true,
       "reverb.mix": 0.32,
       "reverb.type": "hall",
@@ -57570,7 +57882,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -57831,6 +58151,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": true,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -57838,7 +58159,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.6134,
       "shifter.formant": 24,
-      "shifter.lowcut": 20,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -59004,7 +59324,15 @@
       "dist.band_freq": 1750,
       "dist.band_width": 3.34,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -59265,6 +59593,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": true,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -59272,7 +59601,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.6134,
       "shifter.formant": 24,
-      "shifter.lowcut": 20,
       "reverb.on": true,
       "reverb.mix": 0.7333,
       "reverb.type": "hall",
@@ -60438,7 +60766,15 @@
       "dist.band_freq": 1269,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -60718,6 +61054,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -60725,7 +61062,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.4566,
       "reverb.type": "cathedral",
@@ -61891,7 +62227,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -62171,6 +62515,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -62178,7 +62523,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.4566,
       "reverb.type": "cathedral",
@@ -63344,7 +63688,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -63605,6 +63957,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -63612,7 +63965,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": false,
       "reverb.mix": 0.54,
       "reverb.type": "hall",
@@ -64778,7 +65130,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -65059,6 +65419,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": false,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -65066,7 +65427,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2,
       "shifter.formant": 0,
-      "shifter.lowcut": 250,
       "reverb.on": true,
       "reverb.mix": 0.3,
       "reverb.type": "cathedral",
@@ -66232,7 +66592,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   },
   {
@@ -66510,6 +66878,7 @@
       "flanger.rate": 0.3,
       "flanger.feedback": 0.5,
       "shifter.on": true,
+      "shifter.mode": "grain",
       "shifter.oct": -1,
       "shifter.semi": 0,
       "shifter.fine": 0,
@@ -66517,7 +66886,6 @@
       "shifter.feedback": 0,
       "shifter.grain": 0.2167,
       "shifter.formant": -24,
-      "shifter.lowcut": 20,
       "reverb.on": true,
       "reverb.mix": 0.32,
       "reverb.type": "hall",
@@ -67683,7 +68051,15 @@
       "dist.band_freq": 1000,
       "dist.band_width": 9,
       "dist.dyn": 0.5,
-      "dist.output": 0
+      "dist.output": 0,
+      "grind1.drive_auto": false,
+      "grind2.drive_auto": false,
+      "grind3.drive_auto": false,
+      "grind4.drive_auto": false,
+      "grind5.drive_auto": false,
+      "grind6.drive_auto": false,
+      "grind7.drive_auto": false,
+      "grind8.drive_auto": false
     }
   }
 ]
