@@ -518,9 +518,15 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       break;
     }
     case 'grimm': {
-      // the Grimm look (osc-grid.ts, owner's call 7 Dec): the flat dial exactly as it was on 10 Nov, a plain dark cap
+      // the Grimm look (osc-grid.ts, owner's call 7 Dec): the LFO page's lit cap (owner's call, 8 Dec), no dark gap round it
       arc(r - 1.5, 1.7, false);
-      circle(kr, /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#1a1a1a');
+      const bc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#292929';
+      const shade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(bc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
+      const body = g.createRadialGradient(cx, cy - kr * 0.25, kr * 0.1, cx, cy, kr);
+      body.addColorStop(0, shade(9));
+      body.addColorStop(0.7, bc);
+      body.addColorStop(1, shade(-9));
+      circle(kr, body);
       g.save();
       g.strokeStyle = 'rgba(255,255,255,0.10)';
       g.lineWidth = 1;

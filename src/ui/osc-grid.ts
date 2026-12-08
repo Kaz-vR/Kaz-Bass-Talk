@@ -71,7 +71,7 @@ const CSS = `
 /* behind the boxes: the screenshot's near-black, not black (the header bar stays black) */
 .v2.v2.v2, .v2.v2.v2 .osc-page { background: #060606 !important; }
 .v2.v2.v2 .kb-strip { background: #131314 !important; border: 1px solid rgba(255,255,255,0.03) !important; }
-.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #1a1a1a; }
+.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #292929; }
 .v2.v2.v2 .ob-print::after { content: none !important; }
 /* the polished mahogany cheeks (texture.ts grimmWood), the colour kept as it is */
 .v2.v2.v2 .wood-l { background: var(--grimm-wood-l) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
