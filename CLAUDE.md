@@ -54,7 +54,7 @@ What makes the bank sound like one instrument. Each category has its own version
 
 **Where each part lives (owner's call, 26 Nov: the preset philosophy for the rebuild).** A preset is readable at a glance and easy to make your own:
 - **OSC page:** the sound itself, everything it can give, maximised (layers, wear from the noise beds and the analog modelling, life from Analog drift, detune and envelopes).
-- **LFOs:** all on NONE. Movement from the LFO page is the user's, never hidden in a preset.
+- **LFOs:** all on NONE. Movement from the LFO page is the user's, never hidden in a preset. **Exceptions (owner's calls, 8 Dec):** the **808** (its pitch drop on the sub), **Noise & FX** (its presets use LFOs freely: sweeps, sirens, risers, tape stops) and **Brass & Winds** (a slight pitch drop at the start of each note from one LFO's drop shape, the brassy "blat").
 - **RUIN:** each sound gets a RUIN chain from CHAINS (picked per sound), so the synth's character is heard from the first note; RUIN's own moving boxes give the life; its rocker switches it off to hear the raw OSC sound.
 - **FX:** one light finish profile per category (e.g. tape and a little reverb), the same for every preset on a shelf, kept off the low end.
 

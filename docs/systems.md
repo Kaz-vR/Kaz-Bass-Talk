@@ -10,6 +10,10 @@ The categories of the bank: **Bass, Lead, Pad, Strings, Brass & Winds, Choir, Ke
 
 The bass **directory** (`data/directory.json`, 48 bass types across genres and history) stays as the coverage map for the **Bass Atlas**, a secondary collection of one patch per bass type.
 
+### 3b. The eleven shelves of the rebuild (owner's call, 8 Dec: all empty, starting from scratch)
+Browser order: **Long Basses, Short Basses, Leads, Plucks, Pads & Strings, Brass & Winds, Choir, Keys & Organ, Bells & Mallets, Noise & FX**, then the Randomizer and ★ User (the 47 user presets stay). Classic Basses is gone; the synth opens on Init (schema defaults). The old bank stays in `data/library` only as the Randomizer's donor parts (`src/ui/data.ts` keeps it out of every shelf).
+Sub-shelves are **archetypes** (named sound types per shelf), decided shelf by shelf with the owner. A sound's type is defined by the **OSC boxes (A, B, sub, noise) and the main filter**; the amp envelope is set per sound, and pitch moves, dirt and space belong to the LFO, RUIN and FX pages. **LFO exceptions (owner's calls):** 808 (pitch drop on the sub), Noise & FX (LFOs allowed throughout) and Brass & Winds (a slight per-note pitch drop from one LFO's drop shape). Each archetype is graded Native / Synth version / Not on this synth (the last are cut). Planned: a coverage test that derives each preset's cell from its OSC + filter values and lists the cells nobody fills.
+
 ### 4. Preset bank — `data/library/*.json`
 Hand-designed presets, at most 35 per shelf (Pluck and Arp count together; the 13 Terror basses count toward Bass), each with `name`, `description` (one sentence), `tags`, `category`, `family`, `collection`, `features` (precomputed). Built by dev tools under `tools/` (e.g. `build-terror.ts`, `build-bank.ts`). Quality bar: finished, release-quality, as good as the best factory presets of Diva / Serum / Phase Plant, and in the LORN style. Every preset passes every check below.
 
