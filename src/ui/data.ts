@@ -13,6 +13,9 @@ export const library: Patch[] = Object.keys(libraryFiles)
   .map((k) => validatePatch(libraryFiles[k]).patch)
   .sort((a, b) => a.meta.name.localeCompare(b.meta.name));
 
+// The synth opens on Init: the schema's defaults, on no shelf (the rebuild starts from scratch).
+library.push(validatePatch({ meta: { name: 'Init', description: 'The schema defaults: a clean start.' } }).patch);
+
 export const loops: Loop[] = Object.values(loopFiles as Record<string, Loop>).sort((a, b) =>
   a.id === DEFAULT_LOOP_ID ? -1 : b.id === DEFAULT_LOOP_ID ? 1 : a.name.localeCompare(b.name),
 );

@@ -27,54 +27,33 @@ let loopId = DEFAULT_LOOP_ID;
 
 // The browser's AudioWorklet engine, or the plugin's C++ engine when this page is the plugin window.
 let host: EngineHost | PluginHost | null = null;
-let reference: Patch = library[Math.max(0, library.findIndex((p) => p.meta.name === 'Classic Reese'))];
+let reference: Patch = library[Math.max(0, library.findIndex((p) => p.meta.name === 'Init'))];
 let current: Patch = structuredClone(reference);
 
-// Browser groups: the bank categories (every category shows, even an empty one waiting for the rebuild), then the Bass Atlas (one patch per bass type, no category).
-const ATLAS = 'atlas';
+// Browser groups: the eleven shelves of the rebuild (owner's call, 8 Dec: empty, starting from scratch), then the
+// Randomizer and ★ User. The old bank stays in `library` only as the Randomizer's donor parts (`bank` below), on no shelf.
 interface Group { id: string; name: string; description: string; audition?: string; items: number[] }
-// Plucks and sequences share one shelf: the same short sounds, played as notes or patterns (each keeps its own audition).
-const SHELF: Record<string, string> = { arp: 'pluck' };
-// Browser titles (the category data keeps its own names).
-const TITLE: Record<string, string> = { bass: 'Dark Basses', lead: 'Leads', pad: 'Pads', pluck: 'Plucks', noise: 'Noise', porttest: 'Porttest' };
-const groups: Group[] = categories.filter((c) => !SHELF[c.id]).map((c) =>
-  c.id === 'pluck'
-    ? { id: c.id, name: TITLE.pluck, description: 'Short, defined sounds to play as notes, chords or patterns: soft and round to hard and driving.', audition: c.audition, items: [] }
-    : { id: c.id, name: TITLE[c.id] ?? c.name, description: c.description, audition: c.audition, items: [] });
-groups.push({ id: ATLAS, name: 'Classic Basses', description: 'One patch for each of 51 well-known synth bass types across genres and history (outside the LORN style).', items: [] });
-// The randomizer: its own tab after the categories (rolls, not presets).
+const SHELVES: [string, string, string, string][] = [
+  ['bass-long', 'Long Basses', 'Basses that sustain: Reeses, subs, drones, 808s.', 'dread'],
+  ['bass-short', 'Short Basses', 'Basses that hit and go: plucked, stabbed, thumped.', 'groove'],
+  ['lead', 'Leads', 'Singing, broken, cutting mono lines.', 'lead-line'],
+  ['pluck', 'Plucks', 'Short, defined sounds to play as notes, chords or patterns.', 'arp-line'],
+  ['pad-strings', 'Pads & Strings', 'Beds, atmospheres and bowed ensembles.', 'chords'],
+  ['brass-winds', 'Brass & Winds', 'Synth horns, reeds and breath.', 'chords'],
+  ['choir', 'Choir', 'Voices, vowels and talk.', 'chords'],
+  ['keys-organ', 'Keys & Organ', 'Electric-piano-ish keys and organs.', 'chords'],
+  ['bells-mallets', 'Bells & Mallets', 'Struck metal, glass and wood.', 'arp-line'],
+  ['noise-fx', 'Noise & FX', 'Beds, risers, sweeps and hits.', 'noise'],
+];
+const groups: Group[] = SHELVES.map(([id, name, description, audition]) => ({ id, name, description, audition, items: [] }));
+// The randomizer: its own tab after the shelves (rolls, not presets).
 const RANDOMIZER = 'randomizer';
 groups.push({ id: RANDOMIZER, name: '🎲 Randomizer', description: "Roll new sounds from the bank's own parts: tame cousins of a category, or weird collisions.", items: [] });
 // Your own sounds: rolls you starred (kept in this browser).
 const USER = 'user';
 groups.push({ id: USER, name: '★ User', description: 'Sounds you saved and rolls you starred. They stay here even when you clear the rolls.', items: [] });
-library.forEach((p, i) => {
-  const cat = (p.meta.category as string | undefined) ?? ATLAS;
-  const g = groups.find((x) => x.id === (SHELF[cat] ?? cat))!;
-  g.items.push(i);
-});
-// The synth opens on Classic Reese, first on the Dark Basses shelf (owner's call).
-const START = library.findIndex((p) => p.meta.name === 'Classic Reese');
-if (START >= 0) {
-  const g = groups.find((x) => x.items.includes(START))!;
-  g.items.splice(g.items.indexOf(START), 1);
-  g.items.unshift(START);
-  // Destroyed Reese (the owner's own patch of it through GRIND) right after it.
-  const D = library.findIndex((p) => p.meta.name === 'Destroyed Reese');
-  if (D >= 0 && g.items.includes(D)) { g.items.splice(g.items.indexOf(D), 1); g.items.splice(1, 0, D); }
-  // Then the owner's five Diva conversions (Howard Scarr's basses), then the industrial set, in its own order.
-  const DIVA = ['HS Bass Nine', 'HS Black Fuzz', 'HS Bonebreaker', 'HS Boomer', 'HS Cable Bass'];
-  DIVA.forEach((n, k) => { const i = library.findIndex((p) => p.meta.name === n); if (i >= 0 && g.items.includes(i)) { g.items.splice(g.items.indexOf(i), 1); g.items.splice(2 + k, 0, i); } });
-  // The owner's industrial set, in its own order.
-  const AFTER = ["Cyberpunk Industrial \"Reese\" Bass", "Screaming FM / Neuro Bass", "Overdriven Acid / Industrial Saw Bass", "Distorted Hybrid Electric-Synth Bass", "The Drone / Sub-Rumble Bass", "The Pulse / EBM Aggressive Bassline", "Granular & Sample-Mangled Organic Bass", "Modular Feedback / Complex Shaper Bass"];
-  AFTER.forEach((n, k) => { const i = library.findIndex((p) => p.meta.name === n); if (i >= 0 && g.items.includes(i)) { g.items.splice(g.items.indexOf(i), 1); g.items.splice(2 + DIVA.length + k, 0, i); } });
-}
-// Chainsaw Lead opens the Lead shelf (owner's call).
-for (const n of ['Chainsaw Lead']) {
-  const i = library.findIndex((p) => p.meta.name === n);
-  const g = groups.find((x) => x.items.includes(i));
-  if (i >= 0 && g) { g.items.splice(g.items.indexOf(i), 1); g.items.unshift(i); }
-}
+// The synth opens on Init (the schema's defaults), on no shelf.
+const START = library.findIndex((p) => p.meta.name === 'Init');
 let currentIndex = START >= 0 ? START : (groups[0].items[0] ?? 0);
 let currentGroup = groups.find((g) => g.items.includes(currentIndex)) ?? groups[0];
 
@@ -127,10 +106,10 @@ const synth = new SynthView($('synth-v2'), (id, value) => {
 const TPL_LETTER: Record<string, string> = { 'heavy-reese': 'A', 'cinematic-screamer': 'B', 'ominous-fifth': 'C', 'deep-rumble': 'D', '808-thump': 'E', 'single-body': 'F', 'tritone-bass': 'G' };
 let shelfCache: ReturnType<PresetSource['shelves']> | null = null;
 synth.presets = {
-  shelves: () => (shelfCache ??= groups.filter((g) => (g.items.length || categories.some((c) => c.id === g.id)) && g.id !== RANDOMIZER && g.id !== USER).map((g) => ({
+  shelves: () => (shelfCache ??= groups.filter((g) => g.id !== RANDOMIZER && g.id !== USER).map((g) => ({
     id: g.id,
     name: g.name,
-    secondary: g.id === ATLAS,
+    secondary: false,
     items: g.items.map((i) => {
       const m = library[i].meta;
       const tags = (m.tags as string[] | undefined) ?? [];
@@ -256,8 +235,7 @@ function renderBrowser(): void {
 /** The print caption on the synth page: shelf · frame number · bass template. */
 function synthCaption(p: Patch): string {
   if (currentRoll) return 'Randomizer roll';
-  const cat = (p.meta.category as string | undefined) ?? ATLAS;
-  const g = groups.find((x) => x.id === (SHELF[cat] ?? cat));
+  const g = groups.find((x) => x.items.includes(currentIndex));
   const parts = [g?.name ?? ''];
   const at = g ? g.items.indexOf(currentIndex) : -1;
   if (at >= 0) parts.push(`Frame ${String(at + 1).padStart(2, '0')}`);
