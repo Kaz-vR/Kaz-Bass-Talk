@@ -12,15 +12,18 @@ type Rect = [number, number, number, number];
 /** screen px per design px: the header strip (1711.04 px wide in the layout) is the old 1200 px page */
 export const GRID_SCALE = 1711.04 / 1200;
 export const GRID_W = 1877.26;
-export const GRID_H = 1032.18;
+export const GRID_H = 1043.6;
 
-/** the layout's boxes as the page uses them (Grid Kid, unrounded values) */
+/** the Grimm layout (the owner's 1682 x 935 screenshot) scaled by F onto the canvas */
+const F = 1877.26 / 1682;
+const gr = (x: number, y: number, w: number, h: number): Rect => [x * F, y * F, w * F, h * F];
+/** the layout's boxes as the page uses them */
 const BOX: Record<number, Rect> = {
-  5: [0, 0, 81.97, 1032.18], 6: [91.97, 0, 1695.28, 103.35], 9: [1797.25, 0, 80.01, 1032.18],
-  11: [91.97, 108.35, 420.07, 320.06], 12: [517.04, 108.35, 420.07, 320.06], 13: [942.11, 108.35, 420.07, 320.06], 14: [1367.18, 108.35, 420.07, 320.06],
-  15: [91.97, 433.41, 420.07, 320.06], 17: [517.04, 433.41, 420.07, 320.06], 37: [942.11, 433.41, 420.07, 320.06], 38: [953.16, 444.48, 397.97, 297.91],
-  39: [1367.18, 433.41, 420.07, 320.06], 40: [91.97, 758.47, 1695.28, 62.01], 42: [91.97, 825.48, 420.07, 206.7], 43: [91.97, 825.48, 280.05, 206.7],
-  44: [374.81, 825.48, 1412.44, 206.7],
+  5: gr(0, 0, 67, 935), 6: gr(107, 0, 1470, 95), 9: gr(1615, 0, 67, 935),
+  11: gr(108, 101, 377, 267), 12: gr(496, 101, 354, 267), 13: gr(859, 101, 354, 267), 14: gr(1223, 101, 354, 267),
+  15: gr(108, 378, 377, 266), 17: gr(496, 378, 354, 266), 37: gr(859, 378, 354, 266), 38: gr(869, 388, 335, 248),
+  39: gr(1223, 378, 354, 266), 40: gr(107, 652, 1470, 53), 42: gr(107, 713, 1470, 194), 43: gr(107, 713, 223, 194),
+  44: gr(340, 723, 1227, 174),
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
@@ -43,20 +46,67 @@ const qo = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode):
 const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T[] => [...root.querySelectorAll<T>(sel)];
 
 const CSS = `
+/* the ENV number in UNI's square: a barely darker block with a faint line along its top */
+.v2.gk .box-flt .envn-val, .v2 .box-flt .envn-val { background: rgba(0,0,0,0.16) !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.043) !important; border-radius: 0 !important; box-sizing: border-box !important; }
 .gk-led { display: flex !important; align-items: center !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; white-space: nowrap !important; }
 .gk-contents { display: contents !important; }
 /* the wave / type dropdown as in the mock: the word, 6 px, a 9 x 6 chevron, all on one centre line */
 .gk-sel { background: transparent !important; border: 0 !important; }
-.gk-sel .sel-name { padding: 0 ${d(15)}px 0 0 !important; text-overflow: clip !important; font-weight: 500 !important; letter-spacing: 0 !important; }
-.c.ob:not(.is-off) .gk-sel .sel-name { color: #e4e4e8 !important; }
+.gk-sel .sel-name { padding: 0 ${d(15)}px 0 0 !important; text-overflow: clip !important; font-weight: 600 !important; letter-spacing: 0.08em !important; }
+.c.ob:not(.is-off) .gk-sel .sel-name { color: #f2f2f4 !important; }
+/* the Grimm look's type: Inter, labels semibold and bright, values larger */
+.v2 .osc-page *, .v2 .v2-bottom *, .v2 .v2-top-right * { font-family: 'LT Inter', Inter, sans-serif !important; }
+.v2 .osc-page .c.ob .k-label { font-size: 8px !important; font-weight: 500 !important; color: #b4b4b8 !important; letter-spacing: 1.55px !important; }
+.v2 .wood::after { background: none !important; }
+/* the Grimm look is the one from before the "Quiet" restyle: worn dust in the boxes, the film over the page, and the old box colours */
+.v2.v2.v2 .film { display: none !important; }
+/* the keys as in the screenshot: no shadow laid over them, each white key one straight ramp from the dark to near white */
+.v2.v2.v2 .kb-keys::after { background: none !important; box-shadow: inset 0 10px 12px -8px rgba(0,0,0,0.9) !important; }
+.v2.v2.v2 .kb-keys .key.white:not(.down) { background: linear-gradient(180deg, #040404 0%, #e2e2e0 95%, #dcdcda 97.5%, #8a8a88 100%) !important; }
+.v2.v2.v2 .osc-page > .c, .v2.v2.v2 .v2-bottom { background: var(--grimm-panel) 0 0 / 100% 100% no-repeat, #0e0e0f !important; border: 1px solid rgba(255,255,255,0.03) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.9) !important; }
+.v2.v2.v2 .kb-side { background: var(--grimm-strip) 0 0 / 100% 100% no-repeat, #0e0e0f !important; border: 1px solid rgba(255,255,255,0.03) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.9) !important; }
+.v2.v2.v2 .v2-bottom { background: var(--grimm-bar) 0 0 / 100% 100% no-repeat, #0e0e0f !important; box-shadow: 0 10px 16px rgba(0,0,0,0.85) !important; }
+/* each box casts a soft shadow into the gaps (the screenshot's gaps are darker than the backdrop) */
+.v2.v2.v2 .osc-page > .c { box-shadow: 0 1px 0 rgba(0,0,0,0.9), 0 5px 7px -3px rgba(0,0,0,0.8) !important; }
+/* behind the boxes: the screenshot's near-black, not black (the header bar stays black) */
+.v2.v2.v2, .v2.v2.v2 .osc-page { background: #060606 !important; }
+.v2.v2.v2 .kb-strip { background: #131314 !important; border: 1px solid rgba(255,255,255,0.03) !important; }
+.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #1a1a1a; }
+.v2.v2.v2 .ob-print::after { content: none !important; }
+/* the polished mahogany cheeks (texture.ts grimmWood), the colour kept as it is */
+.v2.v2.v2 .wood-l { background: var(--grimm-wood-l) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
+.v2.v2.v2 .wood-r { background: var(--grimm-wood-r) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
+/* the boxes keep the synth's own colours (owner's call, 8 Dec: the new colours back): style.css's --c-red ... --c-sand */
+.v2 .osc-page .c.ob .k.off .k-label, .v2 .osc-page .c.ob.is-off .k-label { color: #4a4a50 !important; }
+.v2 .osc-page .k.uni-dial .chip-val { font-size: ${d(22)}px !important; font-weight: 400 !important; color: #f2f2f4 !important; }
+.v2 .osc-page .envn-val { font-size: ${d(22)}px !important; font-weight: 400 !important; }
+.v2 .osc-page .ob-chips .chip-val { font-weight: 500 !important; }
+/* the bar's and the header's type as in the screenshot: bolder and tighter */
+.v2.v2.v2 .v2-bottom .seg:not(.on) { color: #707074 !important; }
+.v2.v2.v2 .v2-bottom .led:not(.on) { color: #cbcbcf !important; }
+.v2.v2.v2 .v2-bottom .led.on, .v2.v2.v2 .v2-bottom .glide-label, .v2.v2.v2 .v2-bottom .glide-val, .v2.v2.v2 .v2-bottom .gear-label, .v2.v2.v2 .v2-bottom .ro-label, .v2.v2.v2 .v2-bottom .ro-val { color: #ffffff !important; }
+.v2.v2.v2 .v2-bottom .seg, .v2.v2.v2 .v2-bottom .led, .v2.v2.v2 .v2-bottom .glide-label, .v2.v2.v2 .v2-bottom .glide-val, .v2.v2.v2 .v2-bottom .gear-label, .v2.v2.v2 .v2-bottom .ro-label, .v2.v2.v2 .v2-bottom .ro-val { font-weight: 600 !important; letter-spacing: 0.95px !important; }
+.v2.v2.v2 .v2-top .v2-name { font-weight: 600 !important; letter-spacing: 2px !important; }
+.v2.v2.v2 .v2-top .tab { font-size: 10.15px !important; letter-spacing: 0.2em !important; }
+/* the keyboard's side panel type as in the screenshot: semibold and light */
+.v2.v2.v2 .kb-side .kb-label, .v2.v2.v2 .kb-side .kb-w-label { font-weight: 600 !important; }
+.v2.v2.v2 .kb-side .kb-w-label { color: #cbcbcf !important; }
+.v2.v2.v2 .kb-side .kb-oct .chip-val { font-weight: 600 !important; color: #ffffff !important; }
+.v2.v2.v2 .kb-side .kb-oct-btn { font-weight: 400 !important; color: #f4f4f6 !important; }
+.v2.v2.v2 .kb-side .kb-oct { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.v2.v2.v2 .kb-side .kb-touch-fill { background: #dcdcde !important; }
+.v2.v2.v2 .kb-side .kb-touch { background: transparent !important; }
 .gk-sel::after { content: '' !important; position: absolute !important; left: auto !important; bottom: auto !important; right: 0 !important; top: 50% !important; width: ${d(9)}px !important; height: ${d(6)}px !important; margin: ${-d(3)}px 0 0 0 !important; padding: 0 !important; border: 0 !important; transform: none !important; background: #9a9aa0; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_CARET}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_CARET}") center/100% 100% no-repeat; }
 .c.ob:not(.is-off) .gk-sel::after { background: #d4d4d8; }
 /* the header lights as in the mock: an 8 px dot, 6 px, the label at 11 px / 2 px */
 .gk-led:not(.route) { gap: ${d(6)}px !important; }
+/* the filter's A B S N: the letter 6.5 px after the light, as in the screenshot */
+.gk-led.route { gap: ${d(6.5 * F)}px !important; }
 .gk-led:not(.route) .lamp { width: ${d(8)}px !important; height: ${d(8)}px !important; min-width: 0 !important; border: 0 !important; border-radius: 50% !important; background: #2a2a2e !important; box-shadow: none !important; margin: 0 !important; }
 .gk-led.on:not(.route) .lamp { background: var(--knob-accent, #fff) !important; box-shadow: 0 0 ${d(6)}px var(--knob-accent, #fff) !important; }
 .gk-led:not(.route) .lamp { flex: none !important; aspect-ratio: 1 !important; }
-.c.ob:not(.is-off) .c-title { color: #cfcfd4 !important; }
+.c.ob:not(.is-off) .c-title { color: var(--knob-accent) !important; }
+.c.ob .c-title { font-weight: 500 !important; }
 .c.ob.is-off .c-title { color: #76767c !important; }
 .c.ob .chip-label { color: #76767c !important; }
 .c.ob:not(.is-off) .chip-val { color: #e4e4e8 !important; }
@@ -86,6 +136,8 @@ export class OscGrid {
     try {
       this.layout();
       this.active = true;
+      // the page's own CSS changed (the old colours, the dial style): every dial and picture draws again with them
+      requestAnimationFrame(() => window.dispatchEvent(new Event('ruin:repaint')));
     } catch (e) {
       console.warn('osc-grid: layout failed, back to the old look', e);
       this.restore();
@@ -100,6 +152,7 @@ export class OscGrid {
     this.restore();
     this.active = false;
     this.onChange();
+    requestAnimationFrame(() => window.dispatchEvent(new Event('ruin:repaint')));
   }
 
   private scope(): HTMLElement[] {
@@ -139,6 +192,8 @@ export class OscGrid {
 
     const R = (i: number): Rect => BOX[i];
     const S = GRID_SCALE;
+    /** the header's centre line below a box's top, and a box's width */
+    const HY = 33.5, PW = (k: PanelKey): number => BOX[PANELS[k]][2];
     const put = (el: HTMLElement, r: (number | null)[], org: [number, number] = [0, 0], cl = 0): void => {
       const st = el.style;
       st.position = 'absolute'; st.margin = '0'; st.boxSizing = 'border-box'; st.right = 'auto'; st.bottom = 'auto';
@@ -174,15 +229,16 @@ export class OscGrid {
 
     const imp = (el: HTMLElement, k: string, v: string): void => el.style.setProperty(k, v, 'important');
     const header = (k: PanelKey, o: { sel?: boolean; chips?: boolean; chipsRight?: number }): void => {
-      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + 30;
+      const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy], cy = oy + HY;
       const head = q('.ob-head', p); this.ac(head, 'gk-contents');
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
-      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 20, oy + 20, 20, 20], org, cl); }
-      const ttl = q('.c-title', head); imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', `${d(5)}px`);
-      const tr = nat(ttl, ox + 60, cy, org, cl);
+      if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 13, oy + HY - 10, 20, 20], org, cl); }
+      const ttl = q('.c-title', head);
+      imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', `${d(5)}px`);
+      const tr = nat(ttl, ox + 43, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0'); imp(sn, 'font-weight', '500'); const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(15)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.08em'); imp(sn, 'font-weight', '600'); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const ls = (parseFloat(cs.letterSpacing) || 0) * S;
@@ -190,8 +246,8 @@ export class OscGrid {
           const t = sn.selectedOptions[0]?.textContent ?? '';
           s.style.width = `${d(cx.measureText(t).width + ls * t.length + 15)}px`;
         };
-        const x = ox + 60 + tr.width + 18;
-        put(s, [x, oy + 20, 0, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
+        const x = ox + 43 + tr.width + 18;
+        put(s, [x, oy + HY - 10, 0, 20], org, cl); s.style.display = 'flex'; s.style.height = `${d(20)}px`;
         Object.assign(sn.style, { width: '100%', height: '100%' });
         fit();
         // the wave / type changes later (a preset, a click): the box follows the text, so a long name is never cut
@@ -209,14 +265,16 @@ export class OscGrid {
           imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
           const l = q('.chip-label', c), v = q('.chip-val', c);
           imp(l, 'font-size', `${d(9)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
-          imp(v, 'font-size', `${d(15)}px`); imp(v, 'line-height', '1');
+          imp(v, 'font-size', `${d(18)}px`); imp(v, 'line-height', '1');
           if (i === cs.length - 1) c.style.marginRight = `${-lsPx(l)}px`;   // the label's last letter-space is not ink
         });
       }
     };
     const print = (k: PanelKey): void => {
       const p = panels[k], [ox, oy] = O[k], pr = q('.ob-print', p);
-      put(pr, [ox + 20, oy + 70, 380, 130], [ox, oy], p.clientLeft); Object.assign(pr.style, { padding: '0', display: 'block' });
+      // as in the Grimm screenshot: 100 px tall on the same bottom line (the drawing keeps its own proportions), OSC A's 312 px wide, SUB's 318
+      const [px, pw] = k === 'osca' ? [36.8, 348.2] : k === 'sub' ? [33.5, 354.9] : [30, PW(k) - 60];
+      put(pr, [ox + px, oy + 70.4, pw, 111.6], [ox, oy], p.clientLeft); Object.assign(pr.style, { padding: '0', display: 'block' });
       const c = qo('canvas', pr); if (c) Object.assign(c.style, { width: '100%', height: '100%', position: 'static', display: 'block' });
     };
     const knobs = (k: PanelKey, xs: number[]): void => {
@@ -225,14 +283,15 @@ export class OscGrid {
       const ks = qa('.ob-dials > .k.k-lg', p).filter((e) => e.offsetWidth > 0);
       ks.forEach((kk, i) => {
         this.ac(kk, 'gk-contents');
-        put(q('canvas.knob', kk), [ox + xs[i], oy + 220, 60, 60], org, cl);
-        const lab = q('.k-label', kk); put(lab, [ox + xs[i], oy + 280, 60, 20], org, cl);
+        put(q('canvas.knob', kk), [ox + xs[i], oy + 198, 60, 60], org, cl);
+        const lab = q('.k-label', kk); put(lab, [ox + xs[i], oy + 261.4, 60, 20], org, cl);
         Object.assign(lab.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap', overflow: 'visible', padding: '0', lineHeight: '1' });
         lab.style.paddingLeft = `${lsPx(lab)}px`;
         const v = qo('.k-val', kk); if (v) v.style.display = 'none';
       });
     };
-    const even = (n: number): number[] => { const w = n * 60 + (n - 1) * 20, x0 = 20 + (380 - w) / 2; return Array.from({ length: n }, (_, i) => x0 + i * 80); };
+    // knob slots (left edges, canvas px from the box's left): the Grimm screenshot's own spacing per box
+    const SLOT_A = [22, 101, 180, 259, 338], SLOT_B = [17, 92.5, 167, 241.5, 316], TOGETHER = [56, 130, 204, 277], SUBPAIR = [141, 218];
     /** the round light and its text at their own size; right edge at dx (left edge when `left`), centre line at dy */
     const ledAt = (k: PanelKey, btn: HTMLElement, dx: number, dy: number, text: string | null, left = false): number => {
       const [ox, oy] = O[k]; this.ac(btn, 'gk-led');
@@ -260,10 +319,11 @@ export class OscGrid {
     for (const k of ['osca', 'oscb'] as const) {
       const p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
       print(k);
-      header(k, { sel: true, chips: true, chipsRight: 400 });
+      header(k, { sel: true, chips: true, chipsRight: PW(k) - 20 });
       this.ac(q('.ob-dials', p), 'gk-contents');
+      const SL = k === 'osca' ? SLOT_A : SLOT_B;
       const uni = q('.k.uni-dial', p);
-      put(uni, [ox + 20, oy + 220, 60, 60], org, cl);
+      put(uni, [ox + SL[0], oy + 198, 60, 60], org, cl);
       Object.assign(uni.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0', minWidth: '0', maxWidth: 'none', flex: 'none', boxSizing: 'border-box', overflow: 'visible' });
       uni.style.setProperty('width', `${d(60)}px`, 'important'); uni.style.setProperty('height', `${d(80)}px`, 'important'); uni.style.setProperty('margin', '0', 'important');
       const ch = q('.chip', uni);
@@ -271,15 +331,15 @@ export class OscGrid {
       ch.style.setProperty('width', `${d(60)}px`, 'important'); ch.style.setProperty('height', `${d(60)}px`, 'important');
       const lab = q('.chip-label', ch); uni.appendChild(lab); this.undo.push(() => ch.insertBefore(lab, ch.firstChild));
       slotLabel(lab);
-      knobs(k, [100, 180, 260, 340]);
+      knobs(k, SL.slice(1));
     }
     // --- AMP
-    header('amp', {}); print('amp'); knobs('amp', even(4));
+    header('amp', {}); print('amp'); knobs('amp', TOGETHER);
     // --- FILTER: lights box, ENV box, then Cutoff, Res, Drive (five 60 px slots)
     {
       const k: PanelKey = 'flt', p = panels[k], [ox, oy] = O[k], cl = p.clientLeft, org: [number, number] = [ox, oy];
       header(k, { sel: true });
-      { const kb = q('.key-led', p); ledAt(k, kb, 400, 30, 'KEY'); lights.push([kb, 'top', oy + 20, ox + 400]); }
+      { const kb = q('.key-led', p); ledAt(k, kb, PW(k) - 20, HY, 'KEY'); lights.push([kb, 'mid', oy + HY, ox + PW(k) - 20]); }
       print(k);
       this.ac(q('.ob-dials', p), 'gk-contents'); this.ac(q('.ob-routes', p), 'gk-contents');
       const ledC = (btn: HTMLElement, cx: number, cy: number): void => {
@@ -289,44 +349,46 @@ export class OscGrid {
         const r = nat(btn, ox + cx, oy + cy, o2, 0, false);
         nat(btn, ox + cx - r.width / 2, oy + cy, o2, 0, false);
       };
-      ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => ledC(q('.' + c, p), 20 + 15 + 30 * (i % 2), 235 + 10 + 30 * ((i / 2) | 0)));
+      ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => ledC(q('.' + c, p), 31.5 + 38 * (i % 2), 212.3 + 25.1 * ((i / 2) | 0)));
       const es = q('.envn-stack', p); this.ac(es, 'gk-contents');
       const en = q('.envn', es);
-      put(en, [ox + 100, oy + 220, 60, 80], org, cl);
+      put(en, [ox + 97, oy + 198, 60, 80], org, cl);
       Object.assign(en.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '0', padding: '0', margin: '0' });
       en.style.setProperty('width', `${d(60)}px`, 'important'); en.style.setProperty('height', `${d(80)}px`, 'important'); en.style.setProperty('margin', '0', 'important');
       const val = q('.envn-val', en), lab = q('.envn-label', en);
       en.appendChild(lab); this.undo.push(() => en.insertBefore(lab, en.firstChild));
       Object.assign(val.style, { display: 'flex', alignItems: 'center', justifyContent: 'center', height: `${d(60)}px`, width: `${d(60)}px` });
       slotLabel(lab);
-      knobs(k, [180, 260, 340]);
+      knobs(k, [167, 241.5, 316]);
     }
     // --- SUB, NOISE, FILTER ENVELOPE
     { const k: PanelKey = 'sub', oy = O[k][1];
-      header(k, { sel: true, chips: true, chipsRight: 400 }); print(k); knobs(k, even(2));
+      header(k, { sel: true, chips: true, chipsRight: PW(k) - 20 }); print(k); knobs(k, SUBPAIR);
       // DI: 2 boxes right of the LEVEL knob (which ends at 280), its middle on the knob's middle line (250)
-      const di = q('.direct-out', panels[k]); ledAt(k, di, even(2)[1] + 60 + 20, 250, 'DI', true); lights.push([di, 'mid', oy + 250, null]); }
+      const di = q('.direct-out', panels[k]); ledAt(k, di, SUBPAIR[1] + 60 + 20, 228, 'DI', true); lights.push([di, 'mid', oy + 228, null]); }
     { const k: PanelKey = 'noise', p = panels[k], oy = O[k][1]; const corner = q('.ob-corner', p); Object.assign(corner.style, { position: 'static', display: 'block' }); print(k);
       // no Tone knob on this page (still in All controls): Density, Tail, Lo cut, Level in the first four slots; KEY over DI take the fifth
       for (const kk of qa('.ob-dials > .k.k-lg', p)) if (qo('.k-label', kk)?.textContent?.trim().toLowerCase() === 'tone') kk.style.display = 'none';
-      header(k, { sel: true, chips: true, chipsRight: 400 }); knobs(k, [20, 100, 180, 260]);
+      header(k, { sel: true, chips: true, chipsRight: PW(k) - 20 }); knobs(k, SLOT_B.slice(0, 4));
       const kb = q('button', corner), db = q('.direct-out', p);
-      ledAt(k, kb, 340, 240, 'KEY', true); ledAt(k, db, 340, 260, 'DI', true);
-      lights.push([kb, 'mid', oy + 240, null], [db, 'mid', oy + 260, null]); }
-    header('fenv', {}); print('fenv'); knobs('fenv', even(4));
+      ledAt(k, kb, 322, 217, 'KEY', true); ledAt(k, db, 322, 239, 'DI', true);
+      lights.push([kb, 'mid', oy + 217, null], [db, 'mid', oy + 239, null]); }
+    header('fenv', {}); print('fenv'); knobs('fenv', TOGETHER);
     // --- the scope
-    { const p = panels.scope, g = q('.scope-glass', p); put(g, R(38), O.scope, p.clientLeft); const c = qo('canvas', g); if (c) Object.assign(c.style, { width: '100%', height: '100%' }); }
+    { const p = panels.scope, g = q('.scope-glass', p); put(g, R(38), O.scope, p.clientLeft); const c = qo('canvas', g); if (c) Object.assign(c.style, { width: '100%', height: '100%', transform: `translateY(${-d(2.5 * F)}px)` }); }
 
     // --- the header strip (box 6; the light bar is its middle row): logo against the left edge, preset in the middle, tabs on the right
     {
       const r6 = R(6), top = q('.v2-top', page);
       put(top, r6);
       Object.assign(top.style, { display: 'block', padding: '0', overflow: 'visible', boxSizing: 'border-box' });
-      const org: [number, number] = [r6[0], r6[1]], cy = 34.45 * 1.5;
+      const org: [number, number] = [r6[0], r6[1]], cy = 50.3;
       // the lock-up as on the website: RUIN-1 and SYNTHESIZER the same width, the triangle running from the top of the
       // RUIN-1 capitals to the baseline of SYNTHESIZER (Inter: caps start .137 em under the line box, baseline .864 em)
       const logo = q('.v2-logo', top), brand = q('.v2-brand', top), nm = q('.brand-name', brand), sb = q('.brand-sub', brand);
-      brand.style.transform = 'none'; nat(brand, r6[0] + 200, cy, org);
+      brand.style.transform = 'none';
+      for (const e of [nm, sb]) e.style.setProperty('font-size', `${parseFloat(getComputedStyle(e).fontSize) * 0.88}px`, 'important');
+      nat(brand, r6[0] + 200, cy - 7.8, org);
       const px = (el: HTMLElement, prop: string): number => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
       const visN = nm.getBoundingClientRect().width - px(nm, 'letter-spacing') * S;
       const sw0 = sb.getBoundingClientRect().width - 11 * px(sb, 'letter-spacing') * S;
@@ -335,31 +397,123 @@ export class OscGrid {
       const capTop = nr.top + 0.137 * fs, base = sb.getBoundingClientRect().top + 0.864 * fs2;
       logo.style.setProperty('--logo-h', `${d(base - capTop)}px`);
       logo.style.margin = '0';
-      put(logo, [r6[0], capTop, null, null], org);
+      put(logo, [r6[0] + 29, capTop, null, null], org);
       const lr = logo.getBoundingClientRect();
       const bx = lr.right + 14;
       brand.style.left = `${d(bx - org[0])}px`;
       const ps = q('.pre-sel', top); ps.style.cssText += ';position:absolute;transform:none;width:auto';
-      const w0 = ps.getBoundingClientRect().width; nat(ps, r6[0] + r6[2] / 2 - w0 / 2, cy, org);
+      const w0 = ps.getBoundingClientRect().width; nat(ps, r6[0] + r6[2] * 0.46 - w0 / 2, cy, org);
       const tr = q('.v2-top-right', top); tr.style.cssText += ';position:absolute;transform:none;width:auto;display:flex';
-      nat(tr, r6[0] + r6[2] - 6, cy, org, 0, true);
+      nat(tr, r6[0] + r6[2] - 26.5, cy, org, 0, true);
     }
     // --- the play bar (box 40) and the wheels + piano
-    { const b = q('.v2-bottom', page); put(b, R(40)); b.style.alignItems = 'center'; }
+    {
+      const b = q('.v2-bottom', page); put(b, R(40)); b.style.alignItems = 'center';
+      const leds = qa('.led', b), od = leds.find((e) => e.textContent?.trim() === 'Oct down'), sy = leds.find((e) => e.textContent?.trim() === 'Osc B sync');
+      const gear = qo('.gear', b), ms = qo('.master', b);
+      if (od) od.style.display = 'none';
+      if (sy) {
+        sy.style.order = '1';
+        const tn = [...sy.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim()) as Text | undefined;
+        if (tn) { const old = tn.textContent; tn.textContent = 'Sync'; this.undo.push(() => { tn.textContent = old; }); }
+      }
+      if (gear) { gear.style.order = '2'; gear.style.whiteSpace = 'nowrap'; const gl = qo('.gear-label', gear); if (gl) gl.style.whiteSpace = 'nowrap'; }
+      if (ms) ms.style.order = '3';
+    }
+    // --- the bar and the header's middle as in the Grimm screenshot: each part moved onto its x there (screenshot px),
+    // measured on screen (margins only, so the bar keeps its own vertical centring)
+    {
+      const screenX = (host: HTMLElement, hostRect: Rect) => {
+        const hr = host.getBoundingClientRect(), k = hr.width / hostRect[2];
+        return { k, at: (x: number) => hr.left + (x * F - hostRect[0]) * k };
+      };
+      /** move `el` (by its left margin) so that `probe`'s left edge (or centre) lands on screenshot x */
+      const to = (h: { k: number; at: (x: number) => number }, el: HTMLElement | null, x: number, probe: HTMLElement | null = el, centre = false): void => {
+        if (!el || !probe) return;
+        const r = probe.getBoundingClientRect(), cur = centre ? r.left + r.width / 2 : r.left;
+        const ml = parseFloat(getComputedStyle(el).marginLeft) || 0;
+        el.style.setProperty('margin-left', `${ml + (h.at(x) - cur) / h.k / S}px`, 'important');
+      };
+      const b = q('.v2-bottom', page), hb = screenX(b, R(40));
+      Object.assign(b.style, { justifyContent: 'flex-start', gap: '0px', paddingLeft: '0px', paddingRight: '0px' });
+      for (const c of [...b.children] as HTMLElement[]) { c.style.marginLeft = '0px'; c.style.marginRight = '0px'; c.style.flex = 'none'; }
+      const seg = qo('.seg-wrap', b);
+      if (seg) { seg.style.gap = '0px'; for (const t of qa('.seg', seg)) { t.style.width = `${d(75 * F)}px`; t.style.padding = '0px'; t.style.flex = 'none'; } }
+      to(hb, seg, 127.5);
+      const leds = qa('.led', b), leg = leds.find((e) => /legato/i.test(e.textContent ?? '')), syn = leds.find((e) => /sync/i.test(e.textContent ?? ''));
+      to(hb, leg ?? null, 312, leg ? qo('.lamp', leg) : null);
+      const gl = qo('.glide', b);
+      if (gl) {
+        gl.style.width = 'auto'; gl.style.gap = '0px';
+        to(hb, gl, 424, qo('.glide-label', gl));
+        const tr = qo('.glide-track', gl), gv = qo('.glide-val', gl);
+        if (tr) { tr.style.flex = 'none'; tr.style.width = `${d((720 - 485) * F)}px`; to(hb, tr, 485); }
+        if (gv) { gv.style.flex = 'none'; gv.style.textAlign = 'left'; to(hb, gv, 738); }
+      }
+      to(hb, syn ?? null, 1038, syn ? qo('.lamp', syn) : null);
+      const gear = qo('.gear', b); to(hb, gear, 1135.5, gear ? qo('.gear-icon', gear) : null);
+      const mst = qo('.master', b);
+      if (mst) {
+        to(hb, mst, 1305, qo('.ro-label', mst));
+        const rv = qo('.ro-val', mst); if (rv) { rv.style.marginLeft = '0px'; to(hb, rv, 1377); }
+        const mt = qo('.meter', mst); if (mt) { mt.style.width = `${d(95 * F)}px`; mt.style.marginLeft = '0px'; to(hb, mt, 1455); }
+      }
+      // the header's middle: the name, the two steps, the divider and the history buttons
+      const top = q('.v2-top', page), ht = screenX(top, R(6));
+      const nm = qo('.pre-name', top);
+      // the preset group is centred by an !important rule (style.css): pinned where it shows now, without the centring,
+      // and 5 px higher (the screenshot's name sits on the tabs' line)
+      const ps = q('.pre-sel', top), pr = ps.getBoundingClientRect(), tr0 = top.getBoundingClientRect(), u = ht.k * S;
+      ps.style.setProperty('transform', 'none', 'important');
+      ps.style.setProperty('left', `${(pr.left - tr0.left) / u - top.clientLeft}px`, 'important');
+      ps.style.setProperty('top', `${(pr.top - tr0.top) / u - top.clientTop - (5 * F) / S}px`, 'important');
+      const row = qo('.pre-row', top);
+      if (row) Object.assign(row.style, { justifyContent: 'flex-start', gap: '0px', width: 'auto' });
+      // the name right-aligned in a fixed field that ends just before the steps (as it was): BREATHER's last letter at 831,
+      // a longer name grows to the left, and the steps never move
+      if (nm) for (const [p, v] of [['width', `${d(302 * F)}px`], ['padding', `0 ${d(20.5 * F)}px 0 0`], ['justify-content', 'flex-end'], ['flex', 'none'], ['overflow', 'hidden']]) nm.style.setProperty(p, v, 'important');
+      for (const e of [qo('.pre-steps', top), qo('.pre-hist', top)]) if (e) { e.style.setProperty('margin-left', '0px', 'important'); e.style.flex = 'none'; }
+      to(ht, nm, 553);
+      const steps = qa('.pre-step', top);
+      if (steps[0]) { to(ht, steps[0].parentElement, 862, qo('svg', steps[0]), true); }
+      if (steps[1]) { to(ht, steps[1], 893, qo('svg', steps[1]), true); }
+      const hist = qo('.pre-hist', top);
+      to(ht, hist, 930);
+      [963, 999, 1036].forEach((x, i) => { const bt = hist ? (qa('button', hist)[i] ?? null) : null; to(ht, bt, x, bt ? qo('svg', bt) : null, true); });
+    }
     {
       const ks = q('.kb-strip', page), r42 = R(42);
-      put(ks, r42); Object.assign(ks.style, { display: 'block', padding: '0', width: `${d(1695.28)}px` });
+      put(ks, r42); Object.assign(ks.style, { display: 'block', padding: '0', width: `${d(r42[2])}px` });
       const org: [number, number] = [r42[0], r42[1]], cl = ks.clientLeft;
       const side = q('.kb-side', ks), r43 = R(43);
       put(side, r43, org, cl); Object.assign(side.style, { padding: '0', display: 'block' });
       const wh = q('.kb-wheels', side), info = q('.kb-info', side);
-      const k = (206.7 - 40) / wh.getBoundingClientRect().height;
-      put(wh, [r43[0] + 20, r43[1] + 20, null, null], org, side.clientLeft); wh.style.transformOrigin = '0 0'; wh.style.transform = `scale(${k})`;
+      const k = (r43[3] - 36) / wh.getBoundingClientRect().height;
+      // (as in the screenshot: the wheels 4.5 px higher, the mod wheel 2.5 px closer, each label centred on its ink)
+      put(wh, [r43[0] + 20, r43[1] + 20 - 4.5 * F, null, null], org, side.clientLeft); wh.style.transformOrigin = '0 0'; wh.style.transform = `scale(${k})`;
+      const ws = qa('.kb-w', wh);
+      if (ws[1]) ws[1].style.marginLeft = `${(parseFloat(getComputedStyle(ws[1]).marginLeft) || 0) - d(2.5 * F) / k}px`;
+      for (const l of qa('.kb-w-label', wh)) l.style.paddingLeft = getComputedStyle(l).letterSpacing;
       const ix = r43[0] + 20 + wh.getBoundingClientRect().width + 10;
-      put(info, [ix, r43[1] + 20, null, null], org, side.clientLeft); info.style.width = `${d(r43[0] + r43[2] - 20 - ix)}px`;
+      put(info, [ix + 9 * F, r43[1] + 20 - 2 * F, null, null], org, side.clientLeft); info.style.width = `${d(r43[0] + r43[2] - 20 - ix - 9 * F)}px`;
+      // OCTAVE, then its row 2.5 px closer; MOVE is gone, so TOUCH and its bar sit where they were under it
+      const orow = qo('.kb-oct-row', info), labs = qa('.kb-label', info), touch = qo('.kb-touch', info);
+      const mt = (el: HTMLElement | null, px: number) => { if (el) el.style.marginTop = `${(parseFloat(getComputedStyle(el).marginTop) || 0) + d(px * F)}px`; };
+      mt(orow, -2.5); mt(labs[1] ?? null, 49.5); mt(touch, -1.5);
+      if (labs[0]) labs[0].style.setProperty('color', '#efeff2', 'important');
+      if (labs[1]) labs[1].style.setProperty('color', '#bdbdc1', 'important');
       const r44 = R(44), keys = q('.kb-keys', ks);
       put(keys, r44, org, cl); keys.style.transformOrigin = '0 0';
       keys.style.width = '998px'; keys.style.height = '144px'; keys.style.transform = `scale(${d(r44[2]) / 998}, ${d(r44[3]) / 144})`;
+      // as in the screenshot: the keys sit 5.6 px further right, the first white key reaching back to the edge, the last one cut off
+      const sh = (5.6 * 998) / 1227;
+      keys.style.overflow = 'hidden';
+      qa('.key', keys).forEach((el, i) => {
+        const l = el.style.left, w = el.style.width;
+        this.undo.push(() => { el.style.left = l; el.style.width = w; });
+        if (i === 0) el.style.width = `calc(${w} + ${sh}px)`;
+        else el.style.left = `calc(${l} + ${sh}px)`;
+      });
     }
     // --- every header item on one line by its GLYPHS, not its box: a font's ascent and descent sit differently in each
     // element's box (the wave name was 7 px low, the titles 2 px high), so the ink of each text is put on the ring's centre line
@@ -399,10 +553,10 @@ export class OscGrid {
       };
       const shift = (el: HTMLElement, dy: number): void => move(el, 0, dy);
       for (const k of Object.keys(PANELS) as PanelKey[]) {
-        const p = panels[k], y = O[k][1] + 30;
-        { const ti = qo('.ob-head > .c-title', p), i = ti && ink(ti); if (ti && i) shift(ti, y + 1.8 - (i[0] + i[1]) / 2); }
+        const p = panels[k], y = O[k][1] + HY;
+        { const ti = qo('.ob-head > .c-title', p), i = ti && ink(ti); if (ti && i) shift(ti, y + 0.7 - (i[0] + i[1]) / 2); }
         const sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
-        if (sn) { const i = inkSel(sn); shift(sn, y - (i[0] + i[1]) / 2); }
+        if (sn) { const i = inkSel(sn); shift(sn, y + 0.6 - (i[0] + i[1]) / 2); }
         // OCT / SEM / FIN: the top of the label ink on the 2-box margin (the chips' row is packed against the right margin)
         const row = qo('.ob-chips', p), c0 = qo('.ob-chips .chip-label', p), a0 = c0 && ink(c0);
         if (row && a0) shift(row, O[k][1] + 20 - a0[0]);
@@ -420,6 +574,16 @@ export class OscGrid {
           move(btn, dx, 0);
         }
       }
+    }
+    // last: each box's edge out to where the screenshot's lit edge is (1.5 px each side; the top row 0 px up and 1 down,
+    // the bottom row 2 and 2). The border grows by the same amount, so nothing inside moves; the worn surface fills it all.
+    for (const [k, i] of Object.entries(PANELS) as [PanelKey, number][]) {
+      const p = panels[k], r = R(i), top = i <= 14 ? 0 : 2, bot = i <= 14 ? 1 : 2, l = 1.5, rt = 1.5, b0 = p.clientLeft;
+      const st = p.style;
+      st.left = `${d(r[0] - l * F)}px`; st.top = `${d(r[1] - top * F)}px`;
+      st.width = `${d(r[2] + (l + rt) * F)}px`; st.height = `${d(r[3] + (top + bot) * F)}px`;
+      for (const [side, e] of [['left', l], ['right', rt], ['top', top], ['bottom', bot]] as const) st.setProperty(`border-${side}-width`, `${b0 + d(e * F)}px`, 'important');
+      st.setProperty('background-origin', 'border-box', 'important');
     }
     // the page keeps the canvas size; its position and scale are the window fit's (synth-view.ts)
     for (const p of ['position', 'left', 'top']) page.style.removeProperty(p);

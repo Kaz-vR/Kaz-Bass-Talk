@@ -7,7 +7,7 @@ import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment } from '../engine/co
 import { fromNormalized, getParam, params, toNormalized, type ParamValue, type Patch } from '../schema';
 import { formatValue } from './params-panel';
 import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage } from './ruin-recipes';
-import { corrosionTexture, frameTexture, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
+import { corrosionTexture, frameTexture, grimmPanel, grimmWood, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
 import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
 import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
@@ -174,7 +174,7 @@ function silver(g: CanvasRenderingContext2D, pts: [number, number][], on = true,
   g.lineCap = 'round';
   g.lineJoin = 'round';
   const layers: [string, number, number, number][] = on
-    ? [[col, 10, 0.03, 16], [col, 4, 0.32, 6], [col, 2, 1, 3], [toWhite(col, 0.62), 1, 1, 1]]
+    ? [[col, 10, 0.05, 18], [col, 4.2, 0.42, 7], [col, 2.2, 1, 3], [toWhite(col, 0.5), 1, 1, 1]]
     : [[col, 2, 0.6, 0]];
   for (const [c, w, a, b] of layers) {
     g.strokeStyle = c;
@@ -229,15 +229,15 @@ function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false):
   const col = accentOf(g.canvas);
   g.save();
   g.shadowColor = col;
-  g.shadowBlur = hot ? 16 : 12;
+  g.shadowBlur = hot ? 18 : 14;
   g.fillStyle = col;
   g.beginPath();
-  g.arc(x, y, hot ? 5.5 : 4.5, 0, 2 * Math.PI);
+  g.arc(x, y, hot ? 6 : 5.2, 0, 2 * Math.PI);
   g.fill();
   g.shadowBlur = 0;
-  g.fillStyle = 'rgba(255,255,255,0.9)';
+  g.fillStyle = 'rgba(255,255,255,1)';
   g.beginPath();
-  g.arc(x, y, hot ? 3 : 2.6, 0, 2 * Math.PI);
+  g.arc(x, y, hot ? 3.4 : 3, 0, 2 * Math.PI);
   g.fill();
   g.restore();
 }
@@ -515,6 +515,20 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       circle(fr, cg);
       circle(fr, (() => { const gr = g.createRadialGradient(cx, cy - fr * 0.6, 0, cx, cy, fr); gr.addColorStop(0, 'rgba(255,255,255,0.15)'); gr.addColorStop(1, 'rgba(0,0,0,0.4)'); return gr; })());
       pointer(fr * 0.25, fr * 0.95, 2, '#0a0a0b', false);
+      break;
+    }
+    case 'grimm': {
+      // the Grimm look (osc-grid.ts, owner's call 7 Dec): the flat dial exactly as it was on 10 Nov, a plain dark cap
+      arc(r - 1.5, 1.7, false);
+      circle(kr, /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#1a1a1a');
+      g.save();
+      g.strokeStyle = 'rgba(255,255,255,0.10)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
+      g.stroke();
+      g.restore();
+      pointer(kr * 0.2, kr * 0.85, 2, col, false);
       break;
     }
     case 'flat': {
@@ -6190,10 +6204,10 @@ export class SynthView {
   private build(): void {
     // (painted once and kept: texture-cache.ts)
     const tex = cachedTexture;
-    this.page.style.setProperty('--dust', `url(${tex('dust', () => panelTexture())})`);
+    this.page.style.setProperty('--dust', `url(${tex('dust', () => panelTexture(600, 460, 5, '#080808'))})`);
     // RUIN's boxes have other proportions: their own surface at their own size (2x), so the grain isn't stretched
-    this.page.style.setProperty('--dust-node', `url(${tex('dust-node', () => panelTexture(294, 300, 6))})`);
-    this.page.style.setProperty('--dust-wide', `url(${tex('dust-wide', () => panelTexture(1194, 592, 7))})`);
+    this.page.style.setProperty('--dust-node', `url(${tex('dust-node', () => panelTexture(294, 300, 6, '#080808'))})`);
+    this.page.style.setProperty('--dust-wide', `url(${tex('dust-wide', () => panelTexture(1194, 592, 7, '#080808'))})`);
     this.page.style.setProperty('--light-grain', `url(${tex('light-grain', () => lightGrain())})`);
     // the frame behind the boxes, also round the page (the wrapper is outside this element, so it goes on the root)
     document.documentElement.style.setProperty('--frame', `url(${tex('frame', () => frameTexture())})`);
@@ -6202,6 +6216,12 @@ export class SynthView {
     this.page.style.setProperty('--wood-l', `url(${tex('wood-l', () => woodTexture('l'))})`);
     this.page.style.setProperty('--wood-r', `url(${tex('wood-r', () => woodTexture('r'))})`);
     this.page.style.setProperty('--key-grime', `url(${tex('key-grime', () => keyGrime())})`);
+    // the OSC page's Grimm look (osc-grid.ts): the old worn boxes and the polished mahogany cheeks
+    this.page.style.setProperty('--grimm-panel', `url(${tex('grimm-panel', () => grimmPanel(600, 460, 5, 0.6, '#080808'))})`);
+    this.page.style.setProperty('--grimm-strip', `url(${tex('grimm-strip', () => grimmPanel(600, 460, 5, 0.6, '#0a0a0a'))})`); // (its own name so the tuner can recolour it apart from the boxes)
+    this.page.style.setProperty('--grimm-bar', `url(${tex('grimm-bar', () => grimmPanel(600, 460, 5, 0.87, '#0a0a0a'))})`);
+    this.page.style.setProperty('--grimm-wood-l', `url(${tex('grimm-wood-l', () => grimmWood('l'))})`);
+    this.page.style.setProperty('--grimm-wood-r', `url(${tex('grimm-wood-r', () => grimmWood('r'))})`);
     const tabs = h('div', 'v2-tabs');
     for (const [t, ready] of [['OSC', true], ['LFO', true], ['RUIN', true], ['FX', true], ['PRESETS', true]] as const) {
       const b = h('button', 'tab' + (t === 'OSC' ? ' on' : ''), t);
@@ -6226,8 +6246,8 @@ export class SynthView {
     void cap;
     // Two rows of four boxes: OSC A, OSC B, amp envelope, filter; sub, noise, wobble, filter envelope.
     this.oscPage = h('div', 'v2-main osc-page',
-      this.oscStrip(1), this.oscStrip(2), this.envBox('amp_env', 'AMP ENVELOPE', 'c-src box-amp'), this.filterBox(),
-      this.subStrip(), this.noiseStrip(), this.scopeBox(), this.envBox('mod_env', 'FILTER ENVELOPE', 'c-flt box-fenv'));
+      this.oscStrip(1), this.oscStrip(2), this.envBox('amp_env', 'AMP', 'c-src box-amp'), this.filterBox(),
+      this.subStrip(), this.noiseStrip(), this.scopeBox(), this.envBox('mod_env', 'FILTER ENV', 'c-flt box-fenv'));
     this.lfoPage = h('div', 'v2-main osc-page lfo-page', ...[1, 2, 3, 4].flatMap((n) => [...this.buildLfoPage(n).children] as HTMLElement[]));
     this.modPage = this.buildModPage(this.lfoPage);
     this.fxPage = this.buildFxPage();
