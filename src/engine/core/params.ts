@@ -243,6 +243,7 @@ export const P = {
   crushMix: ix('crush.mix'), crushBits: ix('crush.bits'), crushRate: ix('crush.rate'), crushLowcut: ix('crush.lowcut'), tapeLowcut: ix('tape.lowcut'),
   tapeWow: ix('tape.wow'),
   osc2Sync: ix('osc2.sync'),
+  fmAmt: ix('fm.amount'),
   driveOn: ix('drive.on'), filterOn: ix('filter.on'), distOn: ix('dist.on'), crushOn: ix('crush.on'),
   tapeOn: ix('tape.on'), vibOn: ix('vibrato.on'), lfoOn: [1, 2, 3, 4, 5, 6].map((n) => ix(`lfo${n}.on`)),
   modOn: ix('mod.on'), eqOn: ix('eq.on'), chorusOn: ix('chorus.on'), flangerOn: ix('flanger.on'),

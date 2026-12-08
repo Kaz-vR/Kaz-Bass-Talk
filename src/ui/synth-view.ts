@@ -2690,9 +2690,13 @@ export class SynthView {
     gear.onclick = () => this.onGear();
     const [meter, mg] = canvas(84, 22, 'meter');
     this.meterG = mg;
+    // FM: oscillator B bends oscillator A's phase (a small knob left of Sync, label beside it)
+    const fm = this.knob('fm.amount', 'FM', 'tiny');
+    fm.classList.add('k-fm');
     return h('div', 'v2-bottom',
       h('div', 'seg-wrap', mono, poly),
       this.toggle('voice.legato', 'Legato'),
+      fm,
       this.toggle('osc2.sync', 'Osc B sync'),
       this.toggle('voice.halfspeed', 'Oct down'),
       glide,

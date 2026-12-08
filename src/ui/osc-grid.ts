@@ -410,7 +410,8 @@ export class OscGrid {
     {
       const b = q('.v2-bottom', page); put(b, R(40)); b.style.alignItems = 'center';
       const leds = qa('.led', b), od = leds.find((e) => e.textContent?.trim() === 'Oct down'), sy = leds.find((e) => e.textContent?.trim() === 'Osc B sync');
-      const gear = qo('.gear', b), ms = qo('.master', b);
+      const gear = qo('.gear', b), ms = qo('.master', b), fmk = qo('.k-fm', b);
+      if (fmk) fmk.style.order = '1';
       if (od) od.style.display = 'none';
       if (sy) {
         sy.style.order = '1';
@@ -450,6 +451,7 @@ export class OscGrid {
         if (tr) { tr.style.flex = 'none'; tr.style.width = `${d((720 - 485) * F)}px`; to(hb, tr, 485); }
         if (gv) { gv.style.flex = 'none'; gv.style.textAlign = 'left'; to(hb, gv, 738); }
       }
+      const fmk = qo('.k-fm', b); if (fmk) to(hb, fmk, 928, qo('canvas', fmk));
       to(hb, syn ?? null, 1038, syn ? qo('.lamp', syn) : null);
       const gear = qo('.gear', b); to(hb, gear, 1135.5, gear ? qo('.gear-icon', gear) : null);
       const mst = qo('.master', b);

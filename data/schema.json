@@ -2761,7 +2761,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "filter_cutoff",
       "group": "mod",
@@ -3371,7 +3372,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "osc12_shape",
       "group": "mod",
@@ -3981,7 +3983,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "osc_pitch",
       "group": "mod",
@@ -4591,7 +4594,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "texture_level",
       "group": "mod",
@@ -5201,7 +5205,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "mod",
@@ -5810,7 +5815,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "mod",
@@ -6419,7 +6425,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "mod",
@@ -7028,7 +7035,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "mod",
@@ -7637,7 +7645,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "mod",
@@ -13302,7 +13311,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -13869,7 +13879,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -14436,7 +14447,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -15003,7 +15015,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -16833,7 +16846,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -17400,7 +17414,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -17967,7 +17982,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -18534,7 +18550,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -20364,7 +20381,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -20931,7 +20949,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -21498,7 +21517,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -22065,7 +22085,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -23895,7 +23916,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -24462,7 +24484,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -25029,7 +25052,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -25596,7 +25620,8 @@
         "p:grind8.bell1_vrange",
         "p:grind8.bell2_vrange",
         "p:grind8.bell3_vrange",
-        "p:grind8.bell4_vrange"
+        "p:grind8.bell4_vrange",
+        "p:fm.amount"
       ],
       "default": "none",
       "group": "wobble",
@@ -30996,6 +31021,17 @@
       "default": false,
       "group": "grind8",
       "describes": "Auto gain: the driven band comes out as loud as it went in (its level followed over ~150 ms), so Drive changes the dirt, not the loudness. Off, the drive is pushed hot."
+    },
+    {
+      "id": "fm.amount",
+      "label": "FM amount",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "curve": "linear",
+      "group": "osc2",
+      "describes": "Frequency modulation: oscillator B (its wave, octave, semitone and fine, whatever its Level) bends the phase of oscillator A, as in Serum and Diva. 0 = off. A small amount adds brightness and bite, more gives bells, metal and clang; B's pitch against A's sets the colour (whole ratios stay harmonic, others go inharmonic)."
     }
   ]
 }

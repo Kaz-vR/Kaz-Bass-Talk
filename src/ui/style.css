@@ -1927,3 +1927,7 @@ html.in-plugin .v2 .zoom { display: none; }
 
 /* OSC A / B have four dials now (Lo cut removed, owner's call): a little more air between them so the labels do not touch */
 .v2 .box-osca .ob-dials, .v2 .box-oscb .ob-dials { gap: 16px; }
+
+/* FM knob on the play strip: the label beside the dial, not under it */
+.v2-bottom .k.k-fm { flex-direction: row; align-items: center; gap: 7px; width: auto; }
+.v2-bottom .k.k-fm canvas { margin: 0; }

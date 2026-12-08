@@ -174,6 +174,9 @@ export class Voice {
   private syncPhase = 0;
   private syncInc = 0;
   private syncOn = false;
+  // FM: oscillator B's wave (its own phase, at B's pitch, whatever B's level) bends oscillator A's phase.
+  private fmPhase = 0;
+  private fmDepth = 0; // in cycles of A's phase at full B swing
   // Delays the sub by the oversampler latency so it stays phase-aligned with the voice.
   private readonly subDelay = new Float64Array(32);
   private subDelayPos = 0;
@@ -335,6 +338,7 @@ export class Voice {
       }
       this.subPhase = 0;
       this.syncPhase = 0;
+      this.fmPhase = 0;
       this.osc[1].held.fill(0);
       this.ladL.reset();
       this.ladR.reset();
@@ -525,6 +529,7 @@ export class Voice {
     this.sawBow = this.analog;
     // Sync needs a table oscillator on osc 2 (not string).
     this.syncOn = cur[P.osc2Sync] > 0.5;
+    { const fm = clamp(cur[P.fmAmt], 0, 1); this.fmDepth = 3 * fm * fm; }
 
     // Delayed vibrato: the note starts straight, then sings.
     this.noteTime += CONTROL_BLOCK / fs;
@@ -1010,11 +1015,21 @@ export class Voice {
         r += s * o1.pR;
       } else if (o1.gain > 0) {
         let tl = 0, tr = 0;
+        // FM: B's wave at B's pitch (a sine when B is the string), as a phase offset on every A voice.
+        let fm = 0;
+        if (this.fmDepth > 0) {
+          let fp = this.fmPhase + o2.inc[0];
+          fp -= Math.floor(fp);
+          this.fmPhase = fp;
+          fm = this.fmDepth * (o2.wave === WAVE_STRING ? Math.sin(TWO_PI * fp) : this.oscSample(o2, fp));
+        }
         for (let j = 0; j < o1.voices; j++) {
           let ph = o1.phase[j] + o1.inc[j];
           ph -= Math.floor(ph);
           o1.phase[j] = ph;
-          const s = this.oscSample(o1, ph) * o1.gain;
+          let q = ph + fm;
+          q -= Math.floor(q);
+          const s = this.oscSample(o1, fm !== 0 ? q : ph) * o1.gain;
           tl += s * o1.panL[j];
           tr += s * o1.panR[j];
         }

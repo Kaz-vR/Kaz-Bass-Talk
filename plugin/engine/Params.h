@@ -177,7 +177,7 @@ struct ParamIndex {
   int texType, texLevel, texTone, texDensity, texOct, texKey, texTail;
   int fType, cutoff, res, keytrack, envAmt, modEnvOn, vowel;
   int dType, dDrive, dMix, dTone, dSplit, dBandHz, dBandOct, dDyn, crushMix, crushBits, crushRate, crushLowcut, tapeLowcut, tapeWow, dOut;
-  int osc2Sync;
+  int osc2Sync, fmAmt;
   int driveOn, filterOn, distOn, crushOn, tapeOn, vibOn, lfoOn[6], modOn, eqOn, chorusOn, flangerOn,
       phaserOn, shifterOn, shifterMode, reverbOn;
   int wheelMove, wheelPreset;
@@ -226,7 +226,7 @@ struct ParamIndex {
     dType = ix("dist.type"); dDrive = ix("dist.drive"); dMix = ix("dist.mix"); dTone = ix("dist.post_tone"); dSplit = ix("dist.clean_below"); dBandHz = ix("dist.band_freq"); dBandOct = ix("dist.band_width"); dDyn = ix("dist.dyn"); dOut = ix("dist.output");
     crushMix = ix("crush.mix"); crushBits = ix("crush.bits"); crushRate = ix("crush.rate"); crushLowcut = ix("crush.lowcut"); tapeLowcut = ix("tape.lowcut");
     tapeWow = ix("tape.wow");
-    osc2Sync = ix("osc2.sync");
+    osc2Sync = ix("osc2.sync"); fmAmt = ix("fm.amount");
     driveOn = ix("drive.on"); filterOn = ix("filter.on"); distOn = ix("dist.on"); crushOn = ix("crush.on");
     tapeOn = ix("tape.on"); vibOn = ix("vibrato.on");
     for (int n = 0; n < 6; n++) lfoOn[n] = ix("lfo" + std::to_string(n + 1) + ".on");

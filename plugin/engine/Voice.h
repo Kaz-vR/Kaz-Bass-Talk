@@ -153,6 +153,7 @@ class Voice {
           o.phase[j] = j == 0 ? 0 : 0.5 * (rng.next() + 1);
       subPhase = 0;
       syncPhase = 0;
+      fmPhase = 0;
       osc[1].held.fill(0);
       ladL.reset();
       ladR.reset();
@@ -337,6 +338,7 @@ class Voice {
     analog = cur[P.analog];
     sawBow = analog;
     syncOn = cur[P.osc2Sync] > 0.5;
+    { const double fm = clampd(cur[P.fmAmt], 0, 1); fmDepth = 3 * fm * fm; }
 
     noteTime += (double)CONTROL_BLOCK / fs;
     double vib = 0;
@@ -561,11 +563,20 @@ class Voice {
         r += s * o1.pR;
       } else if (o1.gain > 0) {
         double tl = 0, tr = 0;
+        double fm = 0;
+        if (fmDepth > 0) {
+          double fp = fmPhase + o2.inc[0];
+          fp -= std::floor(fp);
+          fmPhase = fp;
+          fm = fmDepth * (o2.wave == WAVE_STRING ? std::sin(TWO_PI * fp) : oscSample(o2, fp));
+        }
         for (int j = 0; j < o1.voices; j++) {
           double ph = o1.phase[j] + o1.inc[j];
           ph -= std::floor(ph);
           o1.phase[j] = ph;
-          const double s = oscSample(o1, ph) * o1.gain;
+          double q = ph + fm;
+          q -= std::floor(q);
+          const double s = oscSample(o1, fm != 0 ? q : ph) * o1.gain;
           tl += s * o1.panL[j];
           tr += s * o1.panR[j];
         }
@@ -967,6 +978,7 @@ class Voice {
   double noteTime = 0, vibPhase = 0, vibRate = 5, accentAmt = 0, subPhase = 0;
   double syncPhase = 0, syncInc = 0;
   bool syncOn = false;
+  double fmPhase = 0, fmDepth = 0;
   std::array<double, 32> subDelay{};
   int subDelayPos = 0;
   double subInc = 0, subLevel = 0;
