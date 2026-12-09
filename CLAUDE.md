@@ -55,10 +55,10 @@ What makes the bank sound like one instrument. Each category has its own version
 **Where each part lives (owner's call, 26 Nov: the preset philosophy for the rebuild).** A preset is readable at a glance and easy to make your own:
 - **OSC page:** the sound itself, everything it can give, maximised (layers, wear from the noise beds and the analog modelling, life from Analog drift, detune and envelopes).
 - **LFOs:** all on NONE. Movement from the LFO page is the user's, never hidden in a preset. **Exceptions (owner's calls, 8 Dec):** the **808** (its pitch drop on the sub), **Noise & FX** (its presets use LFOs freely: sweeps, sirens, risers, tape stops) **Wobble bass** (a Long Basses sub-category: the wobble is its LFO; owner's call, 9 Dec) and **Brass & Winds** (a slight pitch drop at the start of each note from one LFO's drop shape, the brassy "blat").
-- **RUIN:** each sound gets a RUIN chain from CHAINS (picked per sound), so the synth's character is heard from the first note; RUIN's own moving boxes give the life; its rocker switches it off to hear the raw OSC sound.
-- **FX:** one light finish profile per category (e.g. tape and a little reverb), the same for every preset on a shelf, kept off the low end.
+- **RUIN:** presets never use the RUIN page (owner's call, 9 Dec, "it goes away for now"): RUIN and GRIND stay off in every preset, no CHAINS recipe is picked, and the synth's character comes from the OSC page and the FX page's DRIVE. The RUIN page and engine stay in the synth for the user; the old bank presets built on RUIN / GRIND (Destroyed Reese, the industrial basses, Neuro) are rebuilt without it.
+- **FX (owner's call, 9 Dec, from the biglist's tag counts: Reverb 2009, Ensemble 1671, Distorted 1108):** presets may use exactly three effects on the FX page: **DRIVE**, **CHORUS** and **REVERB**. TAPE, CRUSH, EQ, SHIFTER and HYPER / DIMENSION are off in every preset, and there is no delay (the delay was replaced by the pitch shifter, 27 Nov). How many of the three a shelf uses is the sound's call, and all of it stays off the low end (each effect's own low cut).
 
-The points below say what the finished sound has; read them through this split (dirt and life come from the OSC page and RUIN, space and glue from the category's FX profile).
+The points below say what the finished sound has; read them through this split (dirt comes from the OSC page and the FX page's DRIVE, life from the OSC page, space and width from CHORUS and REVERB).
 
 1. **Layers:** a body + a character layer + texture, never a lone oscillator.
 2. **Dirt that shapes tone:** saturation and tape wear; dirt mostly *in front of* the filter so its movement stays audible (heavy saturation after a moving filter masks the movement).
