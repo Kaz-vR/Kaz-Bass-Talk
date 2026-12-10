@@ -1295,7 +1295,7 @@ export class SynthView {
   readonly keysEl = h('div', 'kb-keys');
   private readonly octaveVal = h('span', 'chip-val');
   /** The last note's velocity, as a tick on the Touch slider. */
-  private readonly velTick = h('span', 'kb-vel-tick');
+  private readonly velTick = (() => { const t = h('span', 'kb-vel-tick'); t.style.left = '100%'; return t; })();
   private wheel = 0;
   onGear: () => void = () => {};
   onUndo: () => void = () => {};

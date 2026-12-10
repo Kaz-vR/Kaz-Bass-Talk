@@ -215,8 +215,9 @@ const CSS = `
 .v2.v2.v2 .kb-side .kb-oct-btn { font-weight: 400 !important; color: #f4f4f6 !important; }
 .v2.v2.v2 .kb-side .kb-oct { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 .v2.v2.v2 .kb-side .kb-touch-fill { background: #dcdcde !important; }
-/* TOUCH's track: its whole range as a dark grey line, the amount in light grey over it (owner's call, 10 Dec: the line back) */
-.v2.v2.v2 .kb-side .kb-touch { background: #2c2c2e !important; }
+/* TOUCH: no track; the last note's velocity tick always shows (owner's call, 10 Dec), at full until a note is played */
+.v2.v2.v2 .kb-side .kb-touch { background: transparent !important; }
+.v2.v2.v2 .kb-side .kb-vel-tick { opacity: 0.8; }
 .gk-sel::after { content: '' !important; position: absolute !important; left: auto !important; bottom: auto !important; right: 0 !important; top: 50% !important; width: ${d(9)}px !important; height: ${d(6)}px !important; margin: ${-d(3)}px 0 0 0 !important; padding: 0 !important; border: 0 !important; transform: none !important; background: #9a9aa0; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_CARET}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_CARET}") center/100% 100% no-repeat; }
 .c.ob:not(.is-off) .gk-sel::after { background: #d4d4d8; }
 /* the header lights as in the mock: an 8 px dot, 6 px, the label at 11 px / 2 px */
