@@ -174,6 +174,27 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .v2-bottom .led { --led: #f20000; --lit: #ff3a2a; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon { width: 18px !important; height: 18px !important; translate: -0.5px 0.6px; border: 1px solid #c4c6c5 !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.55) !important; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon::after { inset: 4.5px !important; border: 1px solid #bcbebd !important; background: transparent !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.5) !important; }
+.v2.v2.v2.v2.v2 { --ty: 'LT Inter', Inter, sans-serif; }
+/* the type, as 8 styles (owner's call, 10 Dec): Inter everywhere but the logo (Space Grotesk); sizes 8 / 9 / 10 / 14 / 15 / 22 only;
+   tracking by role, never by item; real weights 400 / 500 / 600; tabular figures on every value.
+   1 logo and 2 logo sub: the brand rules at the bottom. */
+/* 3 box title */
+.v2.v2.v2.v2.v2 .osc-page .c-title { font: 500 15px/1 var(--ty) !important; letter-spacing: 0.04em !important; text-shadow: none !important; }
+/* 4 value */
+.v2.v2.v2.v2.v2 .chip-val, .v2.v2.v2.v2.v2 .envn-val, .v2.v2.v2.v2.v2 .glide-val, .v2.v2.v2.v2.v2 .ro-val, .v2.v2.v2.v2.v2 .kb-oct .chip-val { font: 500 14px/1 var(--ty) !important; letter-spacing: 0 !important; font-variant-numeric: tabular-nums !important; text-shadow: none !important; }
+/* 5 control label (+ tabs, preset name) */
+.v2.v2.v2.v2.v2 .k-label, .v2.v2.v2.v2.v2 .envn-label, .v2.v2.v2.v2.v2 .seg, .v2.v2.v2.v2.v2 .v2-bottom .led .lbl, .v2.v2.v2.v2.v2 .v2-bottom .led, .v2.v2.v2.v2.v2 .glide-label, .v2.v2.v2.v2.v2 .gear-label, .v2.v2.v2.v2.v2 .ro-label, .v2.v2.v2.v2.v2 .tab, .v2.v2.v2.v2.v2 .v2-name, .v2.v2.v2.v2.v2 .route .lbl, .v2.v2.v2.v2.v2 .route, .v2.v2.v2.v2.v2 .k-fm .k-label, .v2.v2.v2.v2.v2 .kb-w-label { font: 600 10px/1 var(--ty) !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; text-shadow: none !important; }
+.v2.v2.v2.v2.v2 .tab.on { text-shadow: 0 0 10px rgba(255,255,255,0.75), 0 0 2px rgba(255,255,255,0.9) !important; }
+/* 6 dropdown */
+.v2.v2.v2.v2.v2 .sel-name, .v2.v2.v2.v2.v2 .sel-name option { font: 600 10px/1 var(--ty) !important; letter-spacing: 0.08em !important; text-shadow: none !important; }
+/* 7 micro label */
+.v2.v2.v2.v2.v2 .ob-chips .chip-label, .v2.v2.v2.v2.v2 .gk-led:not(.route) .lbl, .v2.v2.v2.v2.v2 .kb-label { font: 500 8px/1 var(--ty) !important; letter-spacing: 0.18em !important; text-transform: uppercase !important; text-shadow: none !important; }
+/* 8 key label, octave arrows */
+.v2.v2.v2.v2.v2 .key .lbl { font: 500 9px/1 var(--ty) !important; letter-spacing: 0 !important; }
+.v2.v2.v2.v2.v2 .kb-oct-btn { font: 500 14px/1 var(--ty) !important; }
+/* logo stays Space Grotesk */
+.v2.v2.v2.v2.v2 .brand-name { font: 400 22px/1 'LT Space', sans-serif !important; letter-spacing: 0.55em !important; }
+.v2.v2.v2.v2.v2 .brand-sub { font: 500 8px/1 'LT Space', sans-serif !important; letter-spacing: 0.9em !important; }
 `;
 
 /** the new look's titles: each one's extra letter spacing, in px, as wide as its ink in the owner's picture */
