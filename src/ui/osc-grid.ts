@@ -90,13 +90,6 @@ const NEW_LOOK = `
   border: 0 !important; border-left: 2px solid #2b2b2b !important;
   box-shadow: inset -3px 0 0 #1f1f1f, inset -4px 0 0 #090909, 3px 3px 3px -1px rgba(0,0,0,0.75) !important; }
 .v2.v2.v2.v2 .kb-side { background: linear-gradient(180deg, #0f0f0f, #111111) !important; border: 0 !important; border-right: 1px solid #1a1a1a !important; border-radius: 4px 0 0 4px !important; box-shadow: none !important; }
-/* the two variants of version 3 (owner's call, 10 Dec; ?look=3b): 3A a fine grain and dust inside the prints only,
-   3B the old worn boxes (the Grimm panel: mottling, dust, scratches, an uneven rim) recoloured to the new tone */
-.v2.look-3a.v2.v2.v2 .osc-page .ob-print::before { content: ''; position: absolute; inset: -6px -8px; pointer-events: none;
-  background: var(--print-grain) 0 0 / 128px 128px;
-  -webkit-mask: radial-gradient(closest-side, #000 60%, transparent 100%); mask: radial-gradient(closest-side, #000 60%, transparent 100%); }
-.v2.look-3a.v2.v2.v2 .osc-page .ob-print > .disp { position: relative; }
-.v2.look-3b.v2.v2.v2 .osc-page > .c, .v2.look-3b.v2.v2.v2 .v2-bottom { background: var(--grimm-neo) 0 0 / 100% 100% no-repeat, #161616 !important; }
 /* the scope: a lighter inset screen */
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }

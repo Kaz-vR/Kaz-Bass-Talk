@@ -135,25 +135,6 @@ export function lightGrain(): string {
   return pixels(s, s, (_x, y) => [255 * rows[y] * (0.72 + 0.28 * r()), 255]).toDataURL();
 }
 
-/**
- * Grain for the inside of the OSC page's prints (look 3A): transparent, with faint fine noise, light and dark
- * dust specks and a few soft blotches, tiled behind each print's line.
- */
-export function printGrain(s = 256, seed = 17): string {
-  const r = rng(seed), m = valueNoise(22, r);
-  const cv = pixels(s, s, (x, y) => {
-    const n = r(), b = m(x, y);
-    return n < 0.5 ? [0, 255 * (0.10 + 0.10 * b) * (0.5 - n) * 2] : [235, 255 * (0.035 + 0.05 * b) * (n - 0.5) * 2];
-  });
-  const g = cv.getContext('2d')!;
-  for (let i = 0; i < 70; i++) {
-    const x = r() * s, y = r() * s, light = r() < 0.75, z = r() < 0.2 ? 2 : 1;
-    g.fillStyle = light ? `rgba(230,230,232,${0.06 + r() * r() * 0.3})` : `rgba(0,0,0,${0.3 + r() * 0.4})`;
-    g.fillRect(x, y, z, z);
-  }
-  return cv.toDataURL();
-}
-
 /** Grime for the white keys (multiply): blotches, grain and darker dust, mostly near the front. */
 export function keyGrime(): string {
   const w = 160, h = 520, r = rng(13), m = valueNoise(9, r), m2 = valueNoise(3, r);

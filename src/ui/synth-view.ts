@@ -7,7 +7,7 @@ import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment } from '../engine/co
 import { fromNormalized, getParam, params, toNormalized, type ParamValue, type Patch } from '../schema';
 import { formatValue } from './params-panel';
 import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage } from './ruin-recipes';
-import { corrosionTexture, frameTexture, grimmPanel, grimmWood, keyGrime, lightGrain, logoWear, panelTexture, printGrain, woodTexture } from './texture';
+import { corrosionTexture, frameTexture, grimmPanel, grimmWood, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
 import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
 import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
@@ -1455,8 +1455,6 @@ export class SynthView {
   constructor(root: HTMLElement, private readonly onChange: OnChange) {
     this.root = root;
     this.page = h('div', 'v2');
-    // which variant of the OSC page's new look (3A grain in the prints, the default; 3B worn boxes): ?look=3b
-    this.page.classList.add(new URLSearchParams(location.search).get('look') === '3b' ? 'look-3b' : 'look-3a');
     root.append(this.page);
     // the wooden sides, generated (owner's call: like the reference, no image): weathered dark red-brown boards
     for (const side of ['l', 'r']) this.page.append(h('div', `wood wood-${side}`));
@@ -6465,9 +6463,6 @@ export class SynthView {
     this.page.style.setProperty('--grimm-panel', `url(${tex('grimm-panel', () => grimmPanel(600, 460, 5, 0.6, '#080808'))})`);
     this.page.style.setProperty('--grimm-strip', `url(${tex('grimm-strip', () => grimmPanel(600, 460, 5, 0.6, '#0a0a0a'))})`); // (its own name so the tuner can recolour it apart from the boxes)
     this.page.style.setProperty('--grimm-bar', `url(${tex('grimm-bar', () => grimmPanel(600, 460, 5, 0.87, '#0a0a0a'))})`);
-    // the OSC page's new look, its two variants (osc-grid.ts): 3A grain inside the prints, 3B the worn boxes in the new tone
-    this.page.style.setProperty('--print-grain', `url(${tex('print-grain', () => printGrain())})`);
-    this.page.style.setProperty('--grimm-neo', `url(${tex('grimm-neo', () => grimmPanel(600, 460, 5, 0.6, '#161616'))})`);
     this.page.style.setProperty('--grimm-wood-l', `url(${tex('grimm-wood-l', () => grimmWood('l'))})`);
     this.page.style.setProperty('--grimm-wood-r', `url(${tex('grimm-wood-r', () => grimmWood('r'))})`);
     const tabs = h('div', 'v2-tabs');
