@@ -93,7 +93,10 @@ function blur(L: Float32Array, w: number, h: number, r: number): void {
  * more of them near the top), the odd crack, a nail head now and then and a thin scratch; softened like a photo and
  * put on the reference's own tones and colours.
  */
-export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r', seed = 7): { pw: number; ph: number; px: RGB } {
+export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r', seed = 7, look = ''): { pw: number; ph: number; px: RGB } {
+  // (looks to choose from, owner, 10 Dec: 'a' its light patches held down, 'b' no light wear at all (only darker wear,
+  // the grain carries the light), 'c' as b with an even, quieter grain)
+  const noLight = look === 'b' || look === 'c';
   const pw = Math.max(1, Math.round(w * ppu)), ph = Math.max(1, Math.round(h * ppu)), L = new Float32Array(pw * ph);
   const r = rng(seed * 7919 + 13), S = seed * 31, P = WOOD;
   const nails: [number, number, number][] = [], scratches: [number, number, number, number][] = [];
@@ -109,7 +112,7 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
       let l = 0;
       l += (fbm(xw, y, P.streakX, P.streakY, S + 10, 3) - 0.5) * P.streak;          // dark and light streaks down the board
       l += (fbm(xw, y, P.fibX, P.fibY, S + 11, 2) - 0.5) * P.fib;                    // fibres
-      l += (fbm(x, y, P.blotX, P.blotY, S + 12, 2) - 0.5) * P.blot;                  // broad blotches
+      l += (fbm(x, y, P.blotX, P.blotY, S + 12, 2) - 0.5) * P.blot * (look === 'c' ? 0.3 : 1); // broad blotches
       l += (fbm(x, y, P.roughS, P.roughS * 1.5, S + 15, 3) - 0.5) * P.rough;         // a rough surface everywhere
       l -= smooth(P.frT, P.frT + 0.06, fbm(x, y, 2.4, 3.2, S + 16, 3)) * P.freckle * vn(x, y, 14, 30, S + 17); // dark freckles
       const cr = vn(xw, y, 2.2, 40, S + 13);
@@ -119,17 +122,17 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
       const m = smooth(P.patchT, P.patchT + 0.08, pm);
       if (m > 0) {
         const c = fbm(x, y, P.crustS, P.crustS * 1.4, S + 22, 3);
-        l += m * ((c - 0.5) * P.crust + P.patchLift);
+        l += m * (noLight ? Math.min(0, (c - 0.5) * P.crust) : (c - 0.5) * P.crust + P.patchLift);
         l -= m * smooth(0.66, 0.76, fbm(x, y, 1.5, 2, S + 23, 2)) * P.pit;
       }
       for (const [nx, ny, nr] of nails) {
         const dd = Math.hypot(x - nx, y - ny);
         if (dd < nr * 1.8) {
           const ring = smooth(nr, nr * 0.8, dd), hl = Math.max(0, 1 - Math.hypot(x - nx + nr * 0.35, y - ny + nr * 0.35) / (nr * 0.8));
-          l += ring * (-0.6 + hl * 5) - smooth(nr * 1.6, nr * 0.95, dd) * (1 - ring) * 2.5;
+          l += ring * (-0.6 + hl * (noLight ? 0 : 5)) - smooth(nr * 1.6, nr * 0.95, dd) * (1 - ring) * 2.5;
         }
       }
-      for (const [sx, sy, a, len] of scratches) {
+      for (const [sx, sy, a, len] of noLight ? [] : scratches) {
         const dx = x - sx, dy = y - sy, t = dx * Math.cos(a) + dy * Math.sin(a);
         if (t < 0 || t > len) continue;
         const dist = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
@@ -140,6 +143,9 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
   }
   blur(L, pw, ph, P.soft * ppu);
   toneMap(L, WOOD_Q);
+  // the light end held down: above the knee it rises only a little (a: hard, b: gently)
+  const knee = look === 'a' ? 29.5 : noLight ? 31 : 99, keep = look === 'a' ? 0.25 : 0.5;
+  for (let i = 0; i < L.length; i++) if (L[i] > knee) L[i] = knee + (L[i] - knee) * keep;
   const px = new Float32Array(pw * ph * 3), cn = rng(seed * 31337 + 7);
   for (let py = 0; py < ph; py++) for (let qx = 0; qx < pw; qx++) {
     const x = (qx + 0.5) / ppu, inner = side === 'l' ? w - x : x, outer = side === 'l' ? x : w - x;
@@ -149,9 +155,10 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
     const c0 = -0.0163 * l * l + 2.2346 * l - 2.66 + ch * 1.5, c1 = 0.0064 * l * l + 0.5548 * l + 1.41, c2 = 0.0099 * l * l + 0.2106 * l + 1.25 - ch * 0.8;
     // then darker and less saturated (owner's second reference, 10 Dec, `references-ui/osc-wood-ref2.webp`): each
     // channel's average and spread moved from the first reference's wood onto the second's
-    px[o] = (WOOD_TO[0][1] + (c0 - WOOD_TO[0][0]) * WOOD_TO[0][2]) * e;
-    px[o + 1] = (WOOD_TO[1][1] + (c1 - WOOD_TO[1][0]) * WOOD_TO[1][2]) * e;
-    px[o + 2] = (WOOD_TO[2][1] + (c2 - WOOD_TO[2][0]) * WOOD_TO[2][2]) * e;
+    const k = look === 'c' ? 0.6 : 1;
+    px[o] = (WOOD_TO[0][1] + (c0 - WOOD_TO[0][0]) * WOOD_TO[0][2] * k) * e;
+    px[o + 1] = (WOOD_TO[1][1] + (c1 - WOOD_TO[1][0]) * WOOD_TO[1][2] * k) * e;
+    px[o + 2] = (WOOD_TO[2][1] + (c2 - WOOD_TO[2][0]) * WOOD_TO[2][2] * k) * e;
   }
   return { pw, ph, px };
 }

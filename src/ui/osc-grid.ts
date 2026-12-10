@@ -288,7 +288,8 @@ export class OscGrid {
       if (ps) clean.push(ps);
       if (tb) clean.push([tb[0], 0, x1 - tb[0], tb[3]]);
       const jobs: (() => void)[] = (['l', 'r'] as const).map((side) => () => {
-        const url = cachedTexture(`rust-wood-${side}:${WOOD_W}x907@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 907, q, side, side === 'l' ? 7 : 8)));
+        const look = new URLSearchParams(location.search).get('wood') ?? ''; // (the looks to choose from: ?wood=a, b or c)
+        const url = cachedTexture(`rust-wood-${side}${look}:${WOOD_W}x907@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 907, q, side, side === 'l' ? 7 : 8, look)));
         const el = qo(`.wood-${side}`, this.page);
         if (el && this.active) el.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important');
       });
