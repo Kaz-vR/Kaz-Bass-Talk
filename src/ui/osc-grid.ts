@@ -56,17 +56,19 @@ const NEW_LOOK = `
 .v2.v2.v2.v2, .v2.v2.v2.v2 .osc-page { background: #060606 !important; }
 .v2.v2.v2.v2 .v2-top { background: #070707 !important; }
 .v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #353535; }
-/* the colours, sampled off the picture per box: the dials and titles in a pastel tone (--knob-accent), the
-   print's line (--line) with a glow of its deep colour (--deep), the power square (--sq), the wash under a
-   curve (--fill-top / --fill-bot) and the dots (--dot) */
+/* version 2 (owner's call, 10 Dec): the synth's own box colours back (--knob-accent: dials, titles and the
+   print's line; --sq: the power square; --deep: a darker tone of it under the square and the dial's value),
+   and the prototype's lines in the prints (--lines: proto: the neon tube, its tremor and grain, its glowing
+   handles and fills; synth-view.ts). Version 1 (git tag osc-look-v1) had the picture's pastel tones and solid lines. */
 .v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .kb-strip { --neo: 1; }
-.v2.v2.v2.v2 .box-osca { --knob-accent: #b35e5d; --line: #fa5352; --deep: #b00000; --sq: #fe6c56; }
-.v2.v2.v2.v2 .box-oscb { --knob-accent: #bc7464; --line: #fd7c52; --deep: #b02800; --sq: #fe8241; }
-.v2.v2.v2.v2 .box-amp { --knob-accent: #73b4a9; --line: #36bfac; --deep: #007e6c; --sq: #1fd3b4; --dot: #c8fffc; --fill-top: rgba(0,128,110,0.36); --fill-bot: rgba(0,128,110,0); }
-.v2.v2.v2.v2 .box-flt { --knob-accent: #9284be; --line: #8f7ad4; --deep: #3a2a90; --glow: 1.5; --sq: #9271e9; --dot: #d0bcff; --fill-top: rgba(120,100,220,0.19); --fill-bot: rgba(120,100,220,0.135); }
-.v2.v2.v2.v2 .box-fenv { --knob-accent: #a594cb; --line: #9b88d3; --deep: #3a2a90; --glow: 1.5; --sq: #9271e9; --dot: #d6c8ff; --dots: hover; --fill-top: rgba(155,136,211,0.1); --fill-bot: rgba(155,136,211,0); }
-.v2.v2.v2.v2 .box-sub { --knob-accent: #b5a2d5; --line: #bb8ff2; --deep: #5a2a9c; --sq: #b076f0; }
-.v2.v2.v2.v2 .box-noise { --knob-accent: #d7c1a3; --line: #f3cca2; --deep: #8a6230; --sq: #f3b16c; }
+.v2.v2.v2.v2 .osc-page { --lines: proto; }
+.v2.v2.v2.v2 .box-osca { --knob-accent: #f20000; --line: #f20000; --deep: #910000; --sq: #f20000; }
+.v2.v2.v2.v2 .box-oscb { --knob-accent: #f23005; --line: #f23005; --deep: #911d03; --sq: #f23005; }
+.v2.v2.v2.v2 .box-amp { --knob-accent: #129b82; --line: #129b82; --deep: #0b5d4e; --sq: #129b82; }
+.v2.v2.v2.v2 .box-flt { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; }
+.v2.v2.v2.v2 .box-fenv { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; }
+.v2.v2.v2.v2 .box-sub { --knob-accent: #6c3a9c; --line: #6c3a9c; --deep: #41235e; --sq: #6c3a9c; }
+.v2.v2.v2.v2 .box-noise { --knob-accent: #c09b6d; --line: #c09b6d; --deep: #735d41; --sq: #c09b6d; }
 .v2.v2.v2.v2 .box-scope { --line: #c8c8c8; --deep: #4a4a4a; }
 /* the glow is drawn in the prints themselves */
 .v2.v2.v2.v2 .osc-page .disp { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--deep, #000) 38%, transparent)) !important; }
@@ -130,7 +132,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .v2-top .pre-name .v2-name { font-weight: 700 !important; color: #ffffff !important; text-shadow: 0 0 2px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.6) !important; font-size: 14px !important; }
 .v2.v2.v2.v2 .v2-top .zoom { color: #a2a2a2 !important; font-size: 10.8px !important; }
 .v2.v2.v2.v2 .osc-page .box-flt .envn:not(.on):not(:hover) .envn-val { color: #555555 !important; }
-.v2.v2.v2.v2 .v2-bottom { --knob-style: neo !important; --knob-accent: #b35e5d; --deep: #b00000; }
+.v2.v2.v2.v2 .v2-bottom { --knob-style: neo !important; --knob-accent: #f20000; --deep: #910000; }
 .v2.v2.v2.v2 .v2-bottom .k-label { color: #d5d5d5 !important; }
 .v2.v2.v2.v2 .v2-bottom .k-fm .k-label { font-weight: 700 !important; letter-spacing: 0.5px !important; }
 .v2.v2.v2.v2 .kb-side .kb-w-label { color: #d5d5d5 !important; font-size: 10.4px !important; letter-spacing: 0.75px !important; }

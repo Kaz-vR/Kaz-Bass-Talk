@@ -155,6 +155,14 @@ function accentOf(el: Element): string {
 function neoOf(el: Element): boolean {
   return el.isConnected && getComputedStyle(el).getPropertyValue('--neo').trim() === '1';
 }
+/**
+ * The new look's own lines (solid, a tight glow, flat fills, small dots), unless the page asks for the
+ * prototype's lines (--lines: proto, version 2, owner's call 10 Dec: the rugged neon tube with its tremor and
+ * grain, its glowing handles and its fills, kept on the new look's boxes).
+ */
+function neoLines(el: Element): boolean {
+  return neoOf(el) && getComputedStyle(el).getPropertyValue('--lines').trim() !== 'proto';
+}
 /** A colour custom property of the element (hex), or the fallback. */
 function cssColor(el: Element, name: string, fallback: string): string {
   return (el.isConnected && toHex(getComputedStyle(el).getPropertyValue(name).trim())) || fallback;
@@ -206,7 +214,7 @@ function toWhite(hex: string, t: number): string {
  * around the display: see .disp in the stylesheet.)
  */
 function silver(g: CanvasRenderingContext2D, pts: [number, number][], on = true, color?: string): void {
-  if (neoOf(g.canvas)) return neoLine(g, pts, on, color);
+  if (neoLines(g.canvas)) return neoLine(g, pts, on, color);
   const col = on ? color ?? accentOf(g.canvas) : '#4a4a50';
   // A tiny fixed tremor per point, so the trace reads as photographed light rather than a vector.
   const path = () => {
@@ -258,7 +266,7 @@ function fillUnder(g: CanvasRenderingContext2D, pts: [number, number][], bottom:
   const top = Math.min(...pts.map((p) => p[1]));
   const f = g.createLinearGradient(0, top, 0, bottom);
   const c = color.startsWith('#') ? color : INK;
-  const neo = neoOf(g.canvas), ft = neo && getComputedStyle(g.canvas).getPropertyValue('--fill-top').trim();
+  const neo = neoLines(g.canvas), ft = neo && getComputedStyle(g.canvas).getPropertyValue('--fill-top').trim();
   if (neo && ft) {
     // the new look: one straight wash, its colours set per box (--fill-top / --fill-bot)
     f.addColorStop(0, ft);
@@ -280,7 +288,7 @@ function fillUnder(g: CanvasRenderingContext2D, pts: [number, number][], bottom:
 /** A glowing point on a display (something you can drag). */
 function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false): void {
   const col = accentOf(g.canvas);
-  if (neoOf(g.canvas)) {
+  if (neoLines(g.canvas)) {
     // the new look: a small light dot in a dark rim of the box's deep colour, a soft glow
     const deep = cssColor(g.canvas, '--deep', shade(col, 0.5)), dot = cssColor(g.canvas, '--dot', toHex(toWhite(cssColor(g.canvas, '--line', col), 0.7)));
     g.save();
@@ -316,7 +324,7 @@ function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false):
 /** A curve's bend dot: a small ring on the middle of its segment (as on Serum's envelopes). */
 function bendDot(g: CanvasRenderingContext2D, x: number, y: number, hot = false): void {
   const col = accentOf(g.canvas);
-  if (neoOf(g.canvas)) {
+  if (neoLines(g.canvas)) {
     // the new look: a ring in a dimmer tone of the line, filled with the deep colour
     const line = cssColor(g.canvas, '--line', col), deep = cssColor(g.canvas, '--deep', shade(col, 0.5));
     g.save();
@@ -1093,7 +1101,7 @@ function liveDot(g: CanvasRenderingContext2D, pts: [number, number][], frac: num
 /** A few faint copies of a line (unison voices), drawn under the main one. */
 function ghosts(g: CanvasRenderingContext2D, sets: [number, number][][], color: string, on: boolean): void {
   g.save();
-  if (neoOf(g.canvas)) {
+  if (neoLines(g.canvas)) {
     // the new look: the unison copies as thinner lines in the deep colour, lit a little
     const line = cssColor(g.canvas, '--line', color), deep = cssColor(g.canvas, '--deep', shade(color, 0.5));
     g.lineCap = 'round';
@@ -1704,7 +1712,7 @@ export class SynthView {
     for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(buf[start + i]));
     const gain = pk > 0.02 ? Math.min(4, 0.8 / pk) : 1; // keep quiet sounds visible
     // (the new look: a light grey line with a grey glow, owner's picture)
-    const neo = neoOf(g.canvas);
+    const neo = neoLines(g.canvas);
     g.strokeStyle = neo ? '#c8c8c8' : 'rgba(246,246,246,1)';
     g.lineWidth = neo ? 2.4 : 2;
     g.shadowColor = neo ? '#4a4a4a' : 'rgba(255,255,255,0.7)';
@@ -2309,7 +2317,7 @@ export class SynthView {
       }
       const curve = ys.map((y, i) => [i, y] as [number, number]);
       if (on) fillUnder(g, curve, H, accentOf(cv), 0.3, 0.1);
-      silver(g, curve, on, neoOf(cv) ? undefined : toWhite(accentOf(cv), 0.55));
+      silver(g, curve, on, neoLines(cv) ? undefined : toWhite(accentOf(cv), 0.55));
       // the cutoff as a handle on the curve
       if (on && st !== 'formant') {
         const fc = fcNow();
