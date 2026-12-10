@@ -841,9 +841,10 @@ ${neo ? `.kb-keys .key.black { margin-left: calc(${sh}px - ${bw * 0.025}%) !impo
       const shift = (el: HTMLElement, dy: number): void => move(el, 0, dy);
       for (const k of Object.keys(PANELS) as PanelKey[]) {
         const p = panels[k], y = O[k][1] + HY;
-        { const ti = qo('.ob-head > .c-title', p), i = ti && ink(ti); if (ti && i) shift(ti, y + 0.7 - (i[0] + i[1]) / 2); }
-        const sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
+        const ti = qo('.ob-head > .c-title', p), sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
         if (sn) { const i = inkSel(sn); shift(sn, y + (getComputedStyle(osc).getPropertyValue('--neo').trim() === '1' ? 2.1 : 0.6) - (i[0] + i[1]) / 2); } // (the new look: 1.5 px lower)
+        // the box title on the dropdown's baseline (bottom of the capitals), so they read as one line
+        { const i = ti && ink(ti); if (ti && i) { const j = sn ? inkSel(sn) : null; shift(ti, j ? j[1] - i[1] - 1.5 : y + 0.7 - (i[0] + i[1]) / 2); } }
         // OCT / SEM / FIN: the top of the label ink on the 2-box margin (the chips' row is packed against the right margin)
         const row = qo('.ob-chips', p), c0 = qo('.ob-chips .chip-label', p), a0 = c0 && ink(c0);
         if (row && a0) shift(row, O[k][1] + 20 - a0[0]);
