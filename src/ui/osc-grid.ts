@@ -69,20 +69,27 @@ const NEW_LOOK = `
    handles and fills; synth-view.ts). Version 1 (git tag osc-look-v1) had the picture's pastel tones and solid lines. */
 .v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .kb-strip { --neo: 1; }
 .v2.v2.v2.v2 .osc-page { --lines: proto; }
-.v2.v2.v2.v2 .box-osca { --knob-accent: #f20000; --line: #f20000; --deep: #910000; --sq: #f20000; }
-.v2.v2.v2.v2 .box-oscb { --knob-accent: #f23005; --line: #f23005; --deep: #911d03; --sq: #f23005; }
-.v2.v2.v2.v2 .box-amp { --knob-accent: #129b82; --line: #129b82; --deep: #0b5d4e; --sq: #129b82; }
-.v2.v2.v2.v2 .box-flt { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; }
-.v2.v2.v2.v2 .box-fenv { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; }
-.v2.v2.v2.v2 .box-sub { --knob-accent: #6c3a9c; --line: #6c3a9c; --deep: #41235e; --sq: #6c3a9c; }
-.v2.v2.v2.v2 .box-noise { --knob-accent: #c09b6d; --line: #c09b6d; --deep: #735d41; --sq: #c09b6d; }
+.v2.v2.v2.v2 .box-osca { --knob-accent: #f20000; --line: #f20000; --deep: #910000; --sq: #f20000; --led-lit: #ff3a2a; }
+.v2.v2.v2.v2 .box-oscb { --knob-accent: #f23005; --line: #f23005; --deep: #911d03; --sq: #f23005; --led-lit: #ff5c2e; }
+.v2.v2.v2.v2 .box-amp { --knob-accent: #129b82; --line: #129b82; --deep: #0b5d4e; --sq: #129b82; --led-lit: #2fe0bd; }
+.v2.v2.v2.v2 .box-flt { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; --led-lit: #8c91ff; }
+.v2.v2.v2.v2 .box-fenv { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; --led-lit: #8c91ff; }
+.v2.v2.v2.v2 .box-sub { --knob-accent: #6c3a9c; --line: #6c3a9c; --deep: #41235e; --sq: #6c3a9c; --led-lit: #a866f0; }
+.v2.v2.v2.v2 .box-noise { --knob-accent: #c09b6d; --line: #c09b6d; --deep: #735d41; --sq: #c09b6d; --led-lit: #f2cb92; }
 .v2.v2.v2.v2 .box-scope { --line: #c8c8c8; --deep: #4a4a4a; }
 /* the glow is drawn in the prints themselves */
 .v2.v2.v2.v2 .osc-page .disp { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--deep, #000) 38%, transparent)) !important; }
 /* the filter's A B S N lights: lit = salmon in a dark red rim, off = a plain dark grey dot */
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route .lamp { width: 7px !important; height: 7px !important; min-width: 7px !important; background: #2f302d !important; box-shadow: none !important; border: 0 !important; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lamp { background: radial-gradient(circle at 50% 45%, #ff9c84 0%, #ee7d64 75%) !important; box-shadow: 0 0 0 1px #6e1c14, 0 0 4px 1px rgba(160,30,10,0.55) !important; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b.on .lamp { background: radial-gradient(circle at 50% 45%, #f98d70 0%, #e8745a 75%) !important; }
+/* the small round lights: the old look's glass LEDs back (owner's call, 10 Dec): off a dark glass bead, on a hot white
+   core, a lit tone of the box's colour (the same hue, brighter, so the dark blue and purple glow as much as the red), the
+   box's colour at the rim, and its glow. Each in its box's colour; the filter's A / B / S / N in the colour of the
+   source they route (OSC A, OSC B, SUB, NOISE); LEGATO and SYNC in OSC A's red. */
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route .lamp { width: 7px !important; height: 7px !important; min-width: 7px !important; background: radial-gradient(circle at 40% 35%, #3a3a3e, #121214 70%) !important; border: 0.8px solid rgba(0,0,0,0.6) !important; box-sizing: border-box !important; box-shadow: none !important; }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lamp { background: radial-gradient(circle at 40% 35%, #fff 0%, color-mix(in srgb, var(--lit) 45%, #fff) 10%, var(--lit) 30%, var(--led) 62%, color-mix(in srgb, var(--led) 55%, #000) 100%) !important; border-color: transparent !important; box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 80%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 50%, transparent) !important; }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-a { --led: #f20000; --lit: #ff3a2a; }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b { --led: #f23005; --lit: #ff5c2e; }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-s { --led: #6c3a9c; --lit: #a866f0; }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-n { --led: #c09b6d; --lit: #f2cb92; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lbl, .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on { color: #edebe7 !important; }
 /* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
    (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
@@ -157,8 +164,9 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .v2-bottom .seg.on { text-shadow: none !important; }
 .v2.v2.v2.v2 .v2-bottom .glide-fill { box-shadow: none !important; }
 .v2.v2.v2.v2 .v2-bottom .glide-fill::after { width: 6.5px !important; height: 6.5px !important; top: -2.75px !important; right: -3.25px !important; box-shadow: 0 0 3px rgba(255,255,255,0.35) !important; }
-.v2.v2.v2.v2 .v2-bottom .led .lamp { width: 7px !important; height: 7px !important; min-width: 7px !important; border: 0 !important; background: #303030 !important; box-shadow: none !important; }
-.v2.v2.v2.v2 .v2-bottom .led.on .lamp { background: radial-gradient(circle at 50% 45%, #ff8a74 0%, #f47a66 70%) !important; box-shadow: 0 0 0 1px #5a0e08, 0 0 5px 2px rgba(150,25,15,0.5) !important; }
+.v2.v2.v2.v2 .v2-bottom .led { --led: #f20000; --lit: #ff3a2a; }
+.v2.v2.v2.v2 .v2-bottom .led .lamp { width: 7px !important; height: 7px !important; min-width: 7px !important; background: radial-gradient(circle at 40% 35%, #3a3a3e, #121214 70%) !important; border: 0.8px solid rgba(0,0,0,0.6) !important; box-sizing: border-box !important; box-shadow: none !important; }
+.v2.v2.v2.v2 .v2-bottom .led.on .lamp { background: radial-gradient(circle at 40% 35%, #fff 0%, color-mix(in srgb, var(--lit) 45%, #fff) 10%, var(--lit) 30%, var(--led) 62%, color-mix(in srgb, var(--led) 55%, #000) 100%) !important; border-color: transparent !important; box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 80%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 50%, transparent) !important; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon { width: 18px !important; height: 18px !important; translate: -0.5px 0.6px; border: 1px solid #c4c6c5 !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.55) !important; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon::after { inset: 4.5px !important; border: 1px solid #bcbebd !important; background: transparent !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.5) !important; }
 `;
@@ -225,8 +233,9 @@ const CSS = `
 .gk-led:not(.route) { gap: ${d(6)}px !important; }
 /* the filter's A B S N: the letter 6.5 px after the light, as in the screenshot */
 .gk-led.route { gap: ${d(6.5 * F)}px !important; }
-.gk-led:not(.route) .lamp { width: ${d(8)}px !important; height: ${d(8)}px !important; min-width: 0 !important; border: 0 !important; border-radius: 50% !important; background: #2a2a2e !important; box-shadow: none !important; margin: 0 !important; }
-.gk-led.on:not(.route) .lamp { background: var(--knob-accent, #fff) !important; box-shadow: 0 0 ${d(6)}px var(--knob-accent, #fff) !important; }
+.gk-led:not(.route) { --led: var(--knob-accent, #fff); --lit: var(--led-lit, var(--led)); }
+.gk-led:not(.route) .lamp { width: 7px !important; height: 7px !important; min-width: 0 !important; border-radius: 50% !important; margin: 0 !important; background: radial-gradient(circle at 40% 35%, #3a3a3e, #121214 70%) !important; border: 0.8px solid rgba(0,0,0,0.6) !important; box-sizing: border-box !important; box-shadow: none !important; }
+.gk-led.on:not(.route) .lamp { background: radial-gradient(circle at 40% 35%, #fff 0%, color-mix(in srgb, var(--lit) 45%, #fff) 10%, var(--lit) 30%, var(--led) 62%, color-mix(in srgb, var(--led) 55%, #000) 100%) !important; border-color: transparent !important; box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 80%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 50%, transparent) !important; }
 .gk-led:not(.route) .lamp { flex: none !important; aspect-ratio: 1 !important; }
 .c.ob:not(.is-off) .c-title { color: var(--knob-accent) !important; }
 .c.ob .c-title { font-weight: 500 !important; }
