@@ -45,6 +45,59 @@ const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): 
 const qo = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T | null => root.querySelector<T>(sel);
 const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T[] => [...root.querySelectorAll<T>(sel)];
 
+/**
+ * The owner's new look (10 Dec, references-ui/osc-new-look.png, his Photoshop of the OSC page): flat smooth
+ * graphite boxes (no worn dust) with a faint lit edge and a soft shadow into the gaps, a #070707 backdrop and
+ * header, the preset name in a dark pill, the titles larger and tighter in a light tint of the box colour, a
+ * filled glowing square as the power switch, brighter labels, the "neo" dials (synth-view.ts) and a wider glow
+ * on the prints. Sampled from the reference at its size (1 px there is about 1 CSS px here).
+ */
+const NEW_LOOK = `
+.v2.v2.v2.v2, .v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .v2-top { background: #070707 !important; }
+.v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #353535; }
+.v2.v2.v2.v2 .box-osca { --knob-accent: #f5262b; --sq: #fe6c56; }
+.v2.v2.v2.v2 .box-oscb { --knob-accent: #ff5726; --sq: #fe8241; }
+.v2.v2.v2.v2 .box-amp { --knob-accent: #1fd3b4; --sq: #1fd3b4; }
+.v2.v2.v2.v2 .box-flt, .v2.v2.v2.v2 .box-fenv { --knob-accent: #9271e9; --sq: #9271e9; }
+.v2.v2.v2.v2 .box-sub { --knob-accent: #b076f0; --sq: #b076f0; }
+.v2.v2.v2.v2 .box-noise { --knob-accent: #f3b16c; --sq: #f3b16c; }
+/* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow */
+.v2.v2.v2.v2 .osc-page > .c, .v2.v2.v2.v2 .v2-bottom, .v2.v2.v2.v2 .kb-strip {
+  background: linear-gradient(180deg, #171717 0%, #151515 100%) !important;
+  border: 1px solid #1d1d1d !important; border-top-color: #232323 !important;
+  border-radius: 5px !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.9) !important; }
+.v2.v2.v2.v2 .kb-strip { background: #181818 !important; }
+.v2.v2.v2.v2 .kb-side { background: linear-gradient(180deg, #0f0f0f, #111111) !important; border: 0 !important; border-right: 1px solid #1a1a1a !important; border-radius: 4px 0 0 4px !important; box-shadow: none !important; }
+/* the scope: a lighter inset screen */
+.v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
+.v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
+/* the preset name in a dark pill with a faint edge */
+.v2.v2.v2.v2 .v2-top .pre-sel::before { content: ''; position: absolute; z-index: -1; left: 49px; top: -3px; width: 341px; height: 33px; box-sizing: border-box;
+  background: #151515; border: 1px solid #181818; border-radius: 5px; pointer-events: none; }
+/* titles: larger, tighter, a light tint of the box colour */
+.v2.v2.v2.v2 .osc-page .c.ob:not(.is-off) .c-title { color: color-mix(in srgb, var(--sq, var(--knob-accent)) 82%, #8a8a8a) !important; text-shadow: 0 0 8px color-mix(in srgb, var(--knob-accent) 25%, transparent); }
+.v2.v2.v2.v2 .osc-page .c.ob .gk-sel .sel-name { color: #ffffff !important; }
+/* the power switch: a filled rounded square that glows (off: a dark square) */
+.v2.v2.v2.v2 .osc-page .gk-rpw::before { -webkit-mask: none !important; mask: none !important; inset: 2.5px; border-radius: 2.5px; background: #2c2c2c; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
+.v2.v2.v2.v2 .osc-page .gk-rpw.on::before, .v2.v2.v2.v2 .osc-page .gk-rpw.gk-bar::before { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--sq, var(--knob-accent)) 85%, #fff) 0%, var(--sq, var(--knob-accent)) 75%);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--sq, var(--knob-accent)) 50%, transparent), 0 0 1px var(--sq, var(--knob-accent)); }
+/* labels: larger and brighter (the moved-off dials greyer) */
+.v2.v2.v2.v2 .osc-page .c.ob .k-label { font-size: 9.6px !important; letter-spacing: 0.6px !important; font-weight: 600 !important; color: #d6d6d6 !important; }
+.v2.v2.v2.v2 .osc-page .c.ob .k.off .k-label, .v2.v2.v2.v2 .osc-page .c.ob.is-off .k-label { color: #6a6a6a !important; }
+.v2.v2.v2.v2 .osc-page .c.ob .k.quiet:not(.off) .k-label { color: #8a8a8a !important; }
+.v2.v2.v2.v2 .osc-page .c.ob .chip-label:not(.k-label) { color: #8a8a8a !important; }
+.v2.v2.v2.v2 .osc-page .c.ob:not(.is-off) .chip-val { color: #ffffff !important; }
+/* UNI's square: no block, a faint line above and below */
+.v2.v2.v2.v2 .osc-page .k.uni-dial .chip, .v2.v2.v2.v2.gk .box-flt .envn-val, .v2.v2.v2.v2 .osc-page .box-flt .envn-val { box-shadow: none !important; border-radius: 0 !important; background: transparent !important; border-top: 1px solid #222222 !important; border-bottom: 1px solid #222222 !important; }
+/* the prints: a wider, softer glow round the line */
+.v2.v2.v2.v2 .osc-page .disp { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--knob-accent, #e8e2d8) 55%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, var(--knob-accent, #e8e2d8) 28%, transparent)) !important; }
+/* the header: the sub-line and the tabs a little brighter */
+.v2.v2.v2.v2 .v2-top .brand-sub { color: #a3a3a3 !important; }
+.v2.v2.v2.v2 .v2-top .tab:not(.on) { color: #a2a2a2 !important; }
+.v2.v2.v2.v2 .v2-bottom .seg:not(.on) { color: #bfc1c0 !important; }
+`;
+
 const CSS = `
 /* the ENV number in UNI's square: a barely darker block with a faint line along its top */
 .v2.gk .box-flt .envn-val, .v2 .box-flt .envn-val { background: rgba(0,0,0,0.16) !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.043) !important; border-radius: 0 !important; box-sizing: border-box !important; }
@@ -116,7 +169,7 @@ const CSS = `
 .v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
 .gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_SQ_OFF}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_SQ_OFF}") center/100% 100% no-repeat; }
 .gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); -webkit-mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); }
-`;
+${NEW_LOOK}`;
 
 export class OscGrid {
   active = false;
@@ -234,7 +287,7 @@ export class OscGrid {
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
       if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 13, oy + HY - 10, 20, 20], org, cl); }
       const ttl = q('.c-title', head);
-      imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', `${d(5)}px`);
+      imp(ttl, 'font-size', `${d(17.6)}px`); imp(ttl, 'letter-spacing', `${d(2.8)}px`); // (the new look's larger, tighter titles)
       const tr = nat(ttl, ox + 43, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
@@ -264,7 +317,7 @@ export class OscGrid {
           Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: `${d(7)}px`, padding: '0', whiteSpace: 'nowrap', position: 'static', pointerEvents: 'auto', flex: 'none' });
           imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
           const l = q('.chip-label', c), v = q('.chip-val', c);
-          imp(l, 'font-size', `${d(9)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
+          imp(l, 'font-size', `${d(10.3)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
           imp(v, 'font-size', `${d(18)}px`); imp(v, 'line-height', '1');
           if (i === cs.length - 1) c.style.marginRight = `${-lsPx(l)}px`;   // the label's last letter-space is not ink
         });

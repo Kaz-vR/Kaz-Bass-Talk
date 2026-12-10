@@ -517,6 +517,55 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       pointer(fr * 0.25, fr * 0.95, 2, '#0a0a0b', false);
       break;
     }
+    case 'neo': {
+      // the owner's new look (10 Dec, references-ui/osc-new-look.png): a thin lit track with the value glowing on
+      // it, a dark gap, then a smaller graphite cap lit along its top edge, casting a soft shadow, and the pointer
+      // in the box's colour
+      const ar = r - 1.6;
+      g.save();
+      g.lineCap = 'round';
+      g.lineWidth = 1.8;
+      g.strokeStyle = 'rgba(255,255,255,0.085)';
+      g.beginPath();
+      g.arc(cx, cy, ar, a0, a1);
+      g.stroke();
+      if (Math.abs(av - zero) > 0.02 && !k.noValue) {
+        g.strokeStyle = col;
+        if (!off) {
+          g.shadowColor = col;
+          g.shadowBlur = 4;
+        }
+        g.beginPath();
+        g.arc(cx, cy, ar, Math.min(zero, av), Math.max(zero, av));
+        g.stroke();
+      }
+      g.restore();
+      const br = r * 0.74;
+      const bc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#353535';
+      const shade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(bc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,0.85)';
+      g.shadowBlur = 4;
+      g.shadowOffsetY = 2;
+      circle(br, shade(-4));
+      g.restore();
+      const body = g.createLinearGradient(cx, cy - br, cx, cy + br);
+      body.addColorStop(0, shade(4));
+      body.addColorStop(1, shade(-3));
+      circle(br, body);
+      g.save();
+      const edge = g.createLinearGradient(cx, cy - br, cx, cy + br * 0.2);
+      edge.addColorStop(0, 'rgba(255,255,255,0.2)');
+      edge.addColorStop(1, 'rgba(255,255,255,0)');
+      g.strokeStyle = edge;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(cx, cy, br - 0.5, 0, 2 * Math.PI);
+      g.stroke();
+      g.restore();
+      pointer(br * 0.25, br * 0.92, 2.2, off ? '#5a5a5a' : col, !off);
+      break;
+    }
     case 'grimm': {
       // the Grimm look (osc-grid.ts, owner's call 7 Dec): the LFO page's lit cap (owner's call, 8 Dec), no dark gap round it
       arc(r - 1.5, 1.7, false);
