@@ -52,7 +52,7 @@ export type RGB = Float32Array; // r, g, b per pixel, 0..255
 
 /** quantiles (0.5 %, 5 %, 10 % ... 95 %, 99.5 %) of the reference's brightness, the tone curve the textures end on */
 const Q_AT = [0.005, ...Array.from({ length: 19 }, (_, k) => (k + 1) * 0.05), 0.995];
-const WOOD_Q = [18.3, 22, 23.3, 24, 25, 25.7, 26.3, 26.7, 27.3, 27.7, 28.3, 28.3, 29.3, 29.3, 30.3, 31, 31.7, 33, 34.3, 36.7, 46];
+const WOOD_Q = [18.3, 22, 23.3, 24, 25, 25.7, 26.3, 26.7, 27.3, 27.7, 28.3, 28.3, 29.3, 29.3, 30.3, 31, 31.7, 32.8, 33.8, 35.2, 39.5]; // (its lightest 10 % held back a little: owner, 10 Dec)
 
 /** a field's own quantiles mapped onto a target's: same shapes, the reference's tones */
 function toneMap(L: Float32Array, target: number[]): void {
@@ -157,86 +157,107 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
 export const WOOD = {
   warp: 2, wiggle: 1.2, streakX: 3.4, streakY: 70, streak: 0.45, fibX: 1.4, fibY: 20, fib: 0.08, blotX: 30, blotY: 70, blot: 0.55,
   roughS: 0.75, rough: 0.31, frT: 0.66, freckle: 1.1,
-  crack: 0.5, patchX: 14, patchY: 24, patchT: 0.52, topRough: 0.5, topFall: 35, crustS: 2.5, crust: 0.8, patchLift: 0.3, pit: 0.6,
+  crack: 0.5, patchX: 14, patchY: 24, patchT: 0.52, topRough: 0.5, topFall: 35, crustS: 2.5, crust: 0.45, patchLift: 0, pit: 0.6,
   noise: 0.12, soft: 0.5,
 };
 
 /**
- * The space round the boxes: a flat near-black (6, 6, 6), corroded in patches (mostly clean at the top): soft
- * brown-grey stains, light flecks, rust-orange spots, small round pits and the odd scratch. `shadows` are the edges
- * that cast a shadow onto it ([x in units, +1 = falls to the right, -1 = to the left]: the wood's inner edges); `hidden`
- * are the rectangles ([x, y, w, h] in units) something solid covers, left plain (a quicker paint).
+ * The space round the boxes: dark painted metal (6, 6, 6) with a fine even grain, corroded in places like real wear,
+ * not noise: patches where the paint has gone with a crisp edge, a lit rim on the top-left and a shadow on the
+ * bottom-right (a height field lit from the top left), rust inside them (warm, mottled, pitted), chips of paint
+ * flaking round their edges, faint rust runs below and the odd fine scratch. Mostly clean at the top. `shadows` are
+ * the edges that cast a shadow onto it ([x in units, +1 = falls to the right, -1 = to the left]: the wood's inner
+ * edges); `hidden` are the rectangles ([x, y, w, h] in units) something solid covers, left plain (a quicker paint).
  */
 export function grimePixels(
   w: number, h: number, ppu: number, seed = 3, shadows: [number, number][] = [], hidden: [number, number, number, number][] = [],
 ): { pw: number; ph: number; px: RGB } {
   const pw = Math.max(1, Math.round(w * ppu)), ph = Math.max(1, Math.round(h * ppu)), n = pw * ph;
-  const S = seed * 37, rnd = rng(seed * 7717 + 5), P = GRIME, r = rng(seed * 5003 + 11);
-  const L = new Float32Array(n).fill(6), W = new Float32Array(n), C = new Float32Array(n);
-  // where it is worn: soft and large, so worked out every 4 units and blended in between
+  const S = seed * 37, P = GRIME, rnd = rng(seed * 7717 + 5), r = rng(seed * 5003 + 11);
+  const Hgt = new Float32Array(n), Ru = new Float32Array(n), Fl = new Float32Array(n), Pt = new Float32Array(n), vis = new Uint8Array(n);
+  // where it can wear: large and soft, worked out every 4 units and blended
   const G = 4, cw = Math.ceil(w / G) + 2, chh = Math.ceil(h / G) + 2, cg = new Float32Array(cw * chh);
   for (let j = 0; j < chh; j++) for (let k = 0; k < cw; k++) {
     const x = k * G, y = j * G;
-    cg[j * cw + k] = smooth(P.covT, P.covT + 0.2, fbm(x, y, P.covS, P.covS * 1.4, S + 1, 3) + P.down * smooth(P.downFrom, P.downTo, y));
+    cg[j * cw + k] = fbm(x, y, P.covS, P.covS * 1.3, S + 1, 3) + P.down * smooth(P.downFrom, P.downTo, y);
   }
+  const edge = P.edge / ppu; // the patch edge's width, about a pixel
   for (let py = 0; py < ph; py++) {
     const y = (py + 0.5) / ppu, fy = y / G, j = Math.floor(fy), ty = fy - j;
-    const skip = hidden.filter(([, hy, , hh]) => y >= hy && y < hy + hh);
+    const skip = hidden.filter(([, hy, , hh]) => y >= hy - 2 && y < hy + hh + 2);
     for (let qx = 0; qx < pw; qx++) {
-      const x = (qx + 0.5) / ppu, i = py * pw + qx, fx = x / G, k = Math.floor(fx), tx = fx - k, o = j * cw + k;
-      if (skip.length && skip.some(([hx, , hw]) => x >= hx && x < hx + hw)) continue;
+      const x = (qx + 0.5) / ppu, i = py * pw + qx;
+      if (skip.length && skip.some(([hx, , hw]) => x >= hx - 2 && x < hx + hw + 2)) continue;
+      vis[i] = 1;
+      const fx = x / G, k = Math.floor(fx), tx = fx - k, o = j * cw + k;
       const cov = (cg[o] * (1 - tx) + cg[o + 1] * tx) * (1 - ty) + (cg[o + cw] * (1 - tx) + cg[o + cw + 1] * tx) * ty;
-      C[i] = cov;
-      if (cov < 0.002) continue;
-      const wx = x + (vn(x, y, 6, 6, S + 2) - 0.5) * 5, wy = y + (vn(x, y, 6, 6, S + 3) - 0.5) * 5;
-      const st = fbm(wx, wy, P.stainS, P.stainS * 1.3, S + 4, 3), amt = 0.35 + 1.1 * fbm(x, y, 22, 30, S + 9, 2);                       // stains
-      const fl = fbm(wx, wy, P.flakeS, P.flakeS * 1.2, S + 5, 3);                       // flecks and hollows
-      const ru = smooth(P.rustT, P.rustT + 0.16, fbm(wx, wy, P.rustS, P.rustS * 1.3, S + 6, 3)); // rust spots
-      L[i] += cov * amt * ((st - 0.5) * P.stain + smooth(0.6, 0.66, fl) * P.flake - smooth(0.4, 0.34, fl) * P.hollow + ru * P.rust + (vn(x, y, 1, 1, S + 8) - 0.5) * P.fine);
-      W[i] = cov * (P.warm * smooth(0.45, 0.65, st) + ru * P.rustWarm);
-    }
-  }
-  // pits: rings with a dark middle, a few per 1000 square units, more where it is worn
-  for (let k = 0, m = Math.round(((w * h) / 1000) * P.pits); k < m; k++) {
-    const cx = r() * w, cy = r() * h, pr = 1.2 + r() * 1.6, R = pr * 1.4;
-    for (let py = Math.max(0, Math.floor((cy - R) * ppu)); py < Math.min(ph, Math.ceil((cy + R) * ppu)); py++)
-      for (let qx = Math.max(0, Math.floor((cx - R) * ppu)); qx < Math.min(pw, Math.ceil((cx + R) * ppu)); qx++) {
-        const i = py * pw + qx, dd = Math.hypot((qx + 0.5) / ppu - cx, (py + 0.5) / ppu - cy);
-        if (dd >= R) continue;
-        const c = C[i];
-        L[i] += c * (Math.exp(-(((dd - pr) / (pr * 0.25)) ** 2)) * 3.5 - smooth(pr * 0.8, 0, dd) * 1.8);
-        W[i] += c * 0.4;
+      if (cov < P.covT - 0.25) continue;
+      // the patches: a warped noise cut at a level that falls as the wear rises, so they grow out of the worn areas
+      const wx = x + (vn(x, y, 11, 11, S + 2) - 0.5) * 9, wy = y + (vn(x, y, 11, 11, S + 3) - 0.5) * 9;
+      const pv = fbm(wx, wy, P.patchS, P.patchS * 1.2, S + 4, 5) + (cov - P.covT) * P.grow;
+      const t = P.patchT, patch = smooth(t - edge * 0.04, t + edge * 0.04, pv);
+      // chips of paint flaking just outside the edge
+      const near = smooth(t - 0.07, t - 0.01, pv) * (1 - patch);
+      const chip = near > 0 ? smooth(0.6 - edge * 0.05, 0.6 + edge * 0.05, fbm(wx * 1.3, wy * 1.3, P.chipS, P.chipS, S + 5, 3)) * near : 0;
+      Hgt[i] = -patch * 1 + chip * 0.7;
+      if (patch > 0) {
+        Ru[i] = patch * (0.55 + 0.45 * fbm(x, y, 3.5, 4, S + 6, 3));
+        Pt[i] = patch * smooth(0.7, 0.78, fbm(x, y, 0.9, 0.9, S + 7, 2));
       }
-  }
-  // scratches: thin light lines
-  for (let k = 0, m = Math.round(((w * h) / 100000) * P.scratches); k < m; k++) {
-    const sx = r() * w, sy = r() * h, a = r() * Math.PI, len = 10 + r() * 30, steps = Math.ceil(len * ppu * 2);
-    for (let t = 0; t <= steps; t++) {
-      const u = t / steps, qx = Math.floor((sx + Math.cos(a) * len * u) * ppu), py = Math.floor((sy + Math.sin(a) * len * u) * ppu);
-      if (qx >= 0 && qx < pw && py >= 0 && py < ph) L[py * pw + qx] = Math.max(L[py * pw + qx], 6 + 3 * Math.sin(Math.PI * u) * (C[py * pw + qx] * 0.6 + 0.4));
+      Fl[i] = chip;
     }
   }
-  blur(L, pw, ph, P.soft * ppu);
-  const px = new Float32Array(n * 3);
+  // rust runs: below a patch, faint and fading, only in some columns
+  const decay = Math.exp(-1 / (P.run * ppu)), run = new Float32Array(pw), Rn = new Float32Array(n);
+  const col = new Float32Array(pw);
+  for (let qx = 0; qx < pw; qx++) col[qx] = smooth(0.55, 0.8, vn((qx + 0.5) / ppu, 0, 1.4, 1, S + 8));
   for (let py = 0; py < ph; py++) for (let qx = 0; qx < pw; qx++) {
-    const x = (qx + 0.5) / ppu, i = py * pw + qx;
-    let l = L[i];
-    if (rnd() < 0.0008) l += 3 + rnd() * 8;
-    for (const [ex, dir] of shadows) {
-      const dd = (x - ex) * dir;
-      if (dd >= 0 && dd < 14) l *= 1 - 0.68 * Math.exp(-dd / P.shadow);
+    const i = py * pw + qx;
+    run[qx] = Math.max(Ru[i], run[qx] * decay);
+    Rn[i] = run[qx] * col[qx] * (1 - Ru[i]);
+  }
+  // fine scratches, a few
+  const scr = new Float32Array(n);
+  for (let k = 0, m = Math.round(((w * h) / 100000) * P.scratches); k < m; k++) {
+    const sx = r() * w, sy = r() * h, a = r() * Math.PI, len = 8 + r() * 26, steps = Math.ceil(len * ppu * 2);
+    for (let q = 0; q <= steps; q++) {
+      const u = q / steps, qx = Math.floor((sx + Math.cos(a) * len * u) * ppu), py = Math.floor((sy + Math.sin(a) * len * u) * ppu);
+      if (qx >= 0 && qx < pw && py >= 0 && py < ph) scr[py * pw + qx] = Math.max(scr[py * pw + qx], Math.sin(Math.PI * u));
     }
-    l = Math.max(0, l);
-    const wm = Math.min(1, W[i]);
-    px[i * 3] = l * (1 + 0.55 * wm); px[i * 3 + 1] = l * (1 + 0.05 * wm); px[i * 3 + 2] = l * (1 - 0.3 * wm);
+  }
+  const px = new Float32Array(n * 3), lx = Math.max(1, Math.round(ppu * 0.8));
+  for (let py = 0; py < ph; py++) {
+    const y = (py + 0.5) / ppu;
+    for (let qx = 0; qx < pw; qx++) {
+      const i = py * pw + qx, x = (qx + 0.5) / ppu;
+      let l = 6 + (rnd() - 0.5) * P.grain, R = 1, B = 1;
+      if (vis[i]) {
+        // lit from the top left: a slope facing it is lighter
+        const up = py >= lx && qx >= lx ? Hgt[i - lx * pw - lx] : Hgt[i];
+        const sh = (Hgt[i] - up) * P.light;
+        const ru = Ru[i], fl = Fl[i];
+        l += sh;
+        l += ru * (P.rustL - 6 + (rnd() - 0.5) * 1.2) - Pt[i] * P.pit;
+        l += fl * P.chipL + Rn[i] * P.runL + scr[i] * P.scrL;
+        const warm = Math.min(1, ru * 0.9 + Rn[i] * 0.8);
+        R = 1 + 0.55 * warm; B = 1 - 0.3 * warm;
+      }
+      for (const [ex, dir] of shadows) {
+        const dd = (x - ex) * dir;
+        if (dd >= 0 && dd < 14) l *= 1 - 0.68 * Math.exp(-dd / P.shadow);
+      }
+      l = Math.max(0, l);
+      px[i * 3] = l * R; px[i * 3 + 1] = l * (R + B) * 0.5 * 1.02; px[i * 3 + 2] = l * B;
+      void y;
+    }
   }
   return { pw, ph, px };
 }
 
-/** the grime's knobs, in layout units and strengths (tuned against the reference) */
+/** the grime's knobs, in layout units and strengths */
 export const GRIME = {
-  covS: 38, covT: 0.41, down: 1, downFrom: 150, downTo: 600, stainS: 14, stain: 11, flakeS: 3.2, flake: 5.5, hollow: 3.5,
-  rustS: 20, rustT: 0.7, rust: 5, rustWarm: 0.9, warm: 0.15, fine: 0.5, pits: 0.35, scratches: 6, shadow: 5, soft: 0.5,
+  covS: 60, covT: 0.55, down: 0.35, downFrom: 120, downTo: 600, grow: 0.6, patchS: 22, patchT: 0.66, edge: 1.2, chipS: 3,
+  rustL: 8.2, pit: 3, chipL: 3.2, runL: 1.4, scrL: 2.2, light: 6, grain: 0.7, run: 14, scratches: 6, shadow: 5,
 };
 
 /** pixels to a picture */

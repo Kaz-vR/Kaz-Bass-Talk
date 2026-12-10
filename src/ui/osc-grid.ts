@@ -278,7 +278,7 @@ export class OscGrid {
         if (el && this.active) el.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important');
       });
       jobs.push(() => {
-        const g = Math.min(q, 1); // (soft enough to be shown a little larger: a quicker paint)
+        const g = q;
         const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden)));
         if (this.active) this.page.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #060606`, 'important');
       });
