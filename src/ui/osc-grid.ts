@@ -84,19 +84,20 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lamp { background: radial-gradient(circle at 50% 45%, #ff9c84 0%, #ee7d64 75%) !important; box-shadow: 0 0 0 1px #6e1c14, 0 0 4px 1px rgba(160,30,10,0.55) !important; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b.on .lamp { background: radial-gradient(circle at 50% 45%, #f98d70 0%, #e8745a 75%) !important; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lbl, .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on { color: #edebe7 !important; }
-/* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow */
+/* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
+   (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
 .v2.v2.v2.v2 .osc-page > .c, .v2.v2.v2.v2 .v2-bottom, .v2.v2.v2.v2 .kb-strip {
-  background: linear-gradient(180deg, #171717 0%, #151515 100%) !important;
-  border: 1px solid #242424 !important; border-top-color: #222222 !important;
+  background: linear-gradient(180deg, #131313 0%, #111111 100%) !important;
+  border: 1px solid #1e1e1e !important; border-top-color: #1c1c1c !important;
   border-radius: 5px !important;
   box-shadow: 0 2px 2px -1px rgba(0,0,0,0.75) !important; }
-.v2.v2.v2.v2 .kb-strip { background: linear-gradient(180deg, rgba(0,0,0,0.42) 0, rgba(0,0,0,0.3) 4px, rgba(0,0,0,0.27) 9px, rgba(0,0,0,0.12) 14px, rgba(0,0,0,0) 19px), #181818 !important;
-  border-top-color: #0a0a0a !important; border-bottom-color: #1d1d1d !important; border-right-color: #141414 !important; }
+.v2.v2.v2.v2 .kb-strip { background: linear-gradient(180deg, rgba(0,0,0,0.42) 0, rgba(0,0,0,0.3) 4px, rgba(0,0,0,0.27) 9px, rgba(0,0,0,0.12) 14px, rgba(0,0,0,0) 19px), #141414 !important;
+  border-top-color: #080808 !important; border-bottom-color: #181818 !important; border-right-color: #111111 !important; }
 /* the keys: black keys with a lit left bevel, a dark line and a faint bevel on the right, a shadow cast right and down */
 .v2.v2.v2.v2 .kb-keys .key.black:not(.down) { background: linear-gradient(180deg, #020202, #0c0c0c 70%, #0f0f0f 92%, #161616) !important;
   border: 0 !important; border-left: 2px solid #2b2b2b !important;
   box-shadow: inset -3px 0 0 #1f1f1f, inset -4px 0 0 #090909, 3px 3px 3px -1px rgba(0,0,0,0.75) !important; }
-.v2.v2.v2.v2 .kb-side { background: linear-gradient(180deg, #0f0f0f, #111111) !important; border: 0 !important; border-right: 1px solid #1a1a1a !important; border-radius: 4px 0 0 4px !important; box-shadow: none !important; }
+.v2.v2.v2.v2 .kb-side { background: linear-gradient(180deg, #0d0d0d, #0e0e0e) !important; border: 0 !important; border-right: 1px solid #161616 !important; border-radius: 4px 0 0 4px !important; box-shadow: none !important; }
 /* the scope: a lighter inset screen */
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
@@ -312,6 +313,7 @@ export class OscGrid {
     if (this.active) this.restore();
     try {
       this.layout();
+      this.bloom();
       this.active = true;
       this.paintSurrounds();
       // the page's own CSS changed (the old colours, the dial style): every dial and picture draws again with them
@@ -331,6 +333,70 @@ export class OscGrid {
     this.active = false;
     this.onChange();
     requestAnimationFrame(() => window.dispatchEvent(new Event('ruin:repaint')));
+  }
+
+  /**
+   * The glow on the seven pictures (owner's picture, 10 Dec, references-ui/osc-glow-ref.webp): each picture gets a
+   * canvas laid under it that holds the picture blurred twice, a tight bloom and a wide soft halo, screened onto the
+   * box, with the sharp picture on top (fitted on the owner's picture: a Gaussian of 2 px at full strength and one of 8.8 px at 0.8, screen). Drawn at
+   * the picture's own resolution with the browser's Gaussian blur (smooth, no blocks), only when the picture drew,
+   * and kept inside its box. Where the browser has no canvas filter the pictures keep their own glow only.
+   */
+  private bloom(): void {
+    const PASSES: [number, number][] = [[2.0, 1.0], [8.8, 0.8]];
+    const M = Math.ceil(8.8 * 3);
+    const dirty = new Set<() => void>();
+    let raf = 0;
+    const flush = (): void => { raf = 0; for (const f of dirty) f(); dirty.clear(); };
+    const mark = (f: () => void): void => { dirty.add(f); if (!raf) raf = requestAnimationFrame(flush); };
+    for (const pr of qa('.ob-print', this.osc)) {
+      const src = qo('canvas.disp', pr) as HTMLCanvasElement | null;
+      const sg = src?.getContext('2d');
+      if (!src || !sg) continue;
+      const bl = document.createElement('canvas');
+      const bg = bl.getContext('2d');
+      if (!bg || typeof bg.filter !== 'string') continue;
+      bl.className = 'ob-bloom';
+      // (none of the pictures' own canvas styling: no background, filter, border or shadow of theirs)
+      for (const [k, v] of [['position', 'absolute'], ['pointer-events', 'none'], ['mix-blend-mode', 'screen'], ['background', 'none'], ['filter', 'none'], ['border', '0'], ['box-shadow', 'none'], ['padding', '0'], ['margin', '0'], ['opacity', '1'], ['transform', 'none']]) bl.style.setProperty(k, v, 'important');
+      // under the picture: the glow lies beneath a sharp copy, so the lines and the drag points keep their edge
+      // (the owner's Photoshop way: the layer twice, the glow only on the lower one)
+      src.before(bl);
+      if (getComputedStyle(src).position === 'static') { src.style.position = 'relative'; this.undo.push(() => { src.style.position = ''; }); }
+      const draw = (): void => {
+        const w = src.offsetWidth, h = src.offsetHeight, box = pr.offsetParent as HTMLElement | null;
+        if (!w || !h) return;
+        const dpr = src.width / w;
+        // the halo stops at the box's inner edge
+        const l = Math.max(0, Math.min(M, pr.offsetLeft + src.offsetLeft)), t = Math.max(0, Math.min(M, pr.offsetTop + src.offsetTop));
+        const r = box ? Math.max(0, Math.min(M, box.clientWidth - pr.offsetLeft - src.offsetLeft - w)) : M;
+        const b = box ? Math.max(0, Math.min(M, box.clientHeight - pr.offsetTop - src.offsetTop - h)) : M;
+        Object.assign(bl.style, { left: `${src.offsetLeft - l}px`, top: `${src.offsetTop - t}px`, width: `${w + l + r}px`, height: `${h + t + b}px` });
+        const bw = Math.round((w + l + r) * dpr), bh = Math.round((h + t + b) * dpr);
+        if (bl.width !== bw || bl.height !== bh) { bl.width = bw; bl.height = bh; }
+        bg.setTransform(1, 0, 0, 1, 0, 0);
+        bg.globalCompositeOperation = 'source-over';
+        bg.filter = 'none';
+        bg.globalAlpha = 1;
+        bg.clearRect(0, 0, bw, bh);
+        bg.globalCompositeOperation = 'screen';
+        for (const [sigma, k] of PASSES) {
+          bg.filter = `blur(${sigma * dpr}px)`;
+          bg.globalAlpha = k;
+          bg.drawImage(src, l * dpr, t * dpr, w * dpr, h * dpr);
+        }
+        bg.filter = 'none';
+      };
+      // whatever draws on the picture marks its glow for the next frame
+      const ms = ['clearRect', 'fill', 'stroke', 'fillRect', 'strokeRect', 'drawImage', 'putImageData', 'fillText', 'strokeText'] as const;
+      const own = sg as unknown as Record<string, unknown>, proto = CanvasRenderingContext2D.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+      for (const m of ms) own[m] = function (this: CanvasRenderingContext2D, ...a: unknown[]) { mark(draw); return proto[m].apply(this, a); };
+      mark(draw);
+      const onResize = (): void => mark(draw);
+      window.addEventListener('resize', onResize);
+      this.undo.push(() => { for (const m of ms) delete own[m]; bl.remove(); window.removeEventListener('resize', onResize); dirty.delete(draw); });
+    }
+    this.undo.push(() => { if (raf) cancelAnimationFrame(raf); raf = 0; });
   }
 
   private scope(): HTMLElement[] {
