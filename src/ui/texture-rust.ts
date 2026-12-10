@@ -181,12 +181,12 @@ export const WOOD = {
  * flaking round their edges, faint rust runs below and the odd fine scratch. Mostly clean at the top. `shadows` are
  * the edges that cast a shadow onto it ([x in units, +1 = falls to the right, -1 = to the left]: the wood's inner
  * edges); `hidden` are the rectangles ([x, y, w, h] in units) something solid covers, left plain (a quicker paint);
- * `clean` are rectangles kept free of wear (behind the header's logo, preset bar and tabs, for reading), the wear
- * stopping a few units short of them.
+ * `clean` are rectangles kept free of wear (behind the header's logo, preset bar and tabs, for reading; round the boxes),
+ * the wear stopping `fade` units (default 10) short of them.
  */
 export function grimePixels(
   w: number, h: number, ppu: number, seed = 3, shadows: [number, number][] = [], hidden: [number, number, number, number][] = [],
-  clean: [number, number, number, number][] = [],
+  clean: [number, number, number, number, number?][] = [],
 ): { pw: number; ph: number; px: RGB } {
   const pw = Math.max(1, Math.round(w * ppu)), ph = Math.max(1, Math.round(h * ppu)), n = pw * ph;
   const S = seed * 37, P = GRIME, rnd = rng(seed * 7717 + 5), r = rng(seed * 5003 + 11);
@@ -211,9 +211,9 @@ export function grimePixels(
       // the patches: a warped noise cut at a level that falls as the wear rises, so they grow out of the worn areas
       const wx = x + (vn(x, y, 11, 11, S + 2) - 0.5) * 9, wy = y + (vn(x, y, 11, 11, S + 3) - 0.5) * 9;
       let cl = 0;
-      for (const [cx, cy, cw2, ch2] of clean) {
+      for (const [cx, cy, cw2, ch2, fade] of clean) {
         const dx = Math.max(cx - x, x - cx - cw2, 0), dy = Math.max(cy - y, y - cy - ch2, 0);
-        cl = Math.max(cl, 1 - smooth(0, P.cleanFade, Math.hypot(dx, dy)));
+        cl = Math.max(cl, 1 - smooth(0, fade ?? P.cleanFade, Math.hypot(dx, dy)));
       }
       const pv = fbm(wx, wy, P.patchS, P.patchS * 1.2, S + 4, 5) + (cov - P.covT) * P.grow - cl * 0.6;
       const t = P.patchT, patch = smooth(t - edge * 0.04, t + edge * 0.04, pv);

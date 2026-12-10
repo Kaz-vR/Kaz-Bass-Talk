@@ -283,19 +283,21 @@ export class OscGrid {
         return [(b.left - pr.left) * u - pad, 0, (b.width) * u + 2 * pad, BOX[11][1] / F];
       };
       const x0 = BOX[6][0] / F, x1 = (BOX[6][0] + BOX[6][2]) / F, lg = box('.v2-logo', 4), br = box('.v2-brand', 8), ps = box('.pre-sel', 8), tb = box('.v2-top-right', 8);
-      const clean: [number, number, number, number][] = [];
+      const clean: [number, number, number, number, number?][] = [];
       if (lg && br) clean.push([x0, 0, br[0] + br[2] - x0, lg[3]]);
       if (ps) clean.push(ps);
       if (tb) clean.push([tb[0], 0, x1 - tb[0], tb[3]]);
+      // and none between or round the boxes, the bar and the keyboard (owner's call, 10 Dec): only beside them, by the wood
+      clean.push([BOX[11][0] / F - 1, BOX[6][1] / F + BOX[6][3] / F, (BOX[14][0] + BOX[14][2] - BOX[11][0]) / F + 2, H, 1.5]);
       const jobs: (() => void)[] = (['l', 'r'] as const).map((side) => () => {
-        const look = new URLSearchParams(location.search).get('wood') ?? ''; // (the looks to choose from: ?wood=a, b or c)
+        const look = 'c'; // (owner's pick of three, 10 Dec: no light wear, an even grain)
         const url = cachedTexture(`rust-wood-${side}${look}:${WOOD_W}x907@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 907, q, side, side === 'l' ? 7 : 8, look)));
         const el = qo(`.wood-${side}`, this.page);
         if (el && this.active) el.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important');
       });
       jobs.push(() => {
         const g = q;
-        const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}:${clean.map((c) => c.map(Math.round).join(',')).join(';')}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden, clean)));
+        const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}:${clean.map((c) => c.map((v) => Math.round(v ?? 0)).join(',')).join(';')}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden, clean)));
         if (this.active) this.page.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #060606`, 'important');
       });
       const run = (): void => { const j = jobs.shift(); if (!j) { this.page.dataset.surrounds = String(q); return; } j(); setTimeout(run, 0); };
@@ -676,10 +678,10 @@ export class OscGrid {
       for (const l of qa('.kb-w-label', wh)) l.style.paddingLeft = getComputedStyle(l).letterSpacing;
       const ix = r43[0] + 20 + wh.getBoundingClientRect().width + 10;
       put(info, [ix + 9 * F, r43[1] + 20 - 2 * F, null, null], org, side.clientLeft); info.style.width = `${d(r43[0] + r43[2] - 20 - ix - 9 * F)}px`;
-      // OCTAVE, then its row 2.5 px closer; MOVE is gone, so TOUCH and its bar sit where they were under it
+      // OCTAVE, then its row 2.5 px closer; TOUCH and its bar right under the octave row (owner's call, 10 Dec: not down at the bottom)
       const orow = qo('.kb-oct-row', info), labs = qa('.kb-label', info), touch = qo('.kb-touch', info);
       const mt = (el: HTMLElement | null, px: number) => { if (el) el.style.marginTop = `${(parseFloat(getComputedStyle(el).marginTop) || 0) + d(px * F)}px`; };
-      mt(orow, -2.5); mt(labs[1] ?? null, 49.5); mt(touch, -1.5);
+      mt(orow, -2.5); mt(labs[1] ?? null, 14); mt(touch, -1.5);
       if (labs[0]) labs[0].style.setProperty('color', '#efeff2', 'important');
       if (labs[1]) labs[1].style.setProperty('color', getComputedStyle(osc).getPropertyValue('--neo').trim() === '1' ? '#cbcbcb' : '#bdbdc1', 'important');
       const r44 = R(44), keys = q('.kb-keys', ks);
