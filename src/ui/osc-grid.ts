@@ -90,6 +90,13 @@ const NEW_LOOK = `
   border: 0 !important; border-left: 2px solid #2b2b2b !important;
   box-shadow: inset -3px 0 0 #1f1f1f, inset -4px 0 0 #090909, 3px 3px 3px -1px rgba(0,0,0,0.75) !important; }
 .v2.v2.v2.v2 .kb-side { background: linear-gradient(180deg, #0f0f0f, #111111) !important; border: 0 !important; border-right: 1px solid #1a1a1a !important; border-radius: 4px 0 0 4px !important; box-shadow: none !important; }
+/* the two variants of version 3 (owner's call, 10 Dec; ?look=3b): 3A a fine grain and dust inside the prints only,
+   3B the old worn boxes (the Grimm panel: mottling, dust, scratches, an uneven rim) recoloured to the new tone */
+.v2.look-3a.v2.v2.v2 .osc-page .ob-print::before { content: ''; position: absolute; inset: -6px -8px; pointer-events: none;
+  background: var(--print-grain) 0 0 / 128px 128px;
+  -webkit-mask: radial-gradient(closest-side, #000 60%, transparent 100%); mask: radial-gradient(closest-side, #000 60%, transparent 100%); }
+.v2.look-3a.v2.v2.v2 .osc-page .ob-print > .disp { position: relative; }
+.v2.look-3b.v2.v2.v2 .osc-page > .c, .v2.look-3b.v2.v2.v2 .v2-bottom { background: var(--grimm-neo) 0 0 / 100% 100% no-repeat, #161616 !important; }
 /* the scope: a lighter inset screen */
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
@@ -106,8 +113,6 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .gk-rpw::before { -webkit-mask: none !important; mask: none !important; inset: 3px; translate: 2px 0.3px; border-radius: 1px; background: #2c2c2c; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
 .v2.v2.v2.v2 .osc-page .gk-rpw.on::before, .v2.v2.v2.v2 .osc-page .gk-rpw.gk-bar::before { background: var(--sq, var(--knob-accent));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sq, var(--knob-accent)) 72%, #b8aca4), 0 0 0 1px color-mix(in srgb, var(--deep, #000) 50%, #000), 0 0 0 2px color-mix(in srgb, var(--deep, #000) 33%, #232323), 0 0 3px 2px color-mix(in srgb, var(--deep, #000) 22%, transparent); }
-/* each dial's well reaches a little further down: a crescent of shadow under it, as in the picture */
-.v2.v2.v2.v2 .osc-page .c.ob .k > canvas { border-radius: 50%; box-shadow: 0 3.5px 1px rgba(0,0,0,0.32); }
 /* labels: larger and brighter (the moved-off dials greyer) */
 .v2.v2.v2.v2 .osc-page .c.ob .k-label { font-size: 9.2px !important; letter-spacing: 0.7px !important; font-weight: 600 !important; color: #d8d8d8 !important; }
 .v2.v2.v2.v2 .osc-page .c.ob .k.off .k-label, .v2.v2.v2.v2 .osc-page .c.ob.is-off .k-label { color: #848484 !important; }
@@ -124,9 +129,6 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .k.uni-dial .chip, .v2.v2.v2.v2.gk .box-flt .envn-val, .v2.v2.v2.v2 .osc-page .box-flt .envn-val { box-shadow: none !important; border-radius: 0 !important; background: transparent !important; border-top: 1px solid #222222 !important; border-bottom: 1px solid #222222 !important; }
 /* the header (owner's picture): the logo a soft orange in a dark red glow, the name without its colour fringe,
    the preset name bold with a dark halo, the sub-line and the tabs brighter */
-.v2.v2.v2.v2 .v2-logo svg { filter: drop-shadow(0 0 1.5px rgba(150,30,0,0.95)) drop-shadow(0 0 4px rgba(90,0,0,0.9)) !important; }
-.v2.v2.v2.v2 .v2-logo svg path { stroke: #e9825a !important; }
-.v2.v2.v2.v2 .v2-logo svg path[fill] { fill: #e9825a !important; }
 .v2.v2.v2.v2 .v2-top .brand-name { translate: -0.5px 0; font-weight: 400 !important; color: #f1f3f2 !important; text-shadow: 0 0 5px rgba(255,255,255,0.32), 0 0 14px rgba(255,255,255,0.12) !important; }
 .v2.v2.v2.v2 .v2-top .brand-sub { translate: -1px -0.5px; font-weight: 500 !important; font-size: 9.6px !important; letter-spacing: 6.2px !important; }
 .v2.v2.v2.v2 .v2-top .pre-name .v2-name { font-weight: 700 !important; color: #ffffff !important; text-shadow: 0 0 2px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.6) !important; font-size: 14px !important; }
