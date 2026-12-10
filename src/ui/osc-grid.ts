@@ -20,11 +20,12 @@ const F = 1877.26 / 1682;
  * canvas reaches OX further out on each side than the screenshot */
 const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
 export const GRID_W = (1682 + 2 * OX) * F;
-export const GRID_H = 1043.6;
+/** the canvas ends at the keyboard panel's bottom edge (owner's second reference, 10 Dec) */
+export const GRID_H = 907 * F;
 const gr = (x: number, y: number, w: number, h: number): Rect => [(x + OX) * F, y * F, w * F, h * F];
 /** the layout's boxes as the page uses them */
 const BOX: Record<number, Rect> = {
-  5: gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 935), 6: gr(107, 0, 1470, 95), 9: gr(1577 + WOOD_GAP, 0, WOOD_W, 935),
+  5: gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 6: gr(107, 0, 1470, 95), 9: gr(1577 + WOOD_GAP, 0, WOOD_W, 907),
   11: gr(108, 101, 377, 267), 12: gr(496, 101, 354, 267), 13: gr(859, 101, 354, 267), 14: gr(1223, 101, 354, 267),
   15: gr(108, 378, 377, 266), 17: gr(496, 378, 354, 266), 37: gr(859, 378, 354, 266), 38: gr(869, 388, 335, 248),
   39: gr(1223, 378, 354, 266), 40: gr(107, 652, 1470, 53), 42: gr(107, 713, 1470, 194), 43: gr(107, 713, 223, 194),
@@ -272,14 +273,28 @@ export class OscGrid {
         const [x, y, bw, bh] = BOX[i];
         return [x / F + 6, y / F + 6, bw / F - 12, bh / F - 12];
       });
+      // the header's logo and name, preset bar and tabs stay clean, for reading (owner's call, 10 Dec): wear only in the
+      // two stretches between them; measured on screen, in units
+      const pr = this.page.getBoundingClientRect(), u = W / pr.width;
+      const box = (sel: string, pad: number): [number, number, number, number] | null => {
+        const e = qo(sel, this.page);
+        if (!e) return null;
+        const b = e.getBoundingClientRect();
+        return [(b.left - pr.left) * u - pad, 0, (b.width) * u + 2 * pad, BOX[11][1] / F];
+      };
+      const x0 = BOX[6][0] / F, x1 = (BOX[6][0] + BOX[6][2]) / F, lg = box('.v2-logo', 4), br = box('.v2-brand', 8), ps = box('.pre-sel', 8), tb = box('.v2-top-right', 8);
+      const clean: [number, number, number, number][] = [];
+      if (lg && br) clean.push([x0, 0, br[0] + br[2] - x0, lg[3]]);
+      if (ps) clean.push(ps);
+      if (tb) clean.push([tb[0], 0, x1 - tb[0], tb[3]]);
       const jobs: (() => void)[] = (['l', 'r'] as const).map((side) => () => {
-        const url = cachedTexture(`rust-wood-${side}:${WOOD_W}x935@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 935, q, side, side === 'l' ? 7 : 8)));
+        const url = cachedTexture(`rust-wood-${side}:${WOOD_W}x907@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 907, q, side, side === 'l' ? 7 : 8)));
         const el = qo(`.wood-${side}`, this.page);
         if (el && this.active) el.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important');
       });
       jobs.push(() => {
         const g = q;
-        const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden)));
+        const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}:${clean.map((c) => c.map(Math.round).join(',')).join(';')}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden, clean)));
         if (this.active) this.page.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #060606`, 'important');
       });
       const run = (): void => { const j = jobs.shift(); if (!j) { this.page.dataset.surrounds = String(q); return; } j(); setTimeout(run, 0); };

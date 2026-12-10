@@ -146,12 +146,18 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
     const e = 1 - 0.8 * Math.exp(-inner / 0.9) - 0.25 * Math.exp(-inner / 4) - 0.5 * Math.exp(-outer / 1);
     const l = Math.min(60, Math.max(12, L[py * pw + qx])), o = (py * pw + qx) * 3, ch = (cn() - 0.5) * 2;
     // the reference's colour for its brightness (fitted on its wood), a little chroma noise
-    px[o] = (-0.0163 * l * l + 2.2346 * l - 2.66 + ch * 1.5) * e;
-    px[o + 1] = (0.0064 * l * l + 0.5548 * l + 1.41) * e;
-    px[o + 2] = (0.0099 * l * l + 0.2106 * l + 1.25 - ch * 0.8) * e;
+    const c0 = -0.0163 * l * l + 2.2346 * l - 2.66 + ch * 1.5, c1 = 0.0064 * l * l + 0.5548 * l + 1.41, c2 = 0.0099 * l * l + 0.2106 * l + 1.25 - ch * 0.8;
+    // then darker and less saturated (owner's second reference, 10 Dec, `references-ui/osc-wood-ref2.webp`): each
+    // channel's average and spread moved from the first reference's wood onto the second's
+    px[o] = (WOOD_TO[0][1] + (c0 - WOOD_TO[0][0]) * WOOD_TO[0][2]) * e;
+    px[o + 1] = (WOOD_TO[1][1] + (c1 - WOOD_TO[1][0]) * WOOD_TO[1][2]) * e;
+    px[o + 2] = (WOOD_TO[2][1] + (c2 - WOOD_TO[2][0]) * WOOD_TO[2][2]) * e;
   }
   return { pw, ph, px };
 }
+
+/** per channel: the first reference's wood average, the second's, and the spread's ratio (second / first) */
+const WOOD_TO: [number, number, number][] = [[47.3, 29.1, (1.12 * 3.13) / 6.12], [22.1, 16.9, (1.15 * 2.51) / 4.69], [15.3, 13.0, (1.2 * 2.27) / 4.18]] // (x 1.12-1.2: measured on screen, after the edges);
 
 /** the wood's knobs, in layout units and relative strengths (tuned against the reference) */
 export const WOOD = {
@@ -167,10 +173,13 @@ export const WOOD = {
  * bottom-right (a height field lit from the top left), rust inside them (warm, mottled, pitted), chips of paint
  * flaking round their edges, faint rust runs below and the odd fine scratch. Mostly clean at the top. `shadows` are
  * the edges that cast a shadow onto it ([x in units, +1 = falls to the right, -1 = to the left]: the wood's inner
- * edges); `hidden` are the rectangles ([x, y, w, h] in units) something solid covers, left plain (a quicker paint).
+ * edges); `hidden` are the rectangles ([x, y, w, h] in units) something solid covers, left plain (a quicker paint);
+ * `clean` are rectangles kept free of wear (behind the header's logo, preset bar and tabs, for reading), the wear
+ * stopping a few units short of them.
  */
 export function grimePixels(
   w: number, h: number, ppu: number, seed = 3, shadows: [number, number][] = [], hidden: [number, number, number, number][] = [],
+  clean: [number, number, number, number][] = [],
 ): { pw: number; ph: number; px: RGB } {
   const pw = Math.max(1, Math.round(w * ppu)), ph = Math.max(1, Math.round(h * ppu)), n = pw * ph;
   const S = seed * 37, P = GRIME, rnd = rng(seed * 7717 + 5), r = rng(seed * 5003 + 11);
@@ -194,7 +203,12 @@ export function grimePixels(
       if (cov < P.covT - 0.25) continue;
       // the patches: a warped noise cut at a level that falls as the wear rises, so they grow out of the worn areas
       const wx = x + (vn(x, y, 11, 11, S + 2) - 0.5) * 9, wy = y + (vn(x, y, 11, 11, S + 3) - 0.5) * 9;
-      const pv = fbm(wx, wy, P.patchS, P.patchS * 1.2, S + 4, 5) + (cov - P.covT) * P.grow;
+      let cl = 0;
+      for (const [cx, cy, cw2, ch2] of clean) {
+        const dx = Math.max(cx - x, x - cx - cw2, 0), dy = Math.max(cy - y, y - cy - ch2, 0);
+        cl = Math.max(cl, 1 - smooth(0, P.cleanFade, Math.hypot(dx, dy)));
+      }
+      const pv = fbm(wx, wy, P.patchS, P.patchS * 1.2, S + 4, 5) + (cov - P.covT) * P.grow - cl * 0.6;
       const t = P.patchT, patch = smooth(t - edge * 0.04, t + edge * 0.04, pv);
       // chips of paint flaking just outside the edge
       const near = smooth(t - 0.07, t - 0.01, pv) * (1 - patch);
@@ -257,7 +271,7 @@ export function grimePixels(
 /** the grime's knobs, in layout units and strengths */
 export const GRIME = {
   covS: 60, covT: 0.55, down: 0.35, downFrom: 120, downTo: 600, grow: 0.6, patchS: 22, patchT: 0.66, edge: 1.2, chipS: 3,
-  rustL: 8.2, pit: 3, chipL: 3.2, runL: 1.4, scrL: 2.2, light: 6, grain: 0.7, run: 14, scratches: 6, shadow: 5,
+  rustL: 8.2, pit: 3, chipL: 3.2, runL: 1.4, scrL: 2.2, light: 6, grain: 0.7, run: 14, scratches: 6, shadow: 5, cleanFade: 10,
 };
 
 /** pixels to a picture */
