@@ -147,6 +147,51 @@ function accentOf(el: Element): string {
   return (el.isConnected && toHex(getComputedStyle(el).getPropertyValue('--knob-accent').trim())) || INK;
 }
 
+/**
+ * The OSC page's new look (owner's Photoshop, 10 Dec, references-ui/osc-new-look.png) is drawn when the
+ * display sits under --neo: 1 (osc-grid.ts): solid lines in the box's --line colour with a tight glow of its
+ * --deep colour, flat fills, small light dots with a dark rim.
+ */
+function neoOf(el: Element): boolean {
+  return el.isConnected && getComputedStyle(el).getPropertyValue('--neo').trim() === '1';
+}
+/** A colour custom property of the element (hex), or the fallback. */
+function cssColor(el: Element, name: string, fallback: string): string {
+  return (el.isConnected && toHex(getComputedStyle(el).getPropertyValue(name).trim())) || fallback;
+}
+/** The new look's line: a tight glow of the deep colour under a solid 2.4 px line (no tremor, no specks). */
+function neoLine(g: CanvasRenderingContext2D, pts: [number, number][], on: boolean, color?: string, width = 2.4): void {
+  const el = g.canvas, col = on ? color ?? cssColor(el, '--line', accentOf(el)) : '#4a4a50';
+  const deep = cssColor(el, '--deep', shade(col, 0.5));
+  const path = () => {
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  };
+  g.save();
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  if (on) {
+    g.strokeStyle = deep;
+    g.lineWidth = width + 1.2;
+    g.shadowColor = deep;
+    g.shadowBlur = 7;
+    // twice (--glow): the picture's glow is about as strong again close to the line (the filter's prints: 1.5)
+    path();
+    const n = Math.max(1, parseFloat(getComputedStyle(el).getPropertyValue('--glow')) || 2);
+    for (let i = 0; i < n; i++) {
+      g.globalAlpha = Math.min(1, n - i);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.shadowBlur = 0;
+  }
+  g.strokeStyle = col;
+  g.lineWidth = width;
+  path();
+  g.stroke();
+  g.restore();
+}
+
 /** Mix a hex colour towards white (t = 0..1). */
 function toWhite(hex: string, t: number): string {
   if (!hex.startsWith('#')) return hex;
@@ -161,6 +206,7 @@ function toWhite(hex: string, t: number): string {
  * around the display: see .disp in the stylesheet.)
  */
 function silver(g: CanvasRenderingContext2D, pts: [number, number][], on = true, color?: string): void {
+  if (neoOf(g.canvas)) return neoLine(g, pts, on, color);
   const col = on ? color ?? accentOf(g.canvas) : '#4a4a50';
   // A tiny fixed tremor per point, so the trace reads as photographed light rather than a vector.
   const path = () => {
@@ -212,9 +258,16 @@ function fillUnder(g: CanvasRenderingContext2D, pts: [number, number][], bottom:
   const top = Math.min(...pts.map((p) => p[1]));
   const f = g.createLinearGradient(0, top, 0, bottom);
   const c = color.startsWith('#') ? color : INK;
-  f.addColorStop(0, hexA(c, top0));
-  f.addColorStop(0.6, hexA(c, Math.max(bot0, top0 * 0.3)));
-  f.addColorStop(1, hexA(c, bot0));
+  const neo = neoOf(g.canvas), ft = neo && getComputedStyle(g.canvas).getPropertyValue('--fill-top').trim();
+  if (neo && ft) {
+    // the new look: one straight wash, its colours set per box (--fill-top / --fill-bot)
+    f.addColorStop(0, ft);
+    f.addColorStop(1, getComputedStyle(g.canvas).getPropertyValue('--fill-bot').trim() || 'rgba(0,0,0,0)');
+  } else {
+    f.addColorStop(0, hexA(c, top0));
+    f.addColorStop(0.6, hexA(c, Math.max(bot0, top0 * 0.3)));
+    f.addColorStop(1, hexA(c, bot0));
+  }
   g.fillStyle = f;
   g.beginPath();
   pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -227,6 +280,24 @@ function fillUnder(g: CanvasRenderingContext2D, pts: [number, number][], bottom:
 /** A glowing point on a display (something you can drag). */
 function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false): void {
   const col = accentOf(g.canvas);
+  if (neoOf(g.canvas)) {
+    // the new look: a small light dot in a dark rim of the box's deep colour, a soft glow
+    const deep = cssColor(g.canvas, '--deep', shade(col, 0.5)), dot = cssColor(g.canvas, '--dot', toHex(toWhite(cssColor(g.canvas, '--line', col), 0.7)));
+    g.save();
+    g.shadowColor = deep;
+    g.shadowBlur = 5;
+    g.fillStyle = deep;
+    g.beginPath();
+    g.arc(x, y, hot ? 5 : 4.4, 0, 2 * Math.PI);
+    g.fill();
+    g.shadowBlur = 0;
+    g.fillStyle = hot ? '#ffffff' : dot;
+    g.beginPath();
+    g.arc(x, y, hot ? 3.6 : 3.1, 0, 2 * Math.PI);
+    g.fill();
+    g.restore();
+    return;
+  }
   g.save();
   g.shadowColor = col;
   g.shadowBlur = hot ? 18 : 14;
@@ -245,6 +316,20 @@ function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false):
 /** A curve's bend dot: a small ring on the middle of its segment (as on Serum's envelopes). */
 function bendDot(g: CanvasRenderingContext2D, x: number, y: number, hot = false): void {
   const col = accentOf(g.canvas);
+  if (neoOf(g.canvas)) {
+    // the new look: a ring in a dimmer tone of the line, filled with the deep colour
+    const line = cssColor(g.canvas, '--line', col), deep = cssColor(g.canvas, '--deep', shade(col, 0.5));
+    g.save();
+    g.fillStyle = shade(deep, 0.62);
+    g.strokeStyle = hot ? '#ffffff' : shade(line, 0.74);
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(x, y, hot ? 4.4 : 3.7, 0, 2 * Math.PI);
+    g.fill();
+    g.stroke();
+    g.restore();
+    return;
+  }
   g.save();
   g.shadowColor = col;
   g.shadowBlur = hot ? 10 : 6;
@@ -402,7 +487,7 @@ function mainFilterIconPath(type: string): string {
  * 'glass' (a dark glass dome), 'scale' (a printed tick scale around a machined cap). Same geometry: the
  * value shows outside the cap.
  */
-function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number }): void {
+function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number; deep?: string }): void {
   const { cx, cy, r, av, zero, a0, a1, accent, off } = k;
   const col = off ? '#55555b' : accent;
   const kr = r - 5;
@@ -518,52 +603,85 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       break;
     }
     case 'neo': {
-      // the owner's new look (10 Dec, references-ui/osc-new-look.png): a thin lit track with the value glowing on
-      // it, a dark gap, then a smaller graphite cap lit along its top edge, casting a soft shadow, and the pointer
-      // in the box's colour
-      const ar = r - 1.6;
+      // the owner's new look (10 Dec, references-ui/osc-new-look.png), measured off the picture (r = 23 here is
+      // 21 px there): a dark well round the dial, a thin grey track at 0.88 r with the value on it in the
+      // box's pastel tone and a rim of its deep colour, a dark gap, then a graphite cap (0.735 r) lit along its
+      // top edge, casting a shadow below, and a pointer from near the middle to the cap's edge
+      const ar = r * 0.878, br = r * 0.735;
+      const deep = k.deep && /^#[0-9a-f]{6}$/i.test(k.deep) ? k.deep : shade(col, 0.45);
       g.save();
-      g.lineCap = 'round';
-      g.lineWidth = 1.8;
-      g.strokeStyle = 'rgba(255,255,255,0.085)';
+      const well = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      well.addColorStop(0, 'rgba(10,10,10,0.75)');
+      well.addColorStop(0.8, 'rgba(10,10,10,0.72)');
+      well.addColorStop(0.92, 'rgba(10,10,10,0.3)');
+      well.addColorStop(1, 'rgba(10,10,10,0)');
+      circle(r, well);
+      g.lineCap = 'butt';
+      const track = g.createLinearGradient(cx, cy - ar, cx, cy + ar);
+      track.addColorStop(0, '#323232');
+      track.addColorStop(1, '#2b2b2b');
+      g.strokeStyle = track;
+      g.lineWidth = 1.65;
       g.beginPath();
       g.arc(cx, cy, ar, a0, a1);
       g.stroke();
       if (Math.abs(av - zero) > 0.02 && !k.noValue) {
-        g.strokeStyle = col;
+        const lo = Math.min(zero, av), hi = Math.max(zero, av);
         if (!off) {
-          g.shadowColor = col;
-          g.shadowBlur = 4;
+          g.strokeStyle = shade(deep, 0.45);
+          g.lineWidth = 4.6;
+          g.beginPath();
+          g.arc(cx, cy, ar, lo, hi);
+          g.stroke();
         }
+        g.strokeStyle = col;
+        g.lineWidth = 2.4;
         g.beginPath();
-        g.arc(cx, cy, ar, Math.min(zero, av), Math.max(zero, av));
+        g.arc(cx, cy, ar, lo, hi);
         g.stroke();
       }
-      g.restore();
-      const br = r * 0.74;
-      const bc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#353535';
-      const shade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(bc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
-      g.save();
-      g.shadowColor = 'rgba(0,0,0,0.85)';
-      g.shadowBlur = 4;
-      g.shadowOffsetY = 2;
-      circle(br, shade(-4));
-      g.restore();
+      // the cap's shadow, then the cap
+      // (a small dial, the bar's FM: a lighter shadow and a thinner, paler pointer in a dark rim)
+      const small = r < 18;
+      g.shadowColor = small ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.3)';
+      g.shadowBlur = small ? 3 : 7;
+      g.shadowOffsetY = small ? 2 : 4;
+      circle(br, small ? '#101010' : '#1c1c1c');
+      g.shadowColor = 'transparent';
+      g.shadowBlur = 0;
+      g.shadowOffsetY = 0;
       const body = g.createLinearGradient(cx, cy - br, cx, cy + br);
-      body.addColorStop(0, shade(4));
-      body.addColorStop(1, shade(-3));
+      body.addColorStop(0, '#343534');
+      body.addColorStop(0.4, '#393939');
+      body.addColorStop(1, '#303030');
       circle(br, body);
-      g.save();
-      const edge = g.createLinearGradient(cx, cy - br, cx, cy + br * 0.2);
-      edge.addColorStop(0, 'rgba(255,255,255,0.2)');
+      const edge = g.createLinearGradient(cx, cy - br, cx, cy);
+      edge.addColorStop(0, 'rgba(255,255,255,0.17)');
+      edge.addColorStop(0.6, 'rgba(255,255,255,0.04)');
       edge.addColorStop(1, 'rgba(255,255,255,0)');
       g.strokeStyle = edge;
-      g.lineWidth = 1;
+      g.lineWidth = 1.1;
       g.beginPath();
-      g.arc(cx, cy, br - 0.5, 0, 2 * Math.PI);
+      g.arc(cx, cy, br - 0.55, 0, 2 * Math.PI);
+      g.stroke();
+      // the pointer: a rim of the deep colour, then the tone
+      g.lineCap = 'round';
+      const p0 = br * (small ? 0.25 : 0.2), p1 = br * (small ? 0.85 : 0.93), ca = Math.cos(av), sa = Math.sin(av);
+      if (!off) {
+        g.strokeStyle = small ? mixHex(col, '#1a1a1a', 0.6) : shade(deep, 0.5);
+        g.lineWidth = small ? 3 : 4;
+        g.beginPath();
+        g.moveTo(cx + ca * p0, cy + sa * p0);
+        g.lineTo(cx + ca * p1, cy + sa * p1);
+        g.stroke();
+      }
+      g.strokeStyle = off ? '#5a5a5a' : small ? mixHex(col, '#bdb5b0', 0.5) : col;
+      g.lineWidth = small ? 1.7 : 2.6;
+      g.beginPath();
+      g.moveTo(cx + ca * p0, cy + sa * p0);
+      g.lineTo(cx + ca * p1, cy + sa * p1);
       g.stroke();
       g.restore();
-      pointer(br * 0.25, br * 0.92, 2.2, off ? '#5a5a5a' : col, !off);
       break;
     }
     case 'grimm': {
@@ -975,6 +1093,25 @@ function liveDot(g: CanvasRenderingContext2D, pts: [number, number][], frac: num
 /** A few faint copies of a line (unison voices), drawn under the main one. */
 function ghosts(g: CanvasRenderingContext2D, sets: [number, number][][], color: string, on: boolean): void {
   g.save();
+  if (neoOf(g.canvas)) {
+    // the new look: the unison copies as thinner lines in the deep colour, lit a little
+    const line = cssColor(g.canvas, '--line', color), deep = cssColor(g.canvas, '--deep', shade(color, 0.5));
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = 1.2;
+    g.strokeStyle = on ? hexA(line, 0.3) : 'rgba(120,120,125,0.3)';
+    if (on) {
+      g.shadowColor = deep;
+      g.shadowBlur = 3;
+    }
+    for (const pts of sets) {
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+    }
+    g.restore();
+    return;
+  }
   g.lineWidth = 1.2;
   g.strokeStyle = on ? hexA(color.startsWith('#') ? color : INK, 0.35) : 'rgba(120,120,125,0.3)';
   if (on) {
@@ -1566,9 +1703,11 @@ export class SynthView {
     let pk = 0;
     for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(buf[start + i]));
     const gain = pk > 0.02 ? Math.min(4, 0.8 / pk) : 1; // keep quiet sounds visible
-    g.strokeStyle = 'rgba(246,246,246,1)';
-    g.lineWidth = 2;
-    g.shadowColor = 'rgba(255,255,255,0.7)';
+    // (the new look: a light grey line with a grey glow, owner's picture)
+    const neo = neoOf(g.canvas);
+    g.strokeStyle = neo ? '#c8c8c8' : 'rgba(246,246,246,1)';
+    g.lineWidth = neo ? 2.4 : 2;
+    g.shadowColor = neo ? '#4a4a4a' : 'rgba(255,255,255,0.7)';
     g.shadowBlur = 6;
     g.beginPath();
     for (let i = 0; i < n; i++) {
@@ -1691,11 +1830,12 @@ export class SynthView {
       const cs = getComputedStyle(el);
       const accent = toHex(cs.getPropertyValue('--knob-accent').trim()) || '#ff8f75';
       const kr = r - 3;
-      // Alternative dial looks (picked by the page's --knob-style), else the default below.
+      // Alternative dial looks (picked by the page's --knob-style), else the default below. (The new look keeps an
+      // unused dial in its colour, as the owner's picture does: only its label greys.)
       const style = cs.getPropertyValue('--knob-style').trim();
       // A modulation that is on takes the place of the value arc with its own lighter ring.
       const modOn = !!mod && (mod.on?.() ?? true) && Math.abs(this.num(mod.id)) > 1e-4;
-      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off, noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()), morph: parseFloat(cs.getPropertyValue('--knob-morph')) || 0 });
+      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off: off && style !== 'neo', noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()), morph: parseFloat(cs.getPropertyValue('--knob-morph')) || 0, deep: toHex(cs.getPropertyValue('--deep').trim()) });
       else {
       // shadow under the knob
       g.save();
@@ -2033,7 +2173,8 @@ export class SynthView {
       const voices = Math.round(this.num(`${o}.unison_voices`)), det = this.num(`${o}.unison_detune`) / 100, spread = this.num(`${o}.unison_spread`);
       if (voices > 1) {
         const copies: [number, number][][] = [];
-        for (let v = 1; v < Math.min(voices, 5); v++) {
+        // (the new look shows every voice, as the owner's picture does)
+        for (let v = 1; v < Math.min(voices, neoOf(cv) ? 8 : 5); v++) {
           const side = v % 2 ? 1 : -1, k = Math.ceil(v / 2);
           copies.push(line(side * k * det * 0.09, side * k * spread * 3));
         }
@@ -2168,7 +2309,7 @@ export class SynthView {
       }
       const curve = ys.map((y, i) => [i, y] as [number, number]);
       if (on) fillUnder(g, curve, H, accentOf(cv), 0.3, 0.1);
-      silver(g, curve, on, toWhite(accentOf(cv), 0.55));
+      silver(g, curve, on, neoOf(cv) ? undefined : toWhite(accentOf(cv), 0.55));
       // the cutoff as a handle on the curve
       if (on && st !== 'formant') {
         const fc = fcNow();
@@ -2212,7 +2353,9 @@ export class SynthView {
     // Env 2 / 3 have an on / off switch; the amp and filter envelopes are always on
     const onId = `${prefix}.on`, isOn = () => !getParam(onId) || !!this.get(onId);
     let span = 1000;
-    let hot = -1;
+    let hot = -1, over = false;
+    cv.addEventListener('pointerenter', () => { over = true; draw(); });
+    cv.addEventListener('pointerleave', () => { over = false; draw(); });
     // the segments' bends (only the amp and filter envelopes have them; Env 2 / 3 keep the analog shape)
     const bendIds = ['attack', 'decay', 'release'].map((s) => `${prefix}.${s}_bend`);
     const hasBend = !!getParam(bendIds[0]);
@@ -2252,10 +2395,24 @@ export class SynthView {
       pts.push([X(a + d + hold), Y(s)]);
       for (let i = 1; i <= N; i++) pts.push([X(a + d + hold + (r * i) / N), Y(rel(i / N, s))]);
       fillUnder(g, pts, H, accentOf(cv));
+      // the new look: after the release the line runs on, faint, to the right edge (the note is over)
+      if (neoOf(cv)) {
+        const [ex, ey] = pts[pts.length - 1], lc = cssColor(cv, '--line', accentOf(cv));
+        g.save();
+        g.strokeStyle = hexA(toHex(mixHex(lc, '#808080', 0.5)), 0.25);
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(ex, ey);
+        g.lineTo(W - 3, ey);
+        g.stroke();
+        g.restore();
+      }
       silver(g, pts, isOn());
       vignette(g, W, H);
-      // the handles you drag only while the envelope is on
-      if (isOn()) points().forEach(([x, y], i) => (i >= 4 ? bendDot(g, x, y, i === hot) : handle(g, x, y, i === hot)));
+      // the handles you drag only while the envelope is on (the new look's filter envelope, --dots: hover, as the
+      // owner's picture: only while the pointer is over it)
+      const dotsHover = neoOf(cv) && getComputedStyle(cv).getPropertyValue('--dots').trim() === 'hover';
+      if (isOn() && (!dotsHover || over || hot >= 0)) points().forEach(([x, y], i) => (i >= 4 ? bendDot(g, x, y, i === hot) : handle(g, x, y, i === hot)));
       // Where the playing note is in the envelope: a ball that runs along it (as in Serum), not
       // while the envelope is switched off.
       const at = isOn() ? playhead() : null;
@@ -6158,6 +6315,18 @@ export class SynthView {
       g.fillStyle = 'rgba(255,255,255,0.035)';
       for (let i = 0; i < 18; i++) g.fillRect(6, 8 + (i * (H - 16)) / 17, W - 12, 1);
       const cy = 7 + (1 - v) * (H - 14);
+      if (neoOf(cv)) {
+        // the new look: a crisp light bar, a faint lit row above it and a soft one under it, no glow
+        g.fillStyle = 'rgba(255,255,255,0.1)';
+        g.fillRect(4, Math.round(cy) - 3, W - 8, 1);
+        g.fillStyle = '#d4d4d4';
+        g.fillRect(4, Math.round(cy) - 2, W - 8, 4);
+        g.fillStyle = 'rgba(212,212,212,0.4)';
+        g.fillRect(4, Math.round(cy) + 2, W - 8, 1);
+        g.fillStyle = 'rgba(212,212,212,0.12)';
+        g.fillRect(4, Math.round(cy) + 3, W - 8, 1);
+        return;
+      }
       g.save();
       for (const [hh, a, b] of [[9, 0.25, 12], [3.5, 1, 5]]) {
         g.fillStyle = '#d6d6d6';
@@ -6190,6 +6359,7 @@ export class SynthView {
       draw();
     });
     draw();
+    window.addEventListener('ruin:repaint', draw);
     return [cv, draw];
   }
 
@@ -6448,6 +6618,12 @@ const freqX = (f: number, W: number): number => Math.max(0, Math.min(W, (Math.lo
 const DICE_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.2" cy="5.2" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="10.8" cy="10.8" r="1.2" fill="currentColor"/></svg>';
 const lockSvg = (on: boolean): string =>
   `<svg viewBox="0 0 14 16" width="11" height="13" aria-hidden="true"><path d="${on ? 'M3.5 7V4.8a3.5 3.5 0 0 1 7 0V7' : 'M3.5 7V4.8a3.5 3.5 0 0 1 6.6-1.6'}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1.5" y="7" width="11" height="8" rx="1.2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
+/** a mixed towards b by t (hex in, rgb() out). */
+function mixHex(a: string, b: string, t: number): string {
+  const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16), m = (sh: number) => Math.round(((p >> sh) & 255) * (1 - t) + ((q >> sh) & 255) * t);
+  return `rgb(${m(16)},${m(8)},${m(0)})`;
+}
 
 function hexA(hex: string, a: number): string {
   const n = parseInt(hex.slice(1), 16);
