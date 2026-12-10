@@ -4,7 +4,7 @@
 // style; undo / redo; Save stores the values (db tuning/fonts) so Claude can bake them into the code.
 // The values below are the synth's own (the 8 styles, 10 Dec): untouched cards add no rule at all.
 (() => {
-  const S = '.v2.v2.v2.v2.v2.v2';
+  const S = '.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2';
   const IN = 'LT Inter', SP = 'LT Space';
   const DEF = {
     logo:    { name: 'Logo', note: 'RUIN-1', sel: '.brand-name', fam: SP, size: 22, weight: 400, track: 0.55, caps: 'upper' },
@@ -28,6 +28,7 @@
   const sameAs = (k) => Object.keys(cur[k]).every((p) => cur[k][p] === DEF[k][p]);
 
   // ---- apply: a rule per card, only for what you moved
+  const orig = new WeakMap();
   const live = document.createElement('style'); document.head.append(live);
   const apply = () => {
     const rules = [];
@@ -41,6 +42,21 @@
       if (decl.length) rules.push(d.sel.split(',').map((s) => `${S} ${s.trim()}`).join(',') + `{${decl.join('!important;')}!important}`);
     }
     live.textContent = rules.join('\n');
+    // the synth's layout code writes some sizes inline (beats any stylesheet), so write inline on the members too
+    const PR = { fam: 'font-family', size: 'font-size', weight: 'font-weight', track: 'letter-spacing', caps: 'text-transform' };
+    for (const k of ORDER) {
+      const d = DEF[k], c = cur[k];
+      for (const e of document.querySelectorAll(d.sel.split(',').map((x) => `${S} ${x.trim()}`).join(','))) {
+        const o = orig.get(e) || {}; orig.set(e, o);
+        for (const p of Object.keys(PR)) {
+          const val = p === 'fam' ? `'${c.fam}',Inter,sans-serif` : p === 'size' ? `${c.size}px` : p === 'weight' ? `${c.weight}` : p === 'track' ? `${c.track}em` : CAPS[c.caps];
+          if (c[p] !== d[p]) {
+            if (!(p in o)) o[p] = [e.style.getPropertyValue(PR[p]), e.style.getPropertyPriority(PR[p])];
+            e.style.setProperty(PR[p], val, 'important');
+          } else if (p in o) { const [v, pr] = o[p]; if (v) e.style.setProperty(PR[p], v, pr); else e.style.removeProperty(PR[p]); delete o[p]; }
+        }
+      }
+    }
     save.classList.toggle('dirty', true);
     requestAnimationFrame(() => dispatchEvent(new Event('ruin:repaint')));
   };
