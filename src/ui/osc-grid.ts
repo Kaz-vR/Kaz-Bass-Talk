@@ -80,12 +80,16 @@ const NEW_LOOK = `
 /* the glow is drawn in the prints themselves */
 .v2.v2.v2.v2 .osc-page .disp { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--deep, #000) 38%, transparent)) !important; }
 /* the filter's A B S N lights: lit = salmon in a dark red rim, off = a plain dark grey dot */
-/* the small round lights: the old look's glass LEDs back (owner's call, 10 Dec): off a dark glass bead, on a hot white
-   core, a lit tone of the box's colour (the same hue, brighter, so the dark blue and purple glow as much as the red), the
-   box's colour at the rim, and its glow. Each in its box's colour; the filter's A / B / S / N in the colour of the
-   source they route (OSC A, OSC B, SUB, NOISE); LEGATO and SYNC in OSC A's red. */
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route .lamp { width: 7px !important; height: 7px !important; min-width: 7px !important; background: radial-gradient(circle at 40% 35%, #3a3a3e, #121214 70%) !important; border: 0.8px solid rgba(0,0,0,0.6) !important; box-sizing: border-box !important; box-shadow: none !important; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lamp { background: radial-gradient(circle at 40% 35%, #fff 0%, color-mix(in srgb, var(--lit) 45%, #fff) 10%, var(--lit) 30%, var(--led) 62%, color-mix(in srgb, var(--led) 55%, #000) 100%) !important; border-color: transparent !important; box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 80%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 50%, transparent) !important; }
+/* the small round lights (owner's pick, 10 Dec: option 6, frosted glass, glow level 2 of 10): drawn only with smooth
+   gradients on a layer four times the light's size (a true circle at any size or position, no clipped corners): off a
+   dark glass bead; on a soft highlight, a lit centre fading to the box's colour and a darker rim, a fine grain over the
+   lens and a faint glow. Each in its box's colour; the filter's A / B / S / N in the colour of the source they route
+   (OSC A, OSC B, SUB, NOISE); LEGATO and SYNC in OSC A's red. */
+.v2.v2.v2.v2 .osc-page .gk-led .lamp, .v2.v2.v2.v2 .v2-bottom .led .lamp { position: relative !important; width: 7px !important; height: 7px !important; min-width: 7px !important; border-radius: 50% !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+.v2.v2.v2.v2 .osc-page .gk-led .lamp::before, .v2.v2.v2.v2 .v2-bottom .led .lamp::before { content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; pointer-events: none; background: radial-gradient(circle at calc(50% - 0.9px) calc(50% - 1.1px), rgba(255,255,255,0.2) 0, rgba(255,255,255,0.11) 0.588px, rgba(255,255,255,0) 1.4px), radial-gradient(circle at 50% 50%, #28282c 0, #1a1a1d 2px, #0e0e10 3.05px, rgba(0,0,0,0.75) 3.35px, transparent 3.8px); }
+.v2.v2.v2.v2 .osc-page .gk-led.on .lamp::before, .v2.v2.v2.v2 .v2-bottom .led.on .lamp::before { background: radial-gradient(circle at calc(50% - 0.9px) calc(50% - 1.1px), rgba(255,255,255,0.7) 0, rgba(255,255,255,0.385) 0.756px, rgba(255,255,255,0) 1.8px), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lit) 70%, #fff) 0, var(--lit) 1.4px, var(--led) 2.6px, color-mix(in srgb, var(--led) 55%, #000) 3.35px, transparent 3.75px), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lit) 5.56%, transparent) 2.8px, color-mix(in srgb, var(--lit) 2.22%, transparent) 5.5px, color-mix(in srgb, var(--lit) 0.67%, transparent) 8.5px, transparent 12.5px); }
+.v2.v2.v2.v2 .osc-page .gk-led .lamp::after, .v2.v2.v2.v2 .v2-bottom .led .lamp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; pointer-events: none; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)'/></svg>") 0 0/14px 14px; -webkit-mask: radial-gradient(circle at 50% 50%, #000 3px, transparent 3.5px); mask: radial-gradient(circle at 50% 50%, #000 3px, transparent 3.5px); mix-blend-mode: overlay; opacity: 0.75; }
+.v2.v2.v2.v2 .osc-page .gk-led.route.on .lamp, .v2.v2.v2.v2 .v2-bottom .led.on .lamp { box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 8.89%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 5.56%, transparent) !important; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-a { --led: #f20000; --lit: #ff3a2a; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b { --led: #f23005; --lit: #ff5c2e; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-s { --led: #6c3a9c; --lit: #a866f0; }
@@ -116,11 +120,14 @@ const NEW_LOOK = `
 /* the white type sits in a thin dark halo */
 .v2.v2.v2.v2 .osc-page .c.ob .gk-sel .sel-name { text-shadow: 0 0 1px #000, 0 0 2px rgba(0,0,0,0.8) !important; }
 .v2.v2.v2.v2 .osc-page .c.ob .gk-sel .sel-name { color: #ffffff !important; }
-/* the power switch: a 9 px square, its edge a little paler, in the box's colour, in a 1 px rim of its deep colour and a faint frame
-   (off: a dark grey square) */
-.v2.v2.v2.v2 .osc-page .gk-rpw::before { -webkit-mask: none !important; mask: none !important; inset: 3px; translate: 2px 0.3px; border-radius: 1px; background: #2c2c2c; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
-.v2.v2.v2.v2 .osc-page .gk-rpw.on::before, .v2.v2.v2.v2 .osc-page .gk-rpw.gk-bar::before { background: var(--sq, var(--knob-accent));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sq, var(--knob-accent)) 72%, #b8aca4), 0 0 0 1px color-mix(in srgb, var(--deep, #000) 50%, #000), 0 0 0 2px color-mix(in srgb, var(--deep, #000) 33%, #232323), 0 0 3px 2px color-mix(in srgb, var(--deep, #000) 22%, transparent); }
+/* the power switch (owner's pick, 10 Dec: option 2, backlit frosted, glow level 4 of 10): an 8 px square of frosted
+   plastic lit from behind, brightest in the middle (a lit tone of the box's colour) and the box's colour towards its
+   edges, a grain over it and a soft glow. Off: the same plastic unlit, a dark lens with a little of the colour in it. */
+.v2.v2.v2.v2 .osc-page .gk-rpw::before { -webkit-mask: none !important; mask: none !important; inset: 3px; translate: 2px 0.3px; border-radius: 1.5px !important;
+  background: radial-gradient(circle at 28% 26%, rgba(255,255,255,0.16) 0, transparent 2.2px), linear-gradient(160deg, color-mix(in srgb, var(--sq, var(--knob-accent)) 26%, #1d1d1f), color-mix(in srgb, var(--sq, var(--knob-accent)) 13%, #0a0a0b)) !important; box-shadow: inset 0 0 0 0.6px rgba(0,0,0,0.9) !important; }
+.v2.v2.v2.v2 .osc-page .gk-rpw.on::before, .v2.v2.v2.v2 .osc-page .gk-rpw.gk-bar::before { background: radial-gradient(75% 75% at 50% 50%, color-mix(in srgb, var(--led-lit, var(--sq)) 60%, #fff) 0, var(--led-lit, var(--sq)) 40%, var(--sq, var(--knob-accent)) 85%, color-mix(in srgb, var(--sq, var(--knob-accent)) 70%, #000) 100%) !important;
+  box-shadow: inset 0 0 0 0.6px color-mix(in srgb, var(--sq, var(--knob-accent)) 50%, #000), 0 0 3px 0.5px color-mix(in srgb, var(--led-lit, var(--sq)) 25.0%, transparent), 0 0 9px 2px color-mix(in srgb, var(--led-lit, var(--sq)) 15.0%, transparent) !important; }
+.v2.v2.v2.v2 .osc-page .gk-rpw::after { content: ''; position: absolute; inset: 3px; translate: 2px 0.3px; border-radius: 1.5px; pointer-events: none; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)'/></svg>") 0 0/10px 10px; mix-blend-mode: overlay; opacity: 0.8; }
 /* labels: larger and brighter (the moved-off dials greyer) */
 .v2.v2.v2.v2 .osc-page .c.ob .k-label { font-size: 9.2px !important; letter-spacing: 0.7px !important; font-weight: 600 !important; color: #d8d8d8 !important; }
 .v2.v2.v2.v2 .osc-page .c.ob .k.off .k-label, .v2.v2.v2.v2 .osc-page .c.ob.is-off .k-label { color: #848484 !important; }
@@ -165,8 +172,6 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .v2-bottom .glide-fill { box-shadow: none !important; }
 .v2.v2.v2.v2 .v2-bottom .glide-fill::after { width: 6.5px !important; height: 6.5px !important; top: -2.75px !important; right: -3.25px !important; box-shadow: 0 0 3px rgba(255,255,255,0.35) !important; }
 .v2.v2.v2.v2 .v2-bottom .led { --led: #f20000; --lit: #ff3a2a; }
-.v2.v2.v2.v2 .v2-bottom .led .lamp { width: 7px !important; height: 7px !important; min-width: 7px !important; background: radial-gradient(circle at 40% 35%, #3a3a3e, #121214 70%) !important; border: 0.8px solid rgba(0,0,0,0.6) !important; box-sizing: border-box !important; box-shadow: none !important; }
-.v2.v2.v2.v2 .v2-bottom .led.on .lamp { background: radial-gradient(circle at 40% 35%, #fff 0%, color-mix(in srgb, var(--lit) 45%, #fff) 10%, var(--lit) 30%, var(--led) 62%, color-mix(in srgb, var(--led) 55%, #000) 100%) !important; border-color: transparent !important; box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 80%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 50%, transparent) !important; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon { width: 18px !important; height: 18px !important; translate: -0.5px 0.6px; border: 1px solid #c4c6c5 !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.55) !important; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon::after { inset: 4.5px !important; border: 1px solid #bcbebd !important; background: transparent !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.5) !important; }
 `;
@@ -234,8 +239,6 @@ const CSS = `
 /* the filter's A B S N: the letter 6.5 px after the light, as in the screenshot */
 .gk-led.route { gap: ${d(6.5 * F)}px !important; }
 .gk-led:not(.route) { --led: var(--knob-accent, #fff); --lit: var(--led-lit, var(--led)); }
-.gk-led:not(.route) .lamp { width: 7px !important; height: 7px !important; min-width: 0 !important; border-radius: 50% !important; margin: 0 !important; background: radial-gradient(circle at 40% 35%, #3a3a3e, #121214 70%) !important; border: 0.8px solid rgba(0,0,0,0.6) !important; box-sizing: border-box !important; box-shadow: none !important; }
-.gk-led.on:not(.route) .lamp { background: radial-gradient(circle at 40% 35%, #fff 0%, color-mix(in srgb, var(--lit) 45%, #fff) 10%, var(--lit) 30%, var(--led) 62%, color-mix(in srgb, var(--led) 55%, #000) 100%) !important; border-color: transparent !important; box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 80%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 50%, transparent) !important; }
 .gk-led:not(.route) .lamp { flex: none !important; aspect-ratio: 1 !important; }
 .c.ob:not(.is-off) .c-title { color: var(--knob-accent) !important; }
 .c.ob .c-title { font-weight: 500 !important; }
