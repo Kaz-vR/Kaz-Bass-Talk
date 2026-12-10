@@ -43,6 +43,7 @@ const SVG_SQ_ON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' f
 const SVG_CARET = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='black' stroke-width='1.5'/></svg>";
 
 const d = (v: number): number => v / GRID_SCALE;
+const d2 = (v: number): number => Math.round(v * 100) / 100;
 const q = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode): T => {
   const e = root.querySelector<T>(sel);
   if (!e) throw new Error(`osc-grid: missing ${sel}`);
@@ -123,11 +124,11 @@ const NEW_LOOK = `
 /* the power switch (owner's pick, 10 Dec: option 2, backlit frosted, glow level 4 of 10): an 8 px square of frosted
    plastic lit from behind, brightest in the middle (a lit tone of the box's colour) and the box's colour towards its
    edges, a grain over it and a soft glow. Off: the same plastic unlit, a dark lens with a little of the colour in it. */
-.v2.v2.v2.v2 .osc-page .gk-rpw::before { -webkit-mask: none !important; mask: none !important; inset: 3px; translate: 2px 0.3px; border-radius: 1.5px !important;
+.v2.v2.v2.v2 .osc-page .gk-rpw::before { -webkit-mask: none !important; mask: none !important; inset: var(--sqy2, 3px) var(--sqi, 3px); translate: var(--sqx, 2px) var(--sqy, 0.3px); border-radius: 1.5px !important;
   background: radial-gradient(circle at 28% 26%, rgba(255,255,255,0.16) 0, transparent 2.2px), linear-gradient(160deg, color-mix(in srgb, var(--sq, var(--knob-accent)) 26%, #1d1d1f), color-mix(in srgb, var(--sq, var(--knob-accent)) 13%, #0a0a0b)) !important; box-shadow: inset 0 0 0 0.6px rgba(0,0,0,0.9) !important; }
 .v2.v2.v2.v2 .osc-page .gk-rpw.on::before, .v2.v2.v2.v2 .osc-page .gk-rpw.gk-bar::before { background: radial-gradient(75% 75% at 50% 50%, color-mix(in srgb, var(--led-lit, var(--sq)) 60%, #fff) 0, var(--led-lit, var(--sq)) 40%, var(--sq, var(--knob-accent)) 85%, color-mix(in srgb, var(--sq, var(--knob-accent)) 70%, #000) 100%) !important;
   box-shadow: inset 0 0 0 0.6px color-mix(in srgb, var(--sq, var(--knob-accent)) 50%, #000), 0 0 3px 0.5px color-mix(in srgb, var(--led-lit, var(--sq)) 25.0%, transparent), 0 0 9px 2px color-mix(in srgb, var(--led-lit, var(--sq)) 15.0%, transparent) !important; }
-.v2.v2.v2.v2 .osc-page .gk-rpw::after { content: ''; position: absolute; inset: 3px; translate: 2px 0.3px; border-radius: 1.5px; pointer-events: none; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)'/></svg>") 0 0/10px 10px; mix-blend-mode: overlay; opacity: 0.8; }
+.v2.v2.v2.v2 .osc-page .gk-rpw::after { content: ''; position: absolute; inset: var(--sqy2, 3px) var(--sqi, 3px); translate: var(--sqx, 2px) var(--sqy, 0.3px); border-radius: 1.5px; pointer-events: none; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)'/></svg>") 0 0/10px 10px; mix-blend-mode: overlay; opacity: 0.8; }
 /* labels: larger and brighter (the moved-off dials greyer) */
 .v2.v2.v2.v2 .osc-page .c.ob .k-label { font-size: 9.2px !important; letter-spacing: 0.7px !important; font-weight: 600 !important; color: #d8d8d8 !important; }
 .v2.v2.v2.v2 .osc-page .c.ob .k.off .k-label, .v2.v2.v2.v2 .osc-page .c.ob.is-off .k-label { color: #848484 !important; }
@@ -179,7 +180,7 @@ const NEW_LOOK = `
    tracking by role, never by item; real weights 400 / 500 / 600; tabular figures on every value.
    1 logo and 2 logo sub: the brand rules at the bottom. */
 /* 3 box title */
-.v2.v2.v2.v2.v2 .osc-page .c-title { font: 500 15px/1 var(--ty) !important; letter-spacing: 0.04em !important; text-shadow: none !important; }
+.v2.v2.v2.v2.v2 .osc-page .c-title { font: 600 10px/1 var(--ty) !important; letter-spacing: 0.08em !important; text-shadow: none !important; }
 /* 4 value */
 .v2.v2.v2.v2.v2 .chip-val, .v2.v2.v2.v2.v2 .envn-val, .v2.v2.v2.v2.v2 .glide-val, .v2.v2.v2.v2.v2 .ro-val, .v2.v2.v2.v2.v2 .kb-oct .chip-val { font: 500 14px/1 var(--ty) !important; letter-spacing: 0 !important; font-variant-numeric: tabular-nums !important; text-shadow: none !important; }
 /* 5 control label (+ tabs, preset name) */
@@ -196,9 +197,6 @@ const NEW_LOOK = `
 .v2.v2.v2.v2.v2 .brand-name { font: 400 22px/1 'LT Space', sans-serif !important; letter-spacing: 0.55em !important; }
 .v2.v2.v2.v2.v2 .brand-sub { font: 500 8px/1 'LT Space', sans-serif !important; letter-spacing: 0.9em !important; }
 `;
-
-/** the new look's titles: each one's extra letter spacing, in px, as wide as its ink in the owner's picture */
-const TITLE_LS: Partial<Record<string, number>> = { oscb: 0.5, amp: -1, flt: 0.8, fenv: 0.55 };
 
 const CSS = `
 /* the ENV number in UNI's square: a barely darker block with a faint line along its top */
@@ -512,7 +510,7 @@ export class OscGrid {
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
       if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 13, oy + HY - 10, 20, 20], org, cl); }
       const ttl = q('.c-title', head);
-      imp(ttl, 'font-size', `${d(21.4)}px`); imp(ttl, 'letter-spacing', `${d(0.6 + (TITLE_LS[k] ?? 0))}px`); // (the new look's larger, tighter titles)
+      imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', '0.08em'); imp(ttl, 'font-weight', '600'); // (the title the same size as the dropdown text next to it)
       const tr = nat(ttl, ox + 41, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
@@ -844,7 +842,11 @@ ${neo ? `.kb-keys .key.black { margin-left: calc(${sh}px - ${bw * 0.025}%) !impo
         const ti = qo('.ob-head > .c-title', p), sn = qo<HTMLSelectElement>('.sel select.sel-name', p);
         if (sn) { const i = inkSel(sn); shift(sn, y + (getComputedStyle(osc).getPropertyValue('--neo').trim() === '1' ? 2.1 : 0.6) - (i[0] + i[1]) / 2); } // (the new look: 1.5 px lower)
         // the box title on the dropdown's baseline (bottom of the capitals), so they read as one line
-        { const i = ti && ink(ti); if (ti && i) { const j = sn ? inkSel(sn) : null; shift(ti, j ? j[1] - i[1] - 1.5 : y + 0.7 - (i[0] + i[1]) / 2); } }
+        { const i = ti && ink(ti); if (ti && i) { const j = sn ? inkSel(sn) : null; shift(ti, j ? j[1] - i[1] - 0.7 : y + 0.7 - (i[0] + i[1]) / 2); } }
+        // the on/off square as tall as the capitals: top on the top line, bottom on the baseline (right edge where it was)
+        { const i = ti && ink(ti), pw = qo('.ob-head > .gk-rpw', p) ?? qo('.gk-rpw', p);
+          if (i && pw) { const rb = pw.getBoundingClientRect(), sq = (i[1] - i[0]) / S + (0.4), W = rb.width / S, H = rb.height / S, nx = (W - sq) / 2, ny = (H - sq) / 2;
+            pw.style.setProperty('--sqi', `${d2(nx)}px`); pw.style.setProperty('--sqy2', `${d2(ny)}px`); pw.style.setProperty('--sqx', `${d2(W - 1 - sq - nx)}px`); pw.style.setProperty('--sqy', `${d2((i[0] - rb.top) / S - ny + (-1.0))}px`); } }
         // OCT / SEM / FIN: the top of the label ink on the 2-box margin (the chips' row is packed against the right margin)
         const row = qo('.ob-chips', p), c0 = qo('.ob-chips .chip-label', p), a0 = c0 && ink(c0);
         if (row && a0) shift(row, O[k][1] + 20 - a0[0]);
