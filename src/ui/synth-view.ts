@@ -2409,18 +2409,6 @@ export class SynthView {
       pts.push([X(a + d + hold), Y(s)]);
       for (let i = 1; i <= N; i++) pts.push([X(a + d + hold + (r * i) / N), Y(rel(i / N, s))]);
       fillUnder(g, pts, H, accentOf(cv));
-      // the new look: after the release the line runs on, faint, to the right edge (the note is over)
-      if (neoOf(cv)) {
-        const [ex, ey] = pts[pts.length - 1], lc = cssColor(cv, '--line', accentOf(cv));
-        g.save();
-        g.strokeStyle = hexA(toHex(mixHex(lc, '#808080', 0.5)), 0.25);
-        g.lineWidth = 2;
-        g.beginPath();
-        g.moveTo(ex, ey);
-        g.lineTo(W - 3, ey);
-        g.stroke();
-        g.restore();
-      }
       silver(g, pts, isOn());
       vignette(g, W, H);
       // the handles you drag only while the envelope is on (the new look's filter envelope, --dots: hover, as the
