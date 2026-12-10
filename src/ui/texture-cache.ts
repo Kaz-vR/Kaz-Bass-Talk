@@ -1,8 +1,11 @@
 // The worn textures (texture.ts) are painted pixel by pixel, about a second of work at startup: the biggest part of
 // the wait before the plugin window shows (owner's report, 29 Nov). They come out the same every time (fixed seeds),
 // so they are painted once and kept in the browser's IndexedDB (several MB, too much for localStorage), keyed by a
-// hash of texture.ts: any change to how they are painted paints them afresh. Reading them back takes a few ms.
-import textureSource from './texture.ts?raw';
+// hash of texture.ts and texture-rust.ts: any change to how they are painted paints them afresh. Reading them back takes a few ms.
+import textureSource0 from './texture.ts?raw';
+import rustSource from './texture-rust.ts?raw';
+
+const textureSource = textureSource0 + rustSource;
 
 const DB = 'ruin1-textures', STORE = 'tex';
 const VERSION = (() => {

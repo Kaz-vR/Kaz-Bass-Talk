@@ -7,19 +7,24 @@
  * their old look until they get theirs.
  */
 
+import { grimePixels, rustWoodPixels, toDataURL } from './texture-rust';
+import { cachedTexture } from './texture-cache';
+
 type Rect = [number, number, number, number];
 
 /** screen px per design px: the header strip (1711.04 px wide in the layout) is the old 1200 px page */
 export const GRID_SCALE = 1711.04 / 1200;
-export const GRID_W = 1877.26;
-export const GRID_H = 1043.6;
-
 /** the Grimm layout (the owner's 1682 x 935 screenshot) scaled by F onto the canvas */
 const F = 1877.26 / 1682;
-const gr = (x: number, y: number, w: number, h: number): Rect => [x * F, y * F, w * F, h * F];
+/** the wood (owner's reference, 10 Dec, `references-ui/osc-wood-ref.webp`): 83.5 units wide, 45.25 from the boxes, so the
+ * canvas reaches OX further out on each side than the screenshot */
+const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
+export const GRID_W = (1682 + 2 * OX) * F;
+export const GRID_H = 1043.6;
+const gr = (x: number, y: number, w: number, h: number): Rect => [(x + OX) * F, y * F, w * F, h * F];
 /** the layout's boxes as the page uses them */
 const BOX: Record<number, Rect> = {
-  5: gr(0, 0, 67, 935), 6: gr(107, 0, 1470, 95), 9: gr(1615, 0, 67, 935),
+  5: gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 935), 6: gr(107, 0, 1470, 95), 9: gr(1577 + WOOD_GAP, 0, WOOD_W, 935),
   11: gr(108, 101, 377, 267), 12: gr(496, 101, 354, 267), 13: gr(859, 101, 354, 267), 14: gr(1223, 101, 354, 267),
   15: gr(108, 378, 377, 266), 17: gr(496, 378, 354, 266), 37: gr(859, 378, 354, 266), 38: gr(869, 388, 335, 248),
   39: gr(1223, 378, 354, 266), 40: gr(107, 652, 1470, 53), 42: gr(107, 713, 1470, 194), 43: gr(107, 713, 223, 194),
@@ -53,8 +58,9 @@ const qa = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode):
  * on the prints. Sampled from the reference at its size (1 px there is about 1 CSS px here).
  */
 const NEW_LOOK = `
-.v2.v2.v2.v2, .v2.v2.v2.v2 .osc-page { background: #060606 !important; }
-.v2.v2.v2.v2 .v2-top { background: #070707 !important; }
+/* the page: the corroded near-black painted for its size (paintSurrounds), seen through the boxes' gutters and the header */
+.v2.v2.v2.v2 { background: #060606 !important; }
+.v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .v2-top { background: transparent !important; }
 .v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #353535; }
 /* version 2 (owner's call, 10 Dec): the synth's own box colours back (--knob-accent: dials, titles and the
    print's line; --sq: the power square; --deep: a darker tone of it under the square and the dial's value),
@@ -240,8 +246,46 @@ export class OscGrid {
   private added: [HTMLElement, string][] = [];
   private undo: (() => void)[] = [];
   private pageStyle: Record<string, string> = {};
+  private paintTimer = 0;
+  private paintedAt = 0;
 
-  constructor(private readonly page: HTMLElement, private readonly osc: HTMLElement) {}
+  constructor(private readonly page: HTMLElement, private readonly osc: HTMLElement) {
+    window.addEventListener('resize', () => { if (this.active) this.paintSurrounds(300); });
+  }
+
+  /**
+   * The wood and the grime round the boxes (texture-rust.ts), painted for the size they are shown at, so a bigger
+   * window or a sharper screen gets more detail, never a stretched picture; painted again when that size changes.
+   * Kept once painted (texture-cache.ts); the first time they come in a moment after the page shows.
+   */
+  private paintSurrounds(wait = 30): void {
+    clearTimeout(this.paintTimer);
+    this.paintTimer = window.setTimeout(() => {
+      if (!this.active) return;
+      const W = GRID_W / F, H = GRID_H / F, dpr = window.devicePixelRatio || 1;
+      const q = Math.round(((this.page.getBoundingClientRect().width * dpr) / W) * 8) / 8; // pixels per unit, in steps of 1/8
+      if (q <= 0 || q === this.paintedAt) return;
+      this.paintedAt = q;
+      const wl = BOX[5][0] / F + WOOD_W, wr = BOX[9][0] / F;
+      // under the boxes, the bar, the keyboard and the wood nobody sees it: painted plain there (6 units in from each edge)
+      const hidden = [5, 9, 11, 12, 13, 14, 15, 17, 37, 39, 40, 42].map((i): [number, number, number, number] => {
+        const [x, y, bw, bh] = BOX[i];
+        return [x / F + 6, y / F + 6, bw / F - 12, bh / F - 12];
+      });
+      const jobs: (() => void)[] = (['l', 'r'] as const).map((side) => () => {
+        const url = cachedTexture(`rust-wood-${side}:${WOOD_W}x935@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 935, q, side, side === 'l' ? 7 : 8)));
+        const el = qo(`.wood-${side}`, this.page);
+        if (el && this.active) el.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important');
+      });
+      jobs.push(() => {
+        const g = Math.min(q, 1); // (soft enough to be shown a little larger: a quicker paint)
+        const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden)));
+        if (this.active) this.page.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #060606`, 'important');
+      });
+      const run = (): void => { const j = jobs.shift(); if (!j) { this.page.dataset.surrounds = String(q); return; } j(); setTimeout(run, 0); };
+      run();
+    }, wait);
+  }
 
   /** lay the OSC page out (again, if it already is) */
   enter(): void {
@@ -249,6 +293,7 @@ export class OscGrid {
     try {
       this.layout();
       this.active = true;
+      this.paintSurrounds();
       // the page's own CSS changed (the old colours, the dial style): every dial and picture draws again with them
       requestAnimationFrame(() => window.dispatchEvent(new Event('ruin:repaint')));
     } catch (e) {
@@ -283,6 +328,7 @@ export class OscGrid {
       else el.setAttribute('style', st);
     }
     this.saved.clear();
+    this.paintedAt = 0;
     for (const k of Object.keys(this.pageStyle)) this.page.style.setProperty(k, this.pageStyle[k]);
     this.pageStyle = {};
     this.styleEl?.remove();
@@ -297,7 +343,7 @@ export class OscGrid {
     const page = this.page, osc = this.osc;
     for (const el of this.scope()) this.saved.set(el, el.getAttribute('style'));
     // the page: the canvas, measured at the layout's scale from the top-left of the window
-    for (const p of ['position', 'left', 'top', 'width', 'height', 'padding', 'margin-left', 'transform', 'overflow']) this.pageStyle[p] = page.style.getPropertyValue(p);
+    for (const p of ['position', 'left', 'top', 'width', 'height', 'padding', 'margin-left', 'transform', 'overflow', 'background']) this.pageStyle[p] = page.style.getPropertyValue(p);
     Object.assign(page.style, { position: 'fixed', left: '0px', top: '0px', marginLeft: '0px', padding: '0px', width: `${d(GRID_W)}px`, height: `${d(GRID_H)}px`, transform: `scale(${GRID_SCALE})`, overflow: 'visible' });
     this.styleEl = document.createElement('style');
     this.styleEl.textContent = CSS;
@@ -510,7 +556,9 @@ export class OscGrid {
       const capTop = nr.top + 0.137 * fs, base = sb.getBoundingClientRect().top + 0.864 * fs2;
       logo.style.setProperty('--logo-h', `${d(base - capTop)}px`);
       logo.style.margin = '0';
-      put(logo, [r6[0] + 29, capTop, null, null], org);
+      // the triangle's left corner on the OSC A box's left edge (owner's call, 10 Dec)
+      put(logo, [R(11)[0], capTop, null, null], org);
+      { const tri = qo('svg', logo) ?? logo, dx = R(11)[0] - (tri.getBoundingClientRect().left - page.getBoundingClientRect().left) / (page.getBoundingClientRect().width / GRID_W); logo.style.left = `${parseFloat(logo.style.left) + d(dx)}px`; }
       const lr = logo.getBoundingClientRect();
       const bx = lr.right + 14;
       brand.style.left = `${d(bx - org[0])}px`;
@@ -539,7 +587,7 @@ export class OscGrid {
     {
       const screenX = (host: HTMLElement, hostRect: Rect) => {
         const hr = host.getBoundingClientRect(), k = hr.width / hostRect[2];
-        return { k, at: (x: number) => hr.left + (x * F - hostRect[0]) * k };
+        return { k, at: (x: number) => hr.left + ((x + OX) * F - hostRect[0]) * k };
       };
       /** move `el` (by its left margin) so that `probe`'s left edge (or centre) lands on screenshot x */
       const to = (h: { k: number; at: (x: number) => number }, el: HTMLElement | null, x: number, probe: HTMLElement | null = el, centre = false): void => {
