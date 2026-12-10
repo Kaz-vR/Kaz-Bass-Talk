@@ -89,3 +89,7 @@ every user preset. Never push without syncing it.
 Exactly the synth, no borders: 1358 x 750 at 100% (the 1200 px page and its two 79 px wooden cheeks), opening at 100%,
 resized only by the corner with the proportions locked, 50% to 200% (`PluginEditor.cpp`); inside the plugin the page
 scales to fill the window exactly and the zoom button is hidden.
+
+## Prototype font tuner (dev-only)
+
+`tools/prototype-tuner/font-tuner.js` is loaded by the published prototype only (never the synth build or the plugin). The "Aa" button at the left edge opens a panel with one card per linked text style (logo, logo sub, box titles, values, control labels, dropdowns, micro labels, key labels): family, size, weight, tracking, case. Changing a card changes every element that shares the style; hovering a card outlines its members. Undo/redo, values kept in localStorage, Save writes db doc `tuning/fonts`.
