@@ -4,6 +4,11 @@
 // all-pass, a long delay, its absorption, a second all-pass and a second delay; the outputs read from seven taps per
 // side across both branches, so the two sides are uncorrelated and the tail never rings on a few modes. Ported line by
 // line to plugin/engine/Verb.h.
+//
+// 11 Dec (owner's call, after measuring against Vital): Decay is the tail's RT60 at 1 kHz (it was 3.4 s on room and
+// 1.2 s on cathedral at 2.5); both all-passes of a branch are modulated and the modes ring less; the absorption sits
+// at the end of both delays (half of it each), so the decay is one straight line in every band (cathedral's bent by
+// 4.7 dB); each type as loud as before at the same knob.
 
 /** The original design's lengths, in samples at its 29761 Hz. */
 const BASE_FS = 29761;
@@ -17,9 +22,11 @@ const BR_D2 = [3720, 3163];
 /** Output taps: [branch, element (0 = delay 1, 1 = all-pass 2, 2 = delay 2), position, sign], left then right. */
 const TAPS_L: [number, number, number, number][] = [[1, 0, 266, 1], [1, 0, 2974, 1], [1, 1, 1913, -1], [1, 2, 1996, 1], [0, 0, 1990, -1], [0, 1, 187, -1], [0, 2, 1066, -1]];
 const TAPS_R: [number, number, number, number][] = [[0, 0, 353, 1], [0, 0, 3627, 1], [0, 1, 1228, -1], [0, 2, 2673, 1], [1, 0, 2111, -1], [1, 1, 335, -1], [1, 2, 121, -1]];
-/** The modulated all-passes' swing (samples at the base rate) and rates (Hz), a little apart per branch. */
+/** The modulated all-passes' swing (samples at the base rate) and rates (Hz), a little apart per branch and per all-pass. */
 const MOD_EXC = 16;
 const MOD_HZ = [0.87, 1.13];
+const MOD2_EXC = 24;
+const MOD2_HZ = [0.61, 0.79];
 
 /**
  * The four spaces (owner's call, fitted to VintageVerb's Room / Plate / Concert Hall / Cathedral, seventies colour):
@@ -28,11 +35,26 @@ const MOD_HZ = [0.87, 1.13];
  * the eight-line reverb it replaced, at Decay 2.5 s).
  */
 const TYPES = [
-  { size: 0.42, diff: 0.45, dd1: 0.7, dd2: 0.5, lo: 1.36, hi: 0.71, mod: 0.6, bw: 9000, level: 1.019 }, // room
-  { size: 0.7, diff: 0.7, dd1: 0.7, dd2: 0.5, lo: 1.18, hi: 0.4, mod: 0.8, bw: 14000, level: 0.965 }, // plate
+  { size: 0.42, diff: 0.45, dd1: 0.7, dd2: 0.5, lo: 1.36, hi: 0.71, mod: 1.2, bw: 9000, level: 1.019 }, // room
+  { size: 0.7, diff: 0.7, dd1: 0.7, dd2: 0.5, lo: 1.18, hi: 0.4, mod: 1.4, bw: 14000, level: 0.965 }, // plate
   { size: 1.25, diff: 0.5, dd1: 0.7, dd2: 0.5, lo: 1.56, hi: 0.34, mod: 1.2, bw: 7000, level: 1.494 }, // hall
   { size: 2.0, diff: 0.5, dd1: 0.68, dd2: 0.45, lo: 1.5, hi: 0.29, mod: 1.6, bw: 6000, level: 1.545 }, // cathedral
 ];
+/** Decays (s) the level trims are measured at, and each type's trim there (dB; between them, interpolated in log Decay). */
+const TRIM_AT = [0.2, 0.35, 0.6, 1, 1.7, 3, 5, 8.5, 14, 20];
+const TRIM_DB = [
+  [0, -0.13, -0.33, -0.26, 0.02, 0.34, 0.54, 0.67, 0.75, 0.78],
+  [-0.07, -0.10, -0.23, -0.57, -0.89, -0.74, -0.42, -0.13, 0.04, 0.12],
+  [0, 0, -0.06, -0.24, -0.57, -0.53, 0.06, 0.63, 0.96, 1.11],
+  [0, 0, -0.01, -0.07, -0.29, -0.73, -0.78, -0.10, 0.50, 0.78],
+];
+function levelTrim(type: number, d: number): number {
+  const row = TRIM_DB[Math.max(0, Math.min(3, type))], x = Math.log(Math.max(TRIM_AT[0], Math.min(20, d)));
+  let i = 0;
+  while (i < TRIM_AT.length - 2 && x > Math.log(TRIM_AT[i + 1])) i++;
+  const u = (x - Math.log(TRIM_AT[i])) / (Math.log(TRIM_AT[i + 1]) - Math.log(TRIM_AT[i]));
+  return Math.pow(10, (row[i] + (row[i + 1] - row[i]) * u) / 20);
+}
 const MAX_SIZE = 2.0;
 const MAX_PRE = 0.26;
 
@@ -68,8 +90,10 @@ export class Reverb {
   private readonly ap2: Line[];
   private readonly d2: Line[];
   private readonly absS = new Float64Array(2);
+  private readonly absS2 = new Float64Array(2);
   private readonly fb = new Float64Array(2);
   private readonly modPh = new Float64Array(2);
+  private readonly modPh2 = new Float64Array(2);
   private bwS = 0;
   private bwS2 = 0;
   // set up from the parameters (redone only when they move)
@@ -84,6 +108,7 @@ export class Reverb {
   private dd1 = 0.7;
   private dd2 = 0.5;
   private exc = 0;
+  private exc2 = 0;
   private bwK = 0;
   private level = 0.5;
 
@@ -94,7 +119,7 @@ export class Reverb {
     this.inAp = IN_DIFF.map((n) => new Line(Math.ceil(n * k) + 4));
     this.ap1 = BR_AP1.map((n) => new Line(Math.ceil((n + 2 * MOD_EXC) * k) + 4));
     this.d1 = BR_D1.map((n) => new Line(Math.ceil(n * k) + 4));
-    this.ap2 = BR_AP2.map((n) => new Line(Math.ceil(n * k) + 4));
+    this.ap2 = BR_AP2.map((n) => new Line(Math.ceil((n + 2 * MOD2_EXC) * k) + 4));
     this.d2 = BR_D2.map((n) => new Line(Math.ceil(n * k) + 4));
     this.modPh[1] = 0.25;
   }
@@ -102,6 +127,7 @@ export class Reverb {
   reset(): void {
     for (const l of [this.pre, ...this.inAp, ...this.ap1, ...this.d1, ...this.ap2, ...this.d2]) l.buf.fill(0);
     this.absS.fill(0);
+    this.absS2.fill(0);
     this.fb.fill(0);
     this.bwS = this.bwS2 = 0;
   }
@@ -116,22 +142,55 @@ export class Reverb {
       this.len[4 * b + 1] = BR_D1[b] * k;
       this.len[4 * b + 2] = BR_AP2[b] * k;
       this.len[4 * b + 3] = BR_D2[b] * k;
-      // the branch's absorption: a one-pole whose DC and Nyquist gains lose 60 dB in Decay x lo / x hi over the branch
-      const L = this.len[4 * b] + this.len[4 * b + 1] + this.len[4 * b + 2] + this.len[4 * b + 3];
-      const gdc = Math.pow(10, (-3 * L) / (t.lo * d * fs)), gny = Math.pow(10, (-3 * L) / (t.hi * d * fs));
-      this.absA[b] = (gdc - gny) / (gdc + gny);
-      this.absB[b] = gdc * (1 - this.absA[b]);
     }
+    // Decay is the RT60 at 1 kHz: the absorption is set for the decay dd (as the type's lo / hi read it) that gives it,
+    // found by halving the range in log terms (the 1 kHz decay grows faster than dd where lo and hi lie far apart)
+    let lo = Math.log(d / 20), hi = Math.log(d * 20);
+    for (let it = 0; it < 16; it++) {
+      const mid = 0.5 * (lo + hi);
+      if (this.absorb(t, Math.exp(mid)) < d) lo = mid;
+      else hi = mid;
+    }
+    this.absorb(t, Math.exp(0.5 * (lo + hi)));
     const all = [...TAPS_L, ...TAPS_R];
     for (let i = 0; i < 14; i++) this.tapPos[i] = all[i][2] * k;
     this.diff = t.diff;
     this.dd1 = t.dd1;
     this.dd2 = t.dd2;
     this.exc = MOD_EXC * t.mod * (fs / BASE_FS);
+    this.exc2 = MOD2_EXC * t.mod * (fs / BASE_FS);
     this.bwK = 1 - Math.exp((-2 * Math.PI * t.bw) / fs);
-    this.level = t.level * Math.min(2, Math.pow(d / 2, -0.37));
+    // as loud as before 11 Dec at the same knob (measured: the old tail's energy over the new one's, across Decay)
+    this.level = t.level * Math.min(2, Math.pow(d / 2, -0.37)) * levelTrim(type, d);
     this.lastType = type;
     this.lastDecay = decay;
+  }
+
+  /**
+   * Sets both branches' absorption for a decay dd (s): a one-pole at the end of each delay, whose DC and Nyquist gains
+   * lose 60 dB in dd x lo / x hi over the branch (half of the branch each). Returns the loop's RT60 at 1 kHz.
+   */
+  private absorb(t: (typeof TYPES)[number], dd: number): number {
+    for (let b = 0; b < 2; b++) {
+      const L = this.len[4 * b] + this.len[4 * b + 1] + this.len[4 * b + 2] + this.len[4 * b + 3];
+      const gdc = Math.pow(10, (-1.5 * L) / (t.lo * dd * this.fs)), gny = Math.pow(10, (-1.5 * L) / (t.hi * dd * this.fs));
+      this.absA[b] = (gdc - gny) / (gdc + gny);
+      this.absB[b] = gdc * (1 - this.absA[b]);
+    }
+    return this.loopRt(1000);
+  }
+
+  /** The loop's RT60 (s) at f Hz with the absorption as set. */
+  private loopRt(f: number): number {
+    const fs = this.fs, w = (2 * Math.PI * f) / fs, cw = Math.cos(w), sw = Math.sin(w);
+    let total = 0, lg = 0;
+    for (let b = 0; b < 2; b++) {
+      const a = this.absA[b], g = this.absB[b];
+      total += this.len[4 * b] + this.len[4 * b + 1] + this.len[4 * b + 2] + this.len[4 * b + 3];
+      // |g / (1 - a e^-jw)|, twice a branch, in log terms
+      lg += 2 * Math.log10(g / Math.sqrt((1 - a * cw) * (1 - a * cw) + a * sw * a * sw));
+    }
+    return (-3 * total) / (fs * lg);
   }
 
   /** Returns wet stereo into out (dry not included). type 0..3, decay = RT60 seconds, predelay in ms. */
@@ -168,7 +227,7 @@ export class Reverb {
       const v1 = s + g1 * dl1;
       a1.write(v1);
       s = dl1 - g1 * v1;
-      // delay 1, then the absorption
+      // delay 1, then half the absorption
       const l1 = this.d1[b];
       const y1 = l1.read(this.len[4 * b + 1]);
       l1.write(s);
@@ -176,14 +235,19 @@ export class Reverb {
       s = this.absS[b];
       // all-pass 2 (decay diffusion 2)
       const a2 = this.ap2[b], g2 = this.dd2;
-      const dl2 = a2.read(this.len[4 * b + 2]);
+      let ph2 = this.modPh2[b] + MOD2_HZ[b] / fs;
+      if (ph2 >= 1) ph2 -= 1;
+      this.modPh2[b] = ph2;
+      const dl2 = a2.read(this.len[4 * b + 2] + this.exc2 * (1 + Math.sin(2 * Math.PI * ph2)));
       const v2 = s + g2 * dl2;
       a2.write(v2);
       s = dl2 - g2 * v2;
-      // delay 2, its end feeds the other branch
+      // delay 2, its absorption, its end feeds the other branch
       const l2 = this.d2[b];
-      this.fb[b] = l2.read(this.len[4 * b + 3]);
+      const y2 = l2.read(this.len[4 * b + 3]);
       l2.write(s);
+      this.absS2[b] = this.absB[b] * y2 + this.absA[b] * this.absS2[b];
+      this.fb[b] = this.absS2[b];
     }
     // outputs: seven taps a side across both branches
     let l = 0, r = 0;

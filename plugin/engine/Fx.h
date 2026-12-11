@@ -140,18 +140,21 @@ class Chorus {
     if (shimmer >= 1) shimmer -= 1;
     const double base = 0.0065 * fs;
     const double mod = (0.001 + depth * 0.003) * fs;
-    const double shim = 0.00012 * fs * std::sin(TWO_PI * shimmer);
+    // (11 Dec, as fx.ts: the right side on its own base delay and shimmer phase, the sides blended less: it was almost mono)
+    const double shimL = 0.00012 * fs * std::sin(TWO_PI * shimmer);
+    const double shimR = 0.00012 * fs * std::sin(TWO_PI * (shimmer + 0.25));
+    const double baseR = 1.23 * base;
     double wl = 0, wr = 0;
     for (int t = 0; t < 3; t++) {
       const double ph = ensPhase + t / 3.0;
       const double s = std::sin(TWO_PI * ph);
-      wl += read(bufL, base + mod * (0.5 + 0.5 * s) + shim);
-      wr += read(bufR, base + mod * (0.5 - 0.5 * s) + shim);
+      wl += read(bufL, base + mod * (0.5 + 0.5 * s) + shimL);
+      wr += read(bufR, baseR + mod * (0.5 - 0.5 * s) + shimR);
     }
     w = (w + 1) & mask;
     const double dry = 1 - 0.55 * mix;
-    out[0] = l * dry + mix * 0.3 * (0.7 * wl + 0.3 * wr);
-    out[1] = r * dry + mix * 0.3 * (0.7 * wr + 0.3 * wl);
+    out[0] = l * dry + mix * 0.36 * (0.9 * wl + 0.1 * wr);
+    out[1] = r * dry + mix * 0.36 * (0.9 * wr + 0.1 * wl);
   }
   /** Hyper: six copies, each a little sharp or flat on its own slow cycle, spread left to right (fx.ts). */
   void processHyper(double l, double r, double mix, double depth, double* out) {

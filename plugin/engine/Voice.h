@@ -44,6 +44,11 @@ struct Svf12 {
   }
 };
 /** polyBLEP residual for a unit step at phase 0 (t in 0..1, dt = phase increment). */
+/** Third-order Lagrange interpolation between x0 and x1 (f in 0..1), from the points around them (as voice.ts). */
+inline double lagrange4(double xm1, double x0, double x1, double x2, double f) {
+  const double fp1 = f + 1, fm1 = f - 1, fm2 = f - 2, d = f * fm1;
+  return (-d * fm2 / 6) * xm1 + (fp1 * fm1 * fm2 * 0.5) * x0 - (fp1 * f * fm2 * 0.5) * x1 + (fp1 * d / 6) * x2;
+}
 inline double polyBlep(double t, double dt) {
   if (t < dt) {
     const double x = t / dt;
@@ -360,8 +365,8 @@ class Voice {
       OscState& o = osc[n];
       const auto& op = P.osc[n];
       const double p = basePitch + cur[op.semi] + cur[op.fine] / 100 + 24 * dst[n == 0 ? D_OSC1_PITCH : D_OSC2_PITCH];
-      double center = toInc(p);
-      while (center < 20 / fs) center *= 2;
+      // The true pitch at any height (no folding up below 20 Hz: a dive or glide through it jumped an octave).
+      const double center = toInc(p);
       if (n == 0) syncInc = center;
       const int voices = o.voices;
       const double detune = clampd(cur[op.detune] + 100 * (dst[D_DETUNE] + dst[n == 0 ? D_OSC1_DETUNE : D_OSC2_DETUNE]), 0, 400);
@@ -404,7 +409,10 @@ class Voice {
       const double level = clampd(cur[op.level] + dst[n == 0 ? D_OSC1_LEVEL : D_OSC2_LEVEL] + dst[D_OSC12_LEVEL], 0, 1);
       if (o.wave == WAVE_STRING) {
         o.gain = level;
-        strPeriod[n] = 1 / center;
+        // (the string's delay line holds 15 Hz at most: it alone still folds up below 20 Hz)
+        double sInc = center;
+        while (sInc < 20 / fs) sInc *= 2;
+        strPeriod[n] = 1 / sInc;
         const double t60 = 0.08 * std::pow(100.0, cur[P.strDecay]);
         strGain[n] = std::pow(10.0, (-3 * strPeriod[n]) / (t60 * fs));
       } else {
@@ -777,12 +785,12 @@ class Voice {
  private:
   double toInc(double semis) const { return std::fmin(0.45, (440 * std::pow(2.0, (semis - 69) / 12)) / fs); }
 
+  // a 4-point (third-order Lagrange) read, as voice.ts: low notes' images near -80 to -90 dB, not -50 to -70
   double readTable(int base, int n, double ph) const {
     const double pos = ph * n;
     const int i = (int)pos;
-    const double f = pos - i;
-    const double a = table[base + i];
-    return a + (table[base + ((i + 1) & (n - 1))] - a) * f;
+    const int m = n - 1;
+    return lagrange4(table[base + ((i - 1) & m)], table[base + i], table[base + ((i + 1) & m)], table[base + ((i + 2) & m)], pos - i);
   }
 
   double specialOsc(int n) {
@@ -814,13 +822,9 @@ class Voice {
         return 0.5 * (saw(o.baseSaw, o.tsize, ph) - saw(o.baseSaw, o.tsize, p2));
       }
       default: {
-        const double pos = ph * o.tsize;
-        const int i = (int)pos;
-        const double f = pos - i;
-        const int i2 = (i + 1) & (o.tsize - 1);
-        const double a = table[o.baseA + i] + ((double)table[o.baseA + i2] - table[o.baseA + i]) * f;
+        const double a = readTable(o.baseA, o.tsize, ph);
         if (o.frac == 0) return a;
-        const double b = table[o.baseB + i] + ((double)table[o.baseB + i2] - table[o.baseB + i]) * f;
+        const double b = readTable(o.baseB, o.tsize, ph);
         return a + (b - a) * o.frac;
       }
     }

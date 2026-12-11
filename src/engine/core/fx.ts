@@ -205,18 +205,23 @@ export class Chorus {
     if (this.shimmer >= 1) this.shimmer -= 1;
     const base = 0.0065 * this.fs;
     const mod = (0.001 + depth * 0.003) * this.fs;
-    const shim = 0.00012 * this.fs * Math.sin(TWO_PI * this.shimmer);
+    // (owner's call, 11 Dec, measured against Vital: the right side runs on its own base delay and shimmer phase, and
+    // the sides blend less: as mirror images of each other they stayed almost mono, L/R correlation 0.98 at full mix;
+    // now 0.74, as wide as the classic mode; its wet a touch up, so it stays as loud)
+    const shimL = 0.00012 * this.fs * Math.sin(TWO_PI * this.shimmer);
+    const shimR = 0.00012 * this.fs * Math.sin(TWO_PI * (this.shimmer + 0.25));
+    const baseR = 1.23 * base;
     let wl = 0, wr = 0;
     for (let t = 0; t < 3; t++) {
       const ph = this.ensPhase + t / 3;
       const s = Math.sin(TWO_PI * ph);
-      wl += this.read(this.bufL, base + mod * (0.5 + 0.5 * s) + shim);
-      wr += this.read(this.bufR, base + mod * (0.5 - 0.5 * s) + shim);
+      wl += this.read(this.bufL, base + mod * (0.5 + 0.5 * s) + shimL);
+      wr += this.read(this.bufR, baseR + mod * (0.5 - 0.5 * s) + shimR);
     }
     this.w = (this.w + 1) & mask;
     const dry = 1 - 0.55 * mix;
-    out[0] = l * dry + mix * 0.3 * (0.7 * wl + 0.3 * wr);
-    out[1] = r * dry + mix * 0.3 * (0.7 * wr + 0.3 * wl);
+    out[0] = l * dry + mix * 0.36 * (0.9 * wl + 0.1 * wr);
+    out[1] = r * dry + mix * 0.36 * (0.9 * wr + 0.1 * wl);
   }
 }
 

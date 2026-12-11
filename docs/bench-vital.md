@@ -8,28 +8,28 @@ same scripts (`tools/bench/script.h`); only their output is measured. Run: build
 
 Our engine is set to a clean init (one saw, analog 0, everything else off) plus the setting under test.
 
-## To fix (ranked by how audible)
+## Found, and fixed the same day (both engines, parity on the whole bank)
 
-1. **Oscillators fold up an octave below 20 Hz** (`Voice.h`: `while (center < 20 / fs) center *= 2`). C0 plays C1,
-   and a pitch drop or glide that passes ~20 Hz jumps up an octave mid-sweep. Template D (osc 1 at -12) on a low
-   note lands there. Vital plays the true pitch.
-2. **Low notes carry a noise floor of aliased interpolation images.** C1-A2 (33-110 Hz): non-harmonic energy below 15 kHz
-   -50 to -70 dB re the harmonics (Vital -63 to -100), 10-25 dB worse. From C3 up the two are close. Cause: the lowest mip levels
-   hold 1023 / 723 / 512 harmonics in 2048-sample tables, read with linear interpolation (2-4 samples a
-   harmonic at the top), so the images are not under -90 dB there as engine.md says. Fix: longer tables for
-   those levels or a cubic read.
-3. **Reverb tail rings more than Vital's:** late-tail spectral peaks 11.5-15.8 dB over the local floor (room worst) against
-   9.8-10.6. The decay knob doesn't read as RT60: 2.5 s set gives 2.7-4.0 s (Vital 3.1-3.8). Cathedral's decay
-   curve bends 4 dB (a double slope); the others are straight (0.3-0.6 dB).
-4. **Ensemble chorus barely widens:** L/R correlation 0.96 at full mix (classic 0.79, hyper 0.34, BBD 0.25;
-   Vital 0.81 at half mix). Maybe intended: owner's ear.
+1. **Oscillators folded up an octave below 20 Hz** (C0 played C1; a dive or glide through 20 Hz jumped). Now the true
+   pitch at any height (C0 measures 16.350 Hz). Only the string (its delay line ends at 15 Hz) and the sub still fold.
+2. **Low notes carried a noise floor of interpolation images** (C1-A2: -50 to -70 dB below 15 kHz, Vital -63 to -100).
+   The lowest mip levels held 1023 / 724 / 512 harmonics in 2048 samples, read in a straight line. Now a 4-point
+   (third-order Lagrange) read everywhere and those three levels 4096 long: C1-A2 -76 to -92 dB, C3-C6 -92 dB,
+   C7-C8 -118 to -121 dB (Vital -116 to -121). Cost: ~17 MB more table memory (82 -> 99 MB), CPU +6 % on a full 8-voice patch,
+   +17 % on 8 voices of 7-voice unison (0.9 % a voice at worst).
+3. **Reverb:** Decay now reads as RT60 at 1 kHz (2.5 s set: 2.53 / 2.59 / 2.68 / 2.73 s on room / plate / hall /
+   cathedral, where it was 3.4 / 2.9 / 2.7 / 1.1 s). Mode ringing (kurtosis of the late tail, 2.0 = pure noise,
+   burst in, Vital 2.5): 3.92 / 3.42 / 3.70 / 2.67 -> 3.02 / 2.63 / 2.78 / 2.65. The decay is a straight line
+   (bend 4.7 dB on cathedral, 2.7 on hall -> 0.4-0.6 dB on all four). Each type as loud as before at every Decay.
+4. **Ensemble chorus** was almost mono (L/R correlation 0.98 at full mix): now 0.74, as wide as the classic mode,
+   at the same level (within 0.3 dB).
 
 ## On par or better than Vital
 
 | Test | Ours | Vital |
 |---|---|---|
 | Pitch, C1-C8 | within 0.12 cent | within 0.17 cent |
-| Saw aliasing C3-C8, below 15 kHz | -80 to -98 dB | -91 to -121 dB (both inaudible) |
+| Saw aliasing C1-C8, below 15 kHz (after the fix) | -76 to -121 dB | -63 to -121 dB |
 | Hard sync aliasing | -65 to -80 dB | -24 to -41 dB |
 | FM aliasing (saw by saw, +12) | -7 to -38 dB | -8 to -35 dB (FM aliases in both) |
 | Drive aliasing, full saw in | -34 to -66 dB | -30 to -40 dB (soft / hard clip) |
