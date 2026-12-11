@@ -9,8 +9,8 @@
   const DEF = {
     logo:    { name: 'Logo', note: 'RUIN-1', sel: '.brand-name', fam: SP, size: 22, weight: 400, track: 0.55, caps: 'upper' },
     logosub: { name: 'Logo sub', note: 'SYNTHESIZER', sel: '.brand-sub', fam: SP, size: 8, weight: 500, track: 0.9, caps: 'upper' },
-    title:   { name: 'Box titles', note: 'OSC A, OSC B, AMP, FILTER, SUB, NOISE, FILTER ENV', sel: '.osc-page .c-title', fam: IN, size: 10, weight: 600, track: 0.08, caps: 'asis' },
-    value:   { name: 'Values', note: 'UNI, ENV, OCT / SEM / FIN, octave, glide ms, master dB, octave arrows', sel: '.chip-val, .envn-val, .glide-val, .ro-val, .kb-oct .chip-val, .kb-oct-btn', fam: IN, size: 14, weight: 500, track: 0, caps: 'asis' },
+    title:   { name: 'Box titles', note: 'OSC A, OSC B, AMP, FILTER, SUB, NOISE, FILTER ENV', sel: '.osc-page .c-title', fam: IN, size: 12, weight: 600, track: 0.08, caps: 'asis' },
+    value:   { name: 'Values', note: 'UNI, ENV, OCT / SEM / FIN, octave, glide ms, master dB, octave arrows', sel: '.chip-val, .envn-val, .glide-val, .ro-val, .kb-oct .chip-val, .kb-oct-btn', fam: IN, size: 12, weight: 500, track: 0, caps: 'asis' },
     label:   { name: 'Control labels', note: 'knob names, A B S N, MONO / POLY, LEGATO, SYNC, GLIDE, ALL CONTROLS, MASTER, FM, tabs, preset name, PITCH / MOD', sel: '.k-label, .envn-label, .seg, .v2-bottom .led .lbl, .v2-bottom .led, .glide-label, .gear-label, .ro-label, .tab, .v2-name, .route .lbl, .route, .k-fm .k-label, .kb-w-label', fam: IN, size: 10, weight: 600, track: 0.08, caps: 'upper' },
     drop:    { name: 'Dropdowns', note: 'SAW, SINE, LOW-PASS 24, WHITE NOISE', sel: '.sel-name, .sel-name option', fam: IN, size: 10, weight: 600, track: 0.08, caps: 'asis' },
     micro:   { name: 'Micro labels', note: 'OCT / SEM / FIN headers, KEY, DI, OCTAVE, TOUCH', sel: '.ob-chips .chip-label, .gk-led:not(.route) .lbl, .kb-label', fam: IN, size: 8, weight: 500, track: 0.18, caps: 'upper' },

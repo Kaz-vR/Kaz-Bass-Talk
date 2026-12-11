@@ -182,7 +182,7 @@ const NEW_LOOK = `
 /* 3 box title */
 .v2.v2.v2.v2.v2 .osc-page .c-title { font: 600 10px/1 var(--ty) !important; letter-spacing: 0.08em !important; text-shadow: none !important; }
 /* 4 value */
-.v2.v2.v2.v2.v2 .chip-val, .v2.v2.v2.v2.v2 .envn-val, .v2.v2.v2.v2.v2 .glide-val, .v2.v2.v2.v2.v2 .ro-val, .v2.v2.v2.v2.v2 .kb-oct .chip-val { font: 500 14px/1 var(--ty) !important; letter-spacing: 0 !important; font-variant-numeric: tabular-nums !important; text-shadow: none !important; }
+.v2.v2.v2.v2.v2 .chip-val, .v2.v2.v2.v2.v2 .envn-val, .v2.v2.v2.v2.v2 .glide-val, .v2.v2.v2.v2.v2 .ro-val, .v2.v2.v2.v2.v2 .kb-oct .chip-val { font: 500 12px/1 var(--ty) !important; letter-spacing: 0 !important; font-variant-numeric: tabular-nums !important; text-shadow: none !important; }
 /* 5 control label (+ tabs, preset name) */
 .v2.v2.v2.v2.v2 .k-label, .v2.v2.v2.v2.v2 .envn-label, .v2.v2.v2.v2.v2 .seg, .v2.v2.v2.v2.v2 .v2-bottom .led .lbl, .v2.v2.v2.v2.v2 .v2-bottom .led, .v2.v2.v2.v2.v2 .glide-label, .v2.v2.v2.v2.v2 .gear-label, .v2.v2.v2.v2.v2 .ro-label, .v2.v2.v2.v2.v2 .tab, .v2.v2.v2.v2.v2 .v2-name, .v2.v2.v2.v2.v2 .route .lbl, .v2.v2.v2.v2.v2 .route, .v2.v2.v2.v2.v2 .k-fm .k-label, .v2.v2.v2.v2.v2 .kb-w-label { font: 600 10px/1 var(--ty) !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; text-shadow: none !important; }
 .v2.v2.v2.v2.v2 .tab.on { text-shadow: 0 0 10px rgba(255,255,255,0.75), 0 0 2px rgba(255,255,255,0.9) !important; }
@@ -192,7 +192,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2.v2 .ob-chips .chip-label, .v2.v2.v2.v2.v2 .gk-led:not(.route) .lbl, .v2.v2.v2.v2.v2 .kb-label { font: 500 8px/1 var(--ty) !important; letter-spacing: 0.18em !important; text-transform: uppercase !important; text-shadow: none !important; }
 /* 8 key label, octave arrows */
 .v2.v2.v2.v2.v2 .key .lbl { font: 500 9px/1 var(--ty) !important; letter-spacing: 0 !important; }
-.v2.v2.v2.v2.v2 .kb-oct-btn { font: 500 14px/1 var(--ty) !important; }
+.v2.v2.v2.v2.v2 .kb-oct-btn { font: 500 12px/1 var(--ty) !important; }
 /* logo stays Space Grotesk */
 .v2.v2.v2.v2.v2 .brand-name { font: 400 22px/1 'LT Space', sans-serif !important; letter-spacing: 0.55em !important; }
 .v2.v2.v2.v2.v2 .brand-sub { font: 500 8px/1 'LT Space', sans-serif !important; letter-spacing: 0.9em !important; }
@@ -510,11 +510,11 @@ export class OscGrid {
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
       if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 13, oy + HY - 10, 20, 20], org, cl); }
       const ttl = q('.c-title', head);
-      imp(ttl, 'font-size', `${d(20)}px`); imp(ttl, 'letter-spacing', '0.08em'); imp(ttl, 'font-weight', '600'); // (the title the same size as the dropdown text next to it)
+      imp(ttl, 'font-size', `${d(17.15)}px`); imp(ttl, 'letter-spacing', '0.08em'); imp(ttl, 'font-weight', '600'); // (the title the same size as the dropdown text next to it)
       const tr = nat(ttl, ox + 41, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(20)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.08em'); imp(sn, 'font-weight', '600'); const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(17.15)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.08em'); imp(sn, 'font-weight', '600'); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const ls = (parseFloat(cs.letterSpacing) || 0) * S;
@@ -541,7 +541,7 @@ export class OscGrid {
           imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
           const l = q('.chip-label', c), v = q('.chip-val', c);
           imp(l, 'font-size', `${d(10.3)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
-          imp(v, 'font-size', `${d(19.2)}px`); imp(v, 'line-height', '1');
+          imp(v, 'font-size', `${d(17.15)}px`); imp(v, 'line-height', '1');
           if (i === cs.length - 1) c.style.marginRight = `${-lsPx(l) - 1}px`;   // the label's last letter-space is not ink
         });
       }
@@ -845,7 +845,7 @@ ${neo ? `.kb-keys .key.black { margin-left: calc(${sh}px - ${bw * 0.025}%) !impo
         { const i = ti && ink(ti); if (ti && i) { const j = sn ? inkSel(sn) : null; shift(ti, j ? j[1] - i[1] - 0.7 : y + 0.7 - (i[0] + i[1]) / 2); } }
         // the on/off square as tall as the capitals: top on the top line, bottom on the baseline (right edge where it was)
         { const i = ti && ink(ti), pw = qo('.ob-head > .gk-rpw', p) ?? qo('.gk-rpw', p);
-          if (i && pw) { const rb = pw.getBoundingClientRect(), sq = (i[1] - i[0]) / S + (1.45), W = rb.width / S, H = rb.height / S, nx = (W - sq) / 2, ny = (H - sq) / 2;
+          if (i && pw) { const rb = pw.getBoundingClientRect(), sq = (i[1] - i[0]) / S + (1.2), W = rb.width / S, H = rb.height / S, nx = (W - sq) / 2, ny = (H - sq) / 2;
             pw.style.setProperty('--sqi', `${d2(nx)}px`); pw.style.setProperty('--sqy2', `${d2(ny)}px`); pw.style.setProperty('--sqx', `${d2(W - 1 - sq - nx)}px`); pw.style.setProperty('--sqy', `${d2((i[0] - rb.top) / S - ny + (0.0))}px`); } }
         // OCT / SEM / FIN: the top of the label ink on the 2-box margin (the chips' row is packed against the right margin)
         const row = qo('.ob-chips', p), c0 = qo('.ob-chips .chip-label', p), a0 = c0 && ink(c0);
