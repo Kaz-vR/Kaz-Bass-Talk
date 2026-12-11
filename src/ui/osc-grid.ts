@@ -514,7 +514,7 @@ export class OscGrid {
       const tr = nat(ttl, ox + 41, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(17.15)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.16em'); imp(sn, 'font-weight', '400'); imp(sn, 'font-family', "'LT Space', sans-serif"); /* the LFO page dropdown type */ const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(14.29)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.16em'); imp(sn, 'font-weight', '400'); imp(sn, 'font-family', "'LT Space', sans-serif"); /* the LFO page dropdown type */ const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const ls = (parseFloat(cs.letterSpacing) || 0) * S;
@@ -541,7 +541,7 @@ export class OscGrid {
           imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
           const l = q('.chip-label', c), v = q('.chip-val', c);
           imp(l, 'font-size', `${d(10.3)}px`); imp(l, 'letter-spacing', `${d(2)}px`); imp(l, 'line-height', '1');
-          imp(v, 'font-size', `${d(17.15)}px`); imp(v, 'line-height', '1');
+          imp(v, 'font-size', `${d(14.29)}px`); imp(v, 'line-height', '1'); // OCT / SEM / FIN numbers: 10
           if (i === cs.length - 1) c.style.marginRight = `${-lsPx(l) - 1}px`;   // the label's last letter-space is not ink
         });
       }
