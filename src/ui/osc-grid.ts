@@ -514,7 +514,7 @@ export class OscGrid {
       const tr = nat(ttl, ox + 41, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(17.15)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.08em'); imp(sn, 'font-weight', '600'); const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(17.15)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.16em'); imp(sn, 'font-weight', '400'); imp(sn, 'font-family', "'LT Space', sans-serif"); /* the LFO page dropdown type */ const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const ls = (parseFloat(cs.letterSpacing) || 0) * S;
