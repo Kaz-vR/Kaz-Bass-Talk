@@ -510,11 +510,11 @@ export class OscGrid {
       const pw = qo(':scope > .ob-head > .power, :scope > .ob-head > .ob-bar', p);
       if (pw) { this.ac(pw, 'gk-rpw'); if (pw.classList.contains('ob-bar')) this.ac(pw, 'gk-bar'); put(pw, [ox + 13, oy + HY - 10, 20, 20], org, cl); }
       const ttl = q('.c-title', head);
-      imp(ttl, 'font-size', `${d(15)}px`); imp(ttl, 'letter-spacing', '0.08em'); imp(ttl, 'font-weight', '600'); // (the title the same size as the dropdown text next to it)
+      imp(ttl, 'font-size', `${d(20)}px`); imp(ttl, 'letter-spacing', '0.08em'); imp(ttl, 'font-weight', '600'); // (the title the same size as the dropdown text next to it)
       const tr = nat(ttl, ox + 41, cy, org, cl);
       if (o.sel) {
         const s = q('.sel', head); this.ac(s, 'gk-sel');
-        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(15)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.08em'); imp(sn, 'font-weight', '600'); const cs = getComputedStyle(sn);
+        const sn = q<HTMLSelectElement>('select', s); imp(sn, 'font-size', `${d(20)}px`); imp(sn, 'line-height', '1'); imp(sn, 'letter-spacing', '0.08em'); imp(sn, 'font-weight', '600'); const cs = getComputedStyle(sn);
         const cx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
         cx.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) * S}px ${cs.fontFamily}`;
         const ls = (parseFloat(cs.letterSpacing) || 0) * S;
@@ -845,8 +845,8 @@ ${neo ? `.kb-keys .key.black { margin-left: calc(${sh}px - ${bw * 0.025}%) !impo
         { const i = ti && ink(ti); if (ti && i) { const j = sn ? inkSel(sn) : null; shift(ti, j ? j[1] - i[1] - 0.7 : y + 0.7 - (i[0] + i[1]) / 2); } }
         // the on/off square as tall as the capitals: top on the top line, bottom on the baseline (right edge where it was)
         { const i = ti && ink(ti), pw = qo('.ob-head > .gk-rpw', p) ?? qo('.gk-rpw', p);
-          if (i && pw) { const rb = pw.getBoundingClientRect(), sq = (i[1] - i[0]) / S + (0.4), W = rb.width / S, H = rb.height / S, nx = (W - sq) / 2, ny = (H - sq) / 2;
-            pw.style.setProperty('--sqi', `${d2(nx)}px`); pw.style.setProperty('--sqy2', `${d2(ny)}px`); pw.style.setProperty('--sqx', `${d2(W - 1 - sq - nx)}px`); pw.style.setProperty('--sqy', `${d2((i[0] - rb.top) / S - ny + (-1.0))}px`); } }
+          if (i && pw) { const rb = pw.getBoundingClientRect(), sq = (i[1] - i[0]) / S + (1.45), W = rb.width / S, H = rb.height / S, nx = (W - sq) / 2, ny = (H - sq) / 2;
+            pw.style.setProperty('--sqi', `${d2(nx)}px`); pw.style.setProperty('--sqy2', `${d2(ny)}px`); pw.style.setProperty('--sqx', `${d2(W - 1 - sq - nx)}px`); pw.style.setProperty('--sqy', `${d2((i[0] - rb.top) / S - ny + (0.0))}px`); } }
         // OCT / SEM / FIN: the top of the label ink on the 2-box margin (the chips' row is packed against the right margin)
         const row = qo('.ob-chips', p), c0 = qo('.ob-chips .chip-label', p), a0 = c0 && ink(c0);
         if (row && a0) shift(row, O[k][1] + 20 - a0[0]);
