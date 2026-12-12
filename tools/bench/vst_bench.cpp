@@ -41,7 +41,7 @@ extern "C" intptr_t host(AEffect*, int32_t op, int32_t, intptr_t, void* ptr, flo
 
 // Build: g++ -O2 -std=c++17 -o vst_bench tools/bench/vst_bench.cpp -ldl
 // Dev only: plays a bench script (script.h) through a reference VST2 plugin (Linux .so), as a black box.
-//   vst_bench <plugin.so> <script.txt> <out.wav> <sampleRate> [p<i>=<v> ...]
+//   vst_bench <plugin.so> <script.txt> <out.wav> <sampleRate> [p<i>=<v> ...] [chunk=<preset file>] [dump=<file>]
 // p<i>=<v> set before the settle; the script's set/ramp take normalized values. Prints the render time.
 int main(int argc, char** argv) {
   if (argc < 5) { printf("usage: vst_bench plugin.so script.txt out.wav sr [p<i>=<v>...]\n"); return 1; }
@@ -54,6 +54,15 @@ int main(int argc, char** argv) {
   for (int a = 5; a < argc; a++) { std::string s = argv[a]; if (s[0] == 'p') { size_t q = s.find('='); sets.push_back({atoi(s.substr(1, q - 1).c_str()), (float)atof(s.c_str() + q + 1)}); } }
   double endT; auto ev = readScript(argv[2], endT);
   for (auto& p : sets) e->setParameter(e, p.first, p.second);
+  for (int a = 5; a < argc; a++) { std::string s = argv[a];
+    if (s.rfind("chunk=", 0) == 0) {  // load a preset file as the plugin's state (u-he: .h2p text)
+      FILE* f = fopen(s.c_str() + 6, "rb"); if (!f) { printf("no chunk file\n"); return 5; }
+      std::vector<char> b; char t[65536]; size_t r; while ((r = fread(t, 1, sizeof t, f)) > 0) b.insert(b.end(), t, t + r); fclose(f); b.push_back(0);
+      intptr_t ok = e->dispatcher(e, 24, 1, (intptr_t)b.size() - 1, b.data(), 0); printf("setChunk %ld\n", (long)ok);
+    } else if (s.rfind("dump=", 0) == 0) {
+      void* d = 0; intptr_t n = e->dispatcher(e, 23, 1, 0, &d, 0); FILE* f = fopen(s.c_str() + 5, "wb"); if (f && d) { fwrite(d, 1, n, f); fclose(f); } printf("getChunk %ld\n", (long)n);
+    }
+  }
   std::vector<float> ob0(g_block), ob1(g_block), ib(g_block); float* op[2] = {ob0.data(), ob1.data()}; float* ip[2] = {ib.data(), ib.data()};
   e->dispatcher(e, 12, 0, 1, 0, 0); e->dispatcher(e, 71, 0, 0, 0, 0);
   for (int k = 0; k < (int)(0.5 * g_sr / g_block); k++) {
