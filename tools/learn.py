@@ -3,9 +3,12 @@
 import sys, os, json, re, glob, numpy as np; sys.path.insert(0, os.path.dirname(__file__))
 import lt, fit, rip, lorn
 from concurrent.futures import ThreadPoolExecutor
-S = json.load(open(lt.S + 'pilot/src_all.json'))
-FK = [k for k in S[0]['f'] if k not in ('peak_db', 'dc', 'held_rms_db')]
-X = np.array([[float(s['f'].get(k) or 0) for k in FK] for s in S]); mu, sd = X.mean(0), X.std(0) + 1e-9; Z = (X - mu) / sd
+# the measured bass index is only used by the bass family search below; shelf.py brings its own family
+_P = lt.S + 'pilot/src_all.json'
+S = json.load(open(_P)) if os.path.exists(_P) else []
+if S:
+    FK = [k for k in S[0]['f'] if k not in ('peak_db', 'dc', 'held_rms_db')]
+    X = np.array([[float(s['f'].get(k) or 0) for k in FK] for s in S]); mu, sd = X.mean(0), X.std(0) + 1e-9; Z = (X - mu) / sd
 POOL = [r for f in glob.glob(lt.S + '*/A.json') for r in json.load(open(f))]
 def family(srcs, pat, n=20):
     """The slot's sources, then presets that measure close to them; a name match only counts if it also measures close."""
