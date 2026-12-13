@@ -1,0 +1,821 @@
+{
+ "db_version": 844,
+ "saved_at": "2026-12-13T15:43:07.224879Z",
+ "votes": {
+  "Long Basses>Sub>Sine Sub": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Sine Sub"
+   }
+  },
+  "Long Basses>Reese>Classic Reese": {
+   "picks": [
+    "C1"
+   ],
+   "names": {
+    "C1": "Reese Bass"
+   }
+  },
+  "Long Basses>Reese>Wide Reese": {
+   "picks": [
+    "B2"
+   ]
+  },
+  "Long Basses>Reese>Detroit Reese": {
+   "picks": [
+    "C3"
+   ],
+   "names": {
+    "C3": "Destroyt Michigan Bass (LORN) X!"
+   }
+  },
+  "Long Basses>Supersaw bass>Supersaw Bass": {
+   "picks": [
+    "A1",
+    "A2"
+   ],
+   "names": {
+    "A1": "Supersaw Bass",
+    "A2": "Thick Supersaw"
+   }
+  },
+  "Long Basses>808>808": {
+   "picks": [
+    "B1"
+   ]
+  },
+  "Long Basses>Drone bass>Drone bass": {
+   "picks": [
+    "B1"
+   ],
+   "names": {
+    "B1": "Low Haze Drone"
+   }
+  },
+  "Long Basses>Drone bass>Rumble Bass": {
+   "picks": [
+    "A3",
+    "C2"
+   ],
+   "names": {
+    "A3": "Moogish Drone",
+    "C2": "Abgrund (+) X!"
+   }
+  },
+  "Long Basses>Drone bass>Blade Runner Drone": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Bladerunner Drone"
+   }
+  },
+  "Long Basses>Drone bass>Pedal Drone": {
+   "picks": [
+    "B1"
+   ]
+  },
+  "Long Basses>Drone bass>Dark Pedal Sub": {
+   "picks": [
+    "A1",
+    "B2"
+   ],
+   "names": {
+    "B2": "Dark Moogish Drone X!",
+    "A1": "Ominous Background Drone"
+   }
+  },
+  "Long Basses>Neuro>Sync": {
+   "picks": [
+    "A3",
+    "B3"
+   ]
+  },
+  "Long Basses>Neuro>FM": {
+   "picks": [
+    "A2",
+    "A3"
+   ]
+  },
+  "Long Basses>Neuro>Ring-mod": {
+   "picks": [
+    "B3"
+   ]
+  },
+  "Long Basses>Neuro>Wavefold": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Long Basses>Neuro>Neurobass": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Long Basses>Growl>FM Growl Bass": {
+   "picks": [
+    "C1"
+   ],
+   "names": {
+    "C1": "FM Growl"
+   }
+  },
+  "Long Basses>Acid Bass>Acid Bass": {
+   "picks": [
+    "A1",
+    "B1",
+    "B2",
+    "B3"
+   ]
+  },
+  "Long Basses>Acid Bass>TB-303 Acid Line": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "VT 303 (dry) X!"
+   }
+  },
+  "Long Basses>Acid Bass>TB-303 Squelch": {
+   "picks": [
+    "A3",
+    "C1"
+   ]
+  },
+  "Long Basses>Moog-style>Moog Saw": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Long Basses>Moog-style>Moog Square": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Long Basses>Moog-style>Moog Thick": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Long Basses>Moog-style>Minimoog Bass (Are Friends Electric?-style)": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Long Basses>Moog-style>Taurus Pedal Bass": {
+   "picks": [
+    "A1",
+    "B2"
+   ]
+  },
+  "Long Basses>Moog-style>SH-101 Bass": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Long Basses>Moog-style>Juno Sub Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Long Basses>Moog-style>Hyperion Analog Bass (Gesaffelstein-style)": {
+   "picks": [
+    "B3"
+   ]
+  },
+  "Long Basses>Moog-style>Sovietwave Analog Bass": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Long Basses>Fuzz bass>Fuzz Bass": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Long Basses>Hoover bass>Hoover Bass": {
+   "picks": [
+    "A1",
+    "C1"
+   ]
+  },
+  "Long Basses>Hoover bass>Alpha Juno Hoover (Mentasm-style)": {
+   "picks": [
+    "C1"
+   ]
+  },
+  "Long Basses>FM bass>FM Bass": {
+   "picks": [
+    "C2"
+   ]
+  },
+  "Long Basses>FM bass>Metallic Bass": {
+   "picks": [
+    "C3"
+   ]
+  },
+  "Long Basses>Wavetable bass>Wavetable Bass": {
+   "picks": [
+    "B3"
+   ]
+  },
+  "Long Basses>Dub bass>Dub Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Long Basses>Dub bass>Reggae Roots Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Long Basses>Tritone dark bass>Tritone Bass": {
+   "picks": [
+    "B3"
+   ]
+  },
+  "Long Basses>Industrial>Buzzing Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Long Basses>Industrial>Clank Bass": {
+   "picks": [
+    "C1"
+   ]
+  },
+  "Long Basses>Industrial>Inharmonic Bass": {
+   "picks": [
+    "B2"
+   ]
+  },
+  "Long Basses>Ring-mod bass>Ring-Mod Bass": {
+   "picks": [
+    "B1"
+   ]
+  },
+  "Long Basses>Long sync bass>Sync Bass": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Long Basses>Rolling bass>Saw Rolling Bass": {
+   "picks": [
+    "B3"
+   ]
+  },
+  "Long Basses>Rolling bass>Sub Rolling Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Long Basses>Chiptune bass>Triangle Chip Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Long Basses>Chiptune bass>Pulse Chip Bass": {
+   "picks": [
+    "B1"
+   ]
+  },
+  "Long Basses>Pulse bass>Dystopia Pulse Bass": {
+   "picks": [
+    "C2"
+   ]
+  },
+  "Long Basses>Electro bass>Electro Bass": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Saw Pluck Bass": {
+   "picks": [
+    "A2",
+    "A3"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Supersaw Pluck Bass": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Square Pluck Bass": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Triangle Pluck Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Octave Pluck Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Fitfh Pluck Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Hollow Pluck Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Thump>Thumb Bass": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Thumb Bass"
+   }
+  },
+  "Short Basses>Rubber>Rubber Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Rubber>Resonant Pluck": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Short Basses>Rubber>Flashlight-style Moog Funk Bass": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Short Basses>Rubber>Chameleon-style Funk Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Pulse bass>Narrow Pulse": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Pulse bass>Wide Pulse": {
+   "picks": [
+    "A1",
+    "A3",
+    "B2"
+   ]
+  },
+  "Short Basses>Pulse bass>Italo Octave Bass": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Short Basses>Pulse bass>Synthwave Rolling Bass": {
+   "picks": [
+    "B1"
+   ]
+  },
+  "Short Basses>FM pluck>FM Pluck": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Short Basses>FM pluck>DX7 Slap Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Short Basses>Boing>Boing Pluck": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Short Basses>Offbeat house>House Pluck": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Short Basses>Offbeat house>Detroit Techno Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Picked bass>Upright Bass": {
+   "picks": [
+    "A2",
+    "A3"
+   ]
+  },
+  "Short Basses>Picked bass>Electronic Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Picked bass>Slap Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Short Basses>Picked bass>Doom Jazz Upright": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Short Basses>Psy bass>Galloping Psy Bass": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Short Basses>Chiptune bass>Triangle Chip Pluck Bass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Short Basses>Chiptune bass>Pulse Chip Pluck Bass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Leads>Saw>Saw Lead": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Leads>Saw>Jupiter-8 Lead": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Leads>Saw>Dreamy Outrun Lead (Nightcall-style)": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Leads>Square>Hollow Square Lead": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Leads>Supersaw>Tight": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Leads>Supersaw>Fifth stack": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Leads>Supersaw>Dark": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Leads>Hoover>Hoover Lead": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Leads>Rave>Rave Lead": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Leads>PWM>Wide PWM Lead": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Leads>Soft sine>Sine Lead": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Leads>Formant>Ah Lead": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Nasal Lead"
+   }
+  },
+  "Leads>Screamer>Screamer Lead": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Leads>Fat Moog solo>Fat Moog solo lead": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Leads>Acid lead>Acid Lead": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Squelcher Lead"
+   }
+  },
+  "Leads>Glide lead>Whine Lead (G-funk)": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Plucks>Synth pluck>Saw Pluck": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3"
+   ]
+  },
+  "Plucks>Synth pluck>Square Pluck": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3"
+   ]
+  },
+  "Plucks>Synth pluck>Triangle Pluck": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Plucks>Synth pluck>Octave Pluck": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Plucks>Synth pluck>Stranger-Things-style Arp (Prophet)": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Plucks>Synth pluck>Berlin School Sequence": {
+   "picks": [
+    "B2"
+   ]
+  },
+  "Plucks>Synth pluck>Oxygene-style Sequence": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Plucks>Synth pluck>Outrun Arp": {
+   "picks": [
+    "B1"
+   ]
+  },
+  "Plucks>Future-bass pluck>Future-bass Pluck": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Plucks>Future-bass pluck>Kawaii Future Chord Pluck": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Plucks>String pluck>Harp": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Plucks>String pluck>String": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Plucks>Guitar>Nylon Guitar": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Plucks>Guitar>Steel Guitar": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Pads & Strings>Warm analog>Warm Saw Pad": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Pads & Strings>Warm analog>Analog Saw + square Pad": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3",
+    "B1",
+    "B2"
+   ]
+  },
+  "Pads & Strings>Warm analog>Juno-106 Chorus Pad": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3",
+    "B1",
+    "B2"
+   ]
+  },
+  "Pads & Strings>Warm analog>Jupiter-8 Pad": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Pads & Strings>Warm analog>Prophet-5 Pad": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Pads & Strings>Warm analog>Dark Wave Pad (Cure / Joy Division-style)": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Pads & Strings>Warm analog>Synthwave Brass Pad": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Pads & Strings>Dark drone pad>Blade Runner Pad": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Pads & Strings>Glass pad>Additive Pad": {
+   "picks": [
+    "A1",
+    "B1"
+   ],
+   "names": {
+    "A1": "Glassy Pad"
+   }
+  },
+  "Pads & Strings>Glass pad>D-50 Fantasia-style Digital Pad": {
+   "picks": [
+    "B1",
+    "B2",
+    "C3"
+   ]
+  },
+  "Pads & Strings>Glass pad>Voyager-style DX Pad": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Pads & Strings>Airy>Airy Pad": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Pads & Strings>Airy>Triangle + noise Pad": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Pads & Strings>Airy>Wavestation-style Pad": {
+   "picks": [
+    "C3"
+   ]
+  },
+  "Pads & Strings>Airy>Dreampunk Pad": {
+   "picks": [
+    "A3",
+    "B1",
+    "B2",
+    "C3"
+   ]
+  },
+  "Pads & Strings>Supersaw pad>Wide Supersaw Pad": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Pads & Strings>Supersaw pad>Fifth Supersaw Pad": {
+   "picks": [
+    "A3",
+    "B2"
+   ]
+  },
+  "Pads & Strings>Mellotron pad>Mellotron Pad": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Pads & Strings>Mellotron pad>Mellotron Flute Pad": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Pads & Strings>Mellotron pad>Mellotron Strings Pad": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Pads & Strings>Mellotron pad>Mellotron Violin": {
+   "picks": [
+    "A2",
+    "B1"
+   ]
+  },
+  "Pads & Strings>PWM pad>PWM Pad": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Pads & Strings>Metallic>Metallic Pad": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Pads & Strings>Inharmonic>Inharmonic Pad": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Pads & Strings>Ghost>Ghost Pad": {
+   "picks": [
+    "A2",
+    "B3"
+   ]
+  },
+  "Pads & Strings>Filtered>Filtered Pad": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Pads & Strings>Ice>Ice Pad": {
+   "picks": [
+    "C1"
+   ]
+  },
+  "Pads & Strings>Shimmer>Shimmer Pad": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Pads & Strings>Swell>Jupiter-8 Swell": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Dark Pad"
+   }
+  },
+  "Pads & Strings>String ensemble>Bright Srings": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Pads & Strings>String ensemble>Warm Strings": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Pads & Strings>String ensemble>Roland String Machine": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Pads & Strings>Solo bowed>Solo Bowed Strings": {
+   "picks": [
+    "C1"
+   ]
+  },
+  "Pads & Strings>Dark ambient>Cave Drone": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Brooding Pad"
+   }
+  }
+ }
+}
