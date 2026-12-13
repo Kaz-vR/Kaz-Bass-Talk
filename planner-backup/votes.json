@@ -1,6 +1,6 @@
 {
- "db_version": 844,
- "saved_at": "2026-12-13T15:43:07.224879Z",
+ "db_version": 975,
+ "saved_at": "2026-12-13T18:19:05.285128Z",
  "votes": {
   "Long Basses>Sub>Sine Sub": {
    "picks": [
@@ -28,7 +28,7 @@
     "C3"
    ],
    "names": {
-    "C3": "Destroyt Michigan Bass (LORN) X!"
+    "C3": "Fat Reese"
    }
   },
   "Long Basses>Supersaw bass>Supersaw Bass": {
@@ -323,6 +323,11 @@
   "Short Basses>Plucked Synth Bass>Fitfh Pluck Bass": {
    "picks": [
     "A1"
+   ]
+  },
+  "Short Basses>Plucked Synth Bass>Octave Pluck Bass (2)": {
+   "picks": [
+    "A3"
    ]
   },
   "Short Basses>Plucked Synth Bass>Hollow Pluck Bass": {
@@ -815,6 +820,375 @@
    ],
    "names": {
     "A2": "Brooding Pad"
+   }
+  },
+  "Brass & Winds>Synth brass>Saw Synth Brass": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3"
+   ]
+  },
+  "Brass & Winds>Synth brass>Detuned poly Synth Brass": {
+   "picks": [
+    "A3"
+   ]
+  },
+  "Brass & Winds>Synth brass>Dark Synth Brass": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Brass & Winds>Synth brass>Jump-style Brass (OB)": {
+   "picks": [
+    "A2",
+    "A3"
+   ]
+  },
+  "Brass & Winds>Synth brass>Axel-F-style Brass (JX-3P)": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Brass & Winds>Synth brass>CS-80 Brass": {
+   "picks": [
+    "C2"
+   ]
+  },
+  "Brass & Winds>Synth brass>DX7 Brass 1": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Brass Stab": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Staccato Saw Brass": {
+   "picks": [
+    "B1",
+    "B3"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Staccato Poly Brass": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Dark Staccato Brass": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Staccato Trumpet": {
+   "picks": [
+    "A2",
+    "A3",
+    "B2"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Staccato Horns": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Staccato Trombone": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Axel-F-style Staccato Brass": {
+   "picks": [
+    "A1",
+    "A2",
+    "A3"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>Jupiter-8 Brass Stab": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Brass & Winds>Staccato brass / stab>DX7 Staccato Brass": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Brass & Winds>Brass lead>Soft Brass Lead": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Brass & Winds>Brass section>French horn": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Brass & Winds>Brass section>Sax": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Rhodes>Rhodes": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Keys & Organ>Wurlitzer>Wurlitzer": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Wurlitzer>200A Wurly": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Keys & Organ>Clavinet>Clavinet": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Clavinet"
+   }
+  },
+  "Keys & Organ>Felt piano>Felt Piano": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Toy piano>Toy Piano": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Keys & Organ>Harpsichord>Harpsichord": {
+   "picks": [
+    "A3"
+   ],
+   "names": {
+    "A3": "Harpsichord"
+   }
+  },
+  "Keys & Organ>Tonewheel>Tonewheel Organ": {
+   "picks": [
+    "A2"
+   ]
+  },
+  "Keys & Organ>Tonewheel>B3 Whiter-Shade-style": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Keys & Organ>Tonewheel>Jimmy Smith Jazz B3": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Pipe organ>Pipe Organ": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Church Organ"
+   }
+  },
+  "Keys & Organ>Accordion>Accordion": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Accordion"
+   }
+  },
+  "Keys & Organ>Poly synth keys>Poly Synth Keys": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Poly synth keys>JX-3P Keys": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Lofi keys>Lofi Rhodes": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Lofi e piano"
+   }
+  },
+  "Keys & Organ>Lofi keys>Tape Piano": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Piano>Upright Piano": {
+   "picks": [
+    "A1",
+    "A3"
+   ]
+  },
+  "Keys & Organ>Piano>M1-style House Piano (Show Me Love-style)": {
+   "picks": [
+    "A2",
+    "A3"
+   ],
+   "names": {
+    "A2": "House Piano",
+    "A3": "House Piano II"
+   }
+  },
+  "Keys & Organ>Piano>DX7 Piano 1": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Keys & Organ>Piano>Doom Jazz Piano": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Dark Piano"
+   }
+  },
+  "Keys & Organ>Synth organ>Synth Organ": {
+   "picks": [
+    "A1",
+    "A2"
+   ]
+  },
+  "Keys & Organ>Chiptune keys>Chip Piano": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Chiptune Piano"
+   }
+  },
+  "Bells & Mallets>FM bell>FM Bells": {
+   "picks": [
+    "A1",
+    "A3"
+   ],
+   "names": {
+    "A1": "FM Bell 1"
+   }
+  },
+  "Bells & Mallets>Glass bell>Glass Bells": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Bells & Mallets>Tubular>Tubular Bells": {
+   "picks": [
+    "A3"
+   ],
+   "names": {
+    "A3": "Glassy Bell II"
+   }
+  },
+  "Bells & Mallets>Church bell>Church Bell": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Tubular and Chimes"
+   }
+  },
+  "Bells & Mallets>Celesta>Celesta": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Celesta"
+   }
+  },
+  "Bells & Mallets>Celesta>Dark Celesta": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Twinkle Bell"
+   }
+  },
+  "Bells & Mallets>Glockenspiel>Glockenspiel": {
+   "picks": [
+    "A3"
+   ],
+   "names": {
+    "A3": "Glockenspiel"
+   }
+  },
+  "Bells & Mallets>Marimba>Hard mallet Marimba": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Marimba"
+   }
+  },
+  "Bells & Mallets>Vibraphone>Vibraphone": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Vibraphone"
+   }
+  },
+  "Bells & Mallets>Kalimba>Kalimba": {
+   "picks": [
+    "A2"
+   ],
+   "names": {
+    "A2": "Kallimba"
+   }
+  },
+  "Bells & Mallets>Steel drum>Steel Drum": {
+   "picks": [
+    "A1"
+   ]
+  },
+  "Bells & Mallets>Singing bowl>Singing Bowl": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Singing Bowl"
+   }
+  },
+  "Bells & Mallets>Xylophone>Xylophone": {
+   "picks": [
+    "A3"
+   ],
+   "names": {
+    "A3": "Xylophone"
+   }
+  },
+  "Bells & Mallets>Gong>Gong": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Gong"
+   }
+  },
+  "Bells & Mallets>Chiptune bell>Chip Bell": {
+   "picks": [
+    "A1"
+   ],
+   "names": {
+    "A1": "Chip Bell"
    }
   }
  }
