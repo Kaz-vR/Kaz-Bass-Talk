@@ -274,6 +274,26 @@ if __name__ == '__main__':
         for s in search(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)[:200]: print(f"{s['src']:22} {s['style']:12} {s['name']}")
     else:
         c = load(sys.argv[2]); only = sys.argv[3:] or None
+        if cmd == 'batch':
+            # one bounded batch: whole slots (A then B) until the time budget is spent, then stop cleanly; build when every slot is done.
+            # Run it again for the next batch. No call ever comes near a 2-hour job limit, so nothing has to be restarted after a timeout.
+            import time; t0 = time.time(); budget = float(sys.argv[3]) * 60 if len(sys.argv) > 3 else 5400; d = outdir(c)
+            def done():
+                A = json.load(open(d + '/A.json')) if os.path.exists(d + '/A.json') else []
+                L = json.load(open(d + '/learned.json')) if os.path.exists(d + '/learned.json') else {}
+                K = set(json.load(open(d + '/skipped.json'))) if os.path.exists(d + '/skipped.json') else set()
+                return [s for s in c['slots'] if s['key'] in K or (sum(1 for r in A if r['key'] == s['key']) >= 1 and s['key'] in L)]
+            for s in c['slots']:
+                if s in done(): continue
+                if time.time() - t0 > budget: break
+                run_A(c, [s['slot']]); run_B(c, [s['slot']])
+                if s not in done():   # every source failed: note it and move on rather than retrying it forever
+                    K = json.load(open(d + '/skipped.json')) if os.path.exists(d + '/skipped.json') else []
+                    json.dump(K + [s['key']], open(d + '/skipped.json', 'w')); print('SKIPPED', s['slot'], flush=True)
+            left = len(c['slots']) - len(done())
+            if left == 0 and not os.path.exists(d + '/battles_part.json'): build(c)
+            print('BATCH', 'DONE' if left == 0 and os.path.exists(d + '/battles_part.json') else f'MORE ({left} slots left)', flush=True)
+            sys.exit(0)
         if cmd in ('A', 'all'): run_A(c, only)
         if cmd in ('B', 'all'): run_B(c, only)
         if cmd in ('build', 'all'): build(c)
