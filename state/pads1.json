@@ -1,0 +1,325 @@
+{
+ "shelf": "Pads & Strings",
+ "out": "pads1",
+ "folder": "pads",
+ "slots": [
+  {
+   "key": "pads & strings>warm analog>warm saw pad",
+   "sub": "Warm analog",
+   "slot": "Warm Saw Pad",
+   "kind": "pad",
+   "sources": [
+    "Analog Pad",
+    "Classic Pad - soft",
+    "analogue_saw_pad",
+    "Warm Tone",
+    "analog_style_pad",
+    "satoshi__makoto_warm_pad"
+   ],
+   "pat": "warm|analog|saw.?pad",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>analog saw + square pad",
+   "sub": "Warm analog",
+   "slot": "Analog Saw + square Pad",
+   "kind": "pad",
+   "sources": [
+    "PD_Square_n_Saw",
+    "Classic Pad - bright",
+    "80s Polypad",
+    "Square_Pad",
+    "Analog Pad"
+   ],
+   "pat": "analog|square|saw.?pad",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>analog triangle + saw pad",
+   "sub": "Warm analog",
+   "slot": "Analog Triangle + saw Pad",
+   "kind": "pad",
+   "sources": [
+    "Simple Wavering Pad",
+    "Calm & Warm",
+    "Pads Soft String",
+    "Weightless Pad",
+    "Breeze Pad"
+   ],
+   "pat": "soft|warm|wavering|calm",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>juno-106 chorus pad",
+   "sub": "Warm analog",
+   "slot": "Juno-106 Chorus Pad",
+   "kind": "pad",
+   "sources": [
+    "Juno Power Pad - light",
+    "zZ-Juno_60",
+    "PD_Juno",
+    "zZ-Faraway_Juno",
+    "Juno Power Pad - dark"
+   ],
+   "pat": "juno",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>jupiter-8 pad",
+   "sub": "Warm analog",
+   "slot": "Jupiter-8 Pad",
+   "kind": "pad",
+   "sources": [
+    "Spacy Jupiter",
+    "Jupiter",
+    "Above The City",
+    "80s Polypad"
+   ],
+   "pat": "jupiter|80s|poly",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>prophet-5 pad",
+   "sub": "Warm analog",
+   "slot": "Prophet-5 Pad",
+   "kind": "pad",
+   "sources": [
+    "The Prophit",
+    "zZ-Prophet_Oldie_PAD",
+    "zZ-Prophet_calmer",
+    "Prophet Strings"
+   ],
+   "pat": "proph",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>ob-xa pad",
+   "sub": "Warm analog",
+   "slot": "OB-Xa Pad",
+   "kind": "pad",
+   "sources": [
+    "OBX Strings",
+    "OB-xD_strings_IV",
+    "OB-xD_strings_IV_II",
+    "Lament - big"
+   ],
+   "pat": "ob-?x|lament",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>polysix pad",
+   "sub": "Warm analog",
+   "slot": "Polysix Pad",
+   "kind": "pad",
+   "sources": [
+    "Polysix Pad",
+    "Juno Power Pad - light",
+    "Classic Pad - soft",
+    "80s Polypad"
+   ],
+   "pat": "polysix|poly|classic",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>dark wave pad (cure / joy division-style)",
+   "sub": "Warm analog",
+   "slot": "Dark Wave Pad (Cure / Joy Division-style)",
+   "kind": "pad",
+   "sources": [
+    "Lament - narrow",
+    "Murky Memory",
+    "Reminisce",
+    "Gloom",
+    "Sooty Curtains"
+   ],
+   "pat": "dark|gloom|murk|lament",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>warm analog>synthwave brass pad",
+   "sub": "Warm analog",
+   "slot": "Synthwave Brass Pad",
+   "kind": "pad",
+   "sources": [
+    "PD_-_Synthwave_-_Afterglow",
+    "Synthwave_Pad",
+    "Slow Brassy",
+    "Icy_Brassington",
+    "PD_-_Synthwave_-_Colored_Past"
+   ],
+   "pat": "synthwave|brass",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>supersaw pad>wide supersaw pad",
+   "sub": "Supersaw pad",
+   "slot": "Wide Supersaw Pad",
+   "kind": "pad",
+   "sources": [
+    "Supersaw_1",
+    "Friendly_Neighborhood_Supersaw",
+    "trance_pad_1",
+    "Vers_Super_Saw",
+    "Superfuturesaw"
+   ],
+   "pat": "super.?saw|trance",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>supersaw pad>fifth supersaw pad",
+   "sub": "Supersaw pad",
+   "slot": "Fifth Supersaw Pad",
+   "kind": "pad",
+   "sources": [
+    "Stacked Fifths",
+    "FUTURE_BASS_CHORD_1",
+    "Pad Chords Hypersaw Ocean",
+    "Supersaw_1"
+   ],
+   "pat": "fifth|super.?saw|hypersaw",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>shimmer>shimmer pad",
+   "sub": "Shimmer",
+   "slot": "Shimmer Pad",
+   "kind": "pad",
+   "sources": [
+    "Stardust",
+    "Sparkle",
+    "Glitter",
+    "Space_Dust",
+    "Rich In Paradise"
+   ],
+   "pat": "shimmer|sparkl|glitter|dust|star",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>ambient wash>eno-style airport pad",
+   "sub": "Ambient wash",
+   "slot": "Eno-style Airport Pad",
+   "kind": "pad",
+   "sources": [
+    "Meditation",
+    "Weightless Pad",
+    "Pads Sine Reverb",
+    "Ambi_Wall",
+    "Slowdonia"
+   ],
+   "pat": "ambi|meditat|weightless|sine",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  }
+ ]
+}

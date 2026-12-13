@@ -1,0 +1,300 @@
+{
+ "shelf": "Pads & Strings",
+ "out": "pads2",
+ "folder": "pads",
+ "slots": [
+  {
+   "key": "pads & strings>string ensemble>bright srings",
+   "sub": "String ensemble",
+   "slot": "Bright Srings",
+   "kind": "pad",
+   "sources": [
+    "String_Section",
+    "Lush Strings",
+    "Expandable_String_Ensemble",
+    "string_ensembles",
+    "STR_-_Strings"
+   ],
+   "pat": "string",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>string ensemble>warm strings",
+   "sub": "String ensemble",
+   "slot": "Warm Strings",
+   "kind": "pad",
+   "sources": [
+    "Real_Strings",
+    "Legato_strings",
+    "Pads Soft String",
+    "Lush Strings",
+    "Sad_Strings"
+   ],
+   "pat": "string",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>string ensemble>solina string machine",
+   "sub": "String ensemble",
+   "slot": "Solina String Machine",
+   "kind": "pad",
+   "sources": [
+    "Phasing Stringmachine",
+    "EMU_-_String_Machine",
+    "Bellbottom Strings",
+    "zZ-90_STRING"
+   ],
+   "pat": "string",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>string ensemble>roland string machine",
+   "sub": "String ensemble",
+   "slot": "Roland String Machine",
+   "kind": "pad",
+   "sources": [
+    "Juno Strings",
+    "Phasing Stringmachine",
+    "EMU_-_String_Machine",
+    "Bellbottom Strings"
+   ],
+   "pat": "string|juno",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>string ensemble>eminent-style strings",
+   "sub": "String ensemble",
+   "slot": "Eminent-style Strings",
+   "kind": "pad",
+   "sources": [
+    "Phasing Stringmachine",
+    "Juno Strings",
+    "Ghettoland Strings 1",
+    "EMU_-_String_Machine"
+   ],
+   "pat": "string",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>string ensemble>sovietwave strings",
+   "sub": "String ensemble",
+   "slot": "Sovietwave Strings",
+   "kind": "pad",
+   "sources": [
+    "OBX Strings",
+    "Prophet Strings",
+    "Lament - big",
+    "PD_-_Synthwave_-_Faded_Jeans"
+   ],
+   "pat": "string|synthwave|lament",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>dark ambient>cave drone",
+   "sub": "Dark ambient",
+   "slot": "Cave Drone",
+   "kind": "pad",
+   "sources": [
+    "cave_ambient",
+    "Drone Simulator",
+    "Cavern Pad",
+    "Menace 2",
+    "The_Deep"
+   ],
+   "pat": "cave|cavern|drone",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>dark ambient>abyss pad",
+   "sub": "Dark ambient",
+   "slot": "Abyss Pad",
+   "kind": "pad",
+   "sources": [
+    "Ambient_Pack_-_PD_-_Into_the_abyss",
+    "Abyss",
+    "Event Horizon",
+    "The_Deep",
+    "Dereliction"
+   ],
+   "pat": "abyss|deep|void",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>dark ambient>distant choir drone",
+   "sub": "Dark ambient",
+   "slot": "Distant Choir Drone",
+   "kind": "pad",
+   "sources": [
+    "Sombre Choir",
+    "Ghost Voices",
+    "Void_Chorus",
+    "unsuccessful_choir"
+   ],
+   "pat": "choir|voice|chor",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>dark ambient>frozen pad",
+   "sub": "Dark ambient",
+   "slot": "Frozen Pad",
+   "kind": "pad",
+   "sources": [
+    "Absolute Zero",
+    "Ice_Caves",
+    "Dissolving",
+    "Cold_Start_Pad"
+   ],
+   "pat": "ice|frozen|cold|zero",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>metallic>metallic pad",
+   "sub": "Metallic",
+   "slot": "Metallic Pad",
+   "kind": "pad",
+   "sources": [
+    "Odd Metal Stack - bowed",
+    "metalvice",
+    "Chandelier B",
+    "Life From Rust",
+    "Garden Of Eight Stones"
+   ],
+   "pat": "metal|rust|chandelier",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>ghost>ghost pad",
+   "sub": "Ghost",
+   "slot": "Ghost Pad",
+   "kind": "pad",
+   "sources": [
+    "Ghost_Pad",
+    "Ghost Voices",
+    "Haunt_Back",
+    "Specter",
+    "Haunted_Harmonicas"
+   ],
+   "pat": "ghost|haunt|spect",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>cinematic strings>cinematic strings",
+   "sub": "Cinematic strings",
+   "slot": "Cinematic Strings",
+   "kind": "pad",
+   "sources": [
+    "Strings_Cinema",
+    "Kyutatsukis_Orchestral_Strings",
+    "OrchestralStrings",
+    "Fake_Orchestra",
+    "STR_-_Orchestral_swell"
+   ],
+   "pat": "string|orchestr|cinem",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  }
+ ]
+}

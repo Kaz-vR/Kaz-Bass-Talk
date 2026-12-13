@@ -1,0 +1,299 @@
+{
+ "shelf": "Pads & Strings",
+ "out": "pads4",
+ "folder": "pads",
+ "slots": [
+  {
+   "key": "pads & strings>airy>airy pad",
+   "sub": "Airy",
+   "slot": "Airy Pad",
+   "kind": "pad",
+   "sources": [
+    "Airy Pad",
+    "airy_pad_1",
+    "Breeze Pad",
+    "Weightless Pad",
+    "thinnest_whisp"
+   ],
+   "pat": "air|breeze|whisp",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>airy>triangle + noise pad",
+   "sub": "Airy",
+   "slot": "Triangle + noise Pad",
+   "kind": "pad",
+   "sources": [
+    "Stronger Breeze",
+    "Breeze Pad",
+    "noise_pad",
+    "Deep Soft Air"
+   ],
+   "pat": "breeze|noise|air",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>airy>wavestation-style pad",
+   "sub": "Airy",
+   "slot": "Wavestation-style Pad",
+   "kind": "pad",
+   "sources": [
+    "WS Glider",
+    "Prophet VS-like",
+    "Moving Plasma",
+    "Hyperevolver"
+   ],
+   "pat": "ws|vs|moving|evolv",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>airy>dreampunk pad",
+   "sub": "Airy",
+   "slot": "Dreampunk Pad",
+   "kind": "pad",
+   "sources": [
+    "Distant_Dreamhouse",
+    "Liquid_Dream",
+    "Dream On",
+    "Dreamweather",
+    "Tokio Lights - slow"
+   ],
+   "pat": "dream|tokio",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>swell>swell pad",
+   "sub": "Swell",
+   "slot": "Swell Pad",
+   "kind": "pad",
+   "sources": [
+    "Simple_Swell",
+    "Rising Swell - soft",
+    "Epic Rise Pad - soft attack",
+    "Tape_Swell"
+   ],
+   "pat": "swell|rise",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>swell>cs-80 swell (blade runner-style)",
+   "sub": "Swell",
+   "slot": "CS-80 Swell (Blade Runner-style)",
+   "kind": "pad",
+   "sources": [
+    "zZ-CS-80",
+    "Bladerunner",
+    "Blade_runner",
+    "STR_-_Orchestral_swell"
+   ],
+   "pat": "cs.?80|blade|swell",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>swell>jupiter-8 swell",
+   "sub": "Swell",
+   "slot": "Jupiter-8 Swell",
+   "kind": "pad",
+   "sources": [
+    "Spacy Jupiter",
+    "Epic Rise Pad - soft attack",
+    "Jupiter",
+    "Rising Swell - soft"
+   ],
+   "pat": "jupiter|swell|rise",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>swell>blade runner dust pad",
+   "sub": "Swell",
+   "slot": "Blade Runner Dust Pad",
+   "kind": "pad",
+   "sources": [
+    "Bladerunner",
+    "Blade_runner",
+    "Space Drifting",
+    "Stardust"
+   ],
+   "pat": "blade|dust|space",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>dark drone pad>dark drone pad",
+   "sub": "Dark drone pad",
+   "slot": "Dark Drone Pad",
+   "kind": "pad",
+   "sources": [
+    "Drone Simulator",
+    "Drone",
+    "Menace 1",
+    "The_Deep",
+    "Ambient_Pack_-_PD_-_Into_the_abyss"
+   ],
+   "pat": "drone|dark|menace|deep",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>dark drone pad>blade runner pad",
+   "sub": "Dark drone pad",
+   "slot": "Blade Runner Pad",
+   "kind": "pad",
+   "sources": [
+    "Bladerunner",
+    "Blade_runner",
+    "zZ-CS-80",
+    "Lament - big"
+   ],
+   "pat": "blade|cs.?80",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>inharmonic>inharmonic pad",
+   "sub": "Inharmonic",
+   "slot": "Inharmonic Pad",
+   "kind": "pad",
+   "sources": [
+    "Life From Rust",
+    "Strange Hybrid",
+    "Bells_of_Valhalla",
+    "Nightmare_Bell_Swell",
+    "Odd Metal Stack - bowed"
+   ],
+   "pat": "bell|rust|metal|strange",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>ice>ice pad",
+   "sub": "Ice",
+   "slot": "Ice Pad",
+   "kind": "pad",
+   "sources": [
+    "Ice_Caves",
+    "Absolute Zero",
+    "Cold_Start_Pad",
+    "Snowy_Karol",
+    "Ice Flower"
+   ],
+   "pat": "ice|cold|snow|zero",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>chiptune pad>chip pad",
+   "sub": "Chiptune pad",
+   "slot": "Chip Pad",
+   "kind": "pad",
+   "sources": [
+    "Square_Pad",
+    "Square_Pad_2",
+    "Pulsating Square Dude",
+    "zZ-Gameboy",
+    "Chipset"
+   ],
+   "pat": "square|chip|game|retro",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  }
+ ]
+}

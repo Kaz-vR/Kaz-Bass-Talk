@@ -1,0 +1,298 @@
+{
+ "shelf": "Pads & Strings",
+ "out": "pads3",
+ "folder": "pads",
+ "slots": [
+  {
+   "key": "pads & strings>glass pad>fm glassy pad",
+   "sub": "Glass pad",
+   "slot": "FM Glassy Pad",
+   "kind": "pad",
+   "sources": [
+    "Pads Glass Pad",
+    "Glassic_bM",
+    "Pads Slow Glassy Pad",
+    "Crystal_Warp",
+    "Ice Flower"
+   ],
+   "pat": "glass|crystal",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>glass pad>additive pad",
+   "sub": "Glass pad",
+   "slot": "Additive Pad",
+   "kind": "pad",
+   "sources": [
+    "Pads Bright Sine",
+    "FuzzySines",
+    "Pads Sine Reverb",
+    "Midair Pad",
+    "Pads Sine Ringing"
+   ],
+   "pat": "sine|additive",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>glass pad>d-50 fantasia-style digital pad",
+   "sub": "Glass pad",
+   "slot": "D-50 Fantasia-style Digital Pad",
+   "kind": "pad",
+   "sources": [
+    "D50Fantasia",
+    "D-50_Fantasia",
+    "Chandelier A",
+    "Digital Rain"
+   ],
+   "pat": "d-?50|fantasia|chandelier",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>glass pad>voyager-style dx pad",
+   "sub": "Glass pad",
+   "slot": "Voyager-style DX Pad",
+   "kind": "pad",
+   "sources": [
+    "Pads Sine Bell Pad",
+    "FM Sweep",
+    "Dimensions",
+    "Massive_with_unison_FM",
+    "Chandelier B"
+   ],
+   "pat": "fm|dx|bell.?pad",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>mellotron pad>mellotron pad",
+   "sub": "Mellotron pad",
+   "slot": "Mellotron Pad",
+   "kind": "pad",
+   "sources": [
+    "Videotape_Child_PAD_V1",
+    "Tape_Swell",
+    "Mixed Voices",
+    "LoFi_Preset"
+   ],
+   "pat": "tape|lofi|mello",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>mellotron pad>mellotron flute pad",
+   "sub": "Mellotron pad",
+   "slot": "Mellotron Flute Pad",
+   "kind": "pad",
+   "sources": [
+    "WIP_-_Flute",
+    "Ambient Hall Flute",
+    "Organ Pad",
+    "Breeze Pad"
+   ],
+   "pat": "flute",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>mellotron pad>mellotron strings pad",
+   "sub": "Mellotron pad",
+   "slot": "Mellotron Strings Pad",
+   "kind": "pad",
+   "sources": [
+    "Phasing Stringmachine",
+    "DM3_-_Key_Old_String",
+    "Ambient Old Strings",
+    "Juno Strings"
+   ],
+   "pat": "string",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>mellotron pad>mellotron violin",
+   "sub": "Mellotron pad",
+   "slot": "Mellotron Violin",
+   "kind": "pad",
+   "sources": [
+    "Solo_Violin",
+    "DM3_-_Key_Old_String",
+    "Large_Violin_Ensemble",
+    "Cello"
+   ],
+   "pat": "violin|string",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>pwm pad>pwm pad",
+   "sub": "PWM pad",
+   "slot": "PWM Pad",
+   "kind": "pad",
+   "sources": [
+    "PWM Filla",
+    "Super_PWM",
+    "Thick_Super_PWM",
+    "PWM"
+   ],
+   "pat": "pwm|pulse",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>pwm pad>juno pwm pad",
+   "sub": "PWM pad",
+   "slot": "Juno PWM Pad",
+   "kind": "pad",
+   "sources": [
+    "Juno Power Pad - dark",
+    "PD_Juno",
+    "zZ-Juno_60_TT",
+    "PWM Filla"
+   ],
+   "pat": "juno|pwm",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>pwm pad>jupiter pwm strings",
+   "sub": "PWM pad",
+   "slot": "Jupiter PWM Strings",
+   "kind": "pad",
+   "sources": [
+    "Juno Strings",
+    "Spacy Jupiter",
+    "Bellbottom Strings",
+    "Prophet Strings"
+   ],
+   "pat": "string|jupiter|pwm",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>filtered>filtered pad",
+   "sub": "Filtered",
+   "slot": "Filtered Pad",
+   "kind": "pad",
+   "sources": [
+    "Filter_Sweep_Pad",
+    "Lush Sweep Pad",
+    "Dub Techno Pad",
+    "Reso Pad",
+    "Juno Rezz"
+   ],
+   "pat": "filter|sweep|reso|rezz",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  },
+  {
+   "key": "pads & strings>solo bowed>solo bowed strings",
+   "sub": "Solo bowed",
+   "slot": "Solo Bowed Strings",
+   "kind": "pad",
+   "sources": [
+    "Solo_Violin",
+    "Cello",
+    "Cybernetic Cello",
+    "Crappa_Cello",
+    "Experimental_cello_with_saw"
+   ],
+   "pat": "cello|violin",
+   "styles": [
+    "Pad",
+    "Pads",
+    "Polysynths",
+    "Soundscapes",
+    "Chords",
+    "Instruments"
+   ],
+   "lfo": "none"
+  }
+ ]
+}
