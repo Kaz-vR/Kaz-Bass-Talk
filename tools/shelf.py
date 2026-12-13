@@ -247,19 +247,19 @@ def build(c):
         for j in sorted(js, key=lambda j: j['ab']):
             seen[j['name']] += 1
             if seen[j['name']] > 1: j['name'] += f" {seen[j['name']]}"
-    # one MP3 per sub-category: every sound of its battles in a row, 1 s apart; each entry knows its [start, end]
+    # one Opus file per sub-category (96k, the planner's assets space holds 1 GiB; MP3 at 192k filled the 256 MiB file space): every sound of its battles in a row, 1 s apart; each entry knows its [start, end]
     dur = lambda f: float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
     adir = d + '/audio/' + c['folder']; os.makedirs(adir, exist_ok=True); part = {}
     subs = list(dict.fromkeys(s['sub'] for s in c['slots']))
     for sub in subs:
         js = [j for j in jobs if j['s']['sub'] == sub]
         js.sort(key=lambda j: ([s['key'] for s in c['slots']].index(j['s']['key']), j['ab']))
-        fn = re.sub(r'[^a-z0-9]+', '-', sub.lower()).strip('-')[:40] + '.mp3'; pos = 0.0; args = []; fl = []
+        fn = re.sub(r'[^a-z0-9]+', '-', sub.lower()).strip('-')[:40] + '.webm'; pos = 0.0; args = []; fl = []
         for i, j in enumerate(js):
             t = dur(j['wav']); j['t'] = [round(pos, 3), round(pos + t, 3)]; pos += t + 1.0
             args += ['-i', j['wav']]; fl.append(f"[{i}:a]volume={j.get('gain', 0)}dB,apad=pad_dur=1[p{i}]")
         fc = ';'.join(fl) + ';' + ''.join(f'[p{i}]' for i in range(len(js))) + f'concat=n={len(js)}:v=0:a=1[o]'
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', fc, '-map', '[o]', '-codec:a', 'libmp3lame', '-b:a', '192k', adir + '/' + fn], check=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', fc, '-map', '[o]', '-codec:a', 'libopus', '-b:a', '96k', '-vbr', 'on', '-application', 'audio', adir + '/' + fn], check=True)
         for j in js:
             e = part.setdefault(j['s']['key'], {'A': [None] * 3, 'B': [None] * 3, 'C': [None] * 3})
             e[j['ab'][0]][int(j['ab'][1]) - 1] = dict(name=j['name'], src=j['src'], audio=f"audio/{c['folder']}/{fn}", t=j['t'], note=j['note'])
@@ -274,6 +274,26 @@ if __name__ == '__main__':
         for s in search(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)[:200]: print(f"{s['src']:22} {s['style']:12} {s['name']}")
     else:
         c = load(sys.argv[2]); only = sys.argv[3:] or None
+        if cmd == 'towebm':
+            # an older build made MP3s: turn them into 96k Opus .webm (same timings) and point battles_part.json at them
+            d = outdir(c); P = json.load(open(d + '/battles_part.json'))
+            for f in glob.glob(d + '/audio/*/*.mp3'):
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f, '-c:a', 'libopus', '-b:a', '96k', '-vbr', 'on', '-application', 'audio', f[:-4] + '.webm'], check=True)
+            for e in P.values():
+                for g in e.values():
+                    for x in g:
+                        if x and x['audio'].endswith('.mp3'): x['audio'] = x['audio'][:-4] + '.webm'
+            json.dump(P, open(d + '/battles_part.json', 'w'), indent=1, ensure_ascii=False); print('converted', flush=True); sys.exit(0)
+        if cmd == 'relink':
+            # after upload_asset: map.json is {"<file name>.webm": "/_blob/<id>", ...}; battles_part.json then points at the assets
+            d = outdir(c); P = json.load(open(d + '/battles_part.json')); M = json.load(open(sys.argv[3])); n = 0
+            for e in P.values():
+                for g in e.values():
+                    for x in g:
+                        if x and os.path.basename(x['audio']) in M: x['audio'] = M[os.path.basename(x['audio'])]; n += 1
+            json.dump(P, open(d + '/battles_part.json', 'w'), indent=1, ensure_ascii=False)
+            left = sorted({x['audio'] for e in P.values() for g in e.values() for x in g if x and not x['audio'].startswith('/_blob/')})
+            print('relinked', n, 'sounds; not yet uploaded:', left, flush=True); sys.exit(0)
         if cmd == 'batch':
             # one bounded batch: whole slots (A then B) until the time budget is spent, then stop cleanly; build when every slot is done.
             # Run it again for the next batch. No call ever comes near a 2-hour job limit, so nothing has to be restarted after a timeout.
