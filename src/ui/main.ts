@@ -6,7 +6,7 @@ import { arrayToPatch, inPlugin, PluginHost } from '../engine/plugin-host';
 import { roll, type Roll } from '../generator/randomizer';
 import { categories } from '../quality/categories';
 import { params, switchOffUnused, validatePatch, type ParamValue, type Patch } from '../schema';
-import { DEFAULT_LOOP_ID, library, loops } from './data';
+import { DEFAULT_LOOP_ID, library, loops, shelfItems } from './data';
 import { Keyboard } from './keyboard';
 import { initMidi } from './midi';
 import { ParamsPanel } from './params-panel';
@@ -30,7 +30,7 @@ let host: EngineHost | PluginHost | null = null;
 let reference: Patch = library[Math.max(0, library.findIndex((p) => p.meta.name === 'Init'))];
 let current: Patch = structuredClone(reference);
 
-// Browser groups: the eleven shelves of the rebuild (owner's call, 8 Dec: empty, starting from scratch), then the
+// Browser groups: the shelves of the rebuild, filled with the Shelf Planner II winners (data/shelves), then the
 // Randomizer and ★ User. The old bank stays in `library` only as the Randomizer's donor parts (`bank` below), on no shelf.
 interface Group { id: string; name: string; description: string; audition?: string; items: number[] }
 const SHELVES: [string, string, string, string][] = [
@@ -45,7 +45,7 @@ const SHELVES: [string, string, string, string][] = [
   ['bells-mallets', 'Bells & Mallets', 'Struck metal, glass and wood.', 'arp-line'],
   ['noise-fx', 'Noise & FX', 'Beds, risers, sweeps and hits.', 'noise'],
 ];
-const groups: Group[] = SHELVES.map(([id, name, description, audition]) => ({ id, name, description, audition, items: [] }));
+const groups: Group[] = SHELVES.map(([id, name, description, audition]) => ({ id, name, description, audition, items: [...(shelfItems[id] ?? [])] }));
 // The randomizer: its own tab after the shelves (rolls, not presets).
 const RANDOMIZER = 'randomizer';
 groups.push({ id: RANDOMIZER, name: '🎲 Randomizer', description: "Roll new sounds from the bank's own parts: tame cousins of a category, or weird collisions.", items: [] });
