@@ -592,7 +592,7 @@ export class OscGrid {
         if (h != null) imp(el, 'height', `${h}px`);
       };
       /** a text line: ink left at x (box px), the baseline on y (box px); a one-unit line box */
-      const line = (el: HTMLElement, o: { fs?: number; ls?: number; w?: number; fam?: string; x: number; base: number; cap1?: boolean; right?: boolean; center?: [number, number] }): { inkL: number; inkR: number; fs: number } => {
+      const line = (el: HTMLElement, o: { fs?: number; ls?: number; w?: number; fam?: string; x: number; base: number; mid?: number; cap1?: boolean; right?: boolean; center?: [number, number] }): { inkL: number; inkR: number; fs: number } => {
         if (o.fam) imp(el, 'font-family', o.fam);
         if (o.w) imp(el, 'font-weight', String(o.w));
         let fs = o.fs ?? parseFloat(getComputedStyle(el).fontSize);
@@ -606,9 +606,10 @@ export class OscGrid {
         if (o.center) x = (o.center[0] + o.center[1]) / 2 - inkW / 2 - m.lsb; // ink centred between the two
         const cs0 = getComputedStyle(el);
         const bl = el instanceof HTMLSelectElement ? selectBaseline(p, cs0.fontFamily, cs0.fontWeight, fs, ls, u) : baselineOf(p, cs0.fontFamily, cs0.fontWeight, fs, ls, u);   // baseline below the top of a one-unit line box
-        px(el, x, o.base - bl, null, u);
+        const base = o.mid != null ? o.mid + m.cap / 2 : o.base;   // mid: the middle of the capitals on that line
+        px(el, x, base - bl, null, u);
         // text snaps to whole layout pixels with left / top: the whole part there, the rest as a translate
-        { const X = x - cl, Y = o.base - bl - ct, X0 = Math.round(X), Y0 = Math.round(Y); imp(el, 'left', `${X0}px`); imp(el, 'top', `${Y0}px`); imp(el, 'translate', `${X - X0}px ${Y - Y0}px`); }
+        { const X = x - cl, Y = base - bl - ct, X0 = Math.round(X), Y0 = Math.round(Y); imp(el, 'left', `${X0}px`); imp(el, 'top', `${Y0}px`); imp(el, 'translate', `${X - X0}px ${Y - Y0}px`); }
         imp(el, 'display', 'block'); imp(el, 'white-space', 'nowrap'); imp(el, 'width', 'auto'); imp(el, 'padding', '0'); imp(el, 'text-align', 'left');
         return { inkL: x + m.lsb, inkR: x + m.lsb + inkW, fs };
       };
@@ -625,13 +626,13 @@ export class OscGrid {
       let dvd: HTMLElement | null = null;
       if (sn) { dvd = document.createElement('div'); dvd.className = 'gk-dvd'; head.append(dvd); this.undo.push(() => dvd?.remove()); }
       const headFit = (): void => {
-        const T = OSC_TEXT, D0 = OSC_TEXT_DEFAULT; tint(ttl, T.title.col, D0.title.col); const t = line(ttl, { fam: T.title.fam, w: T.title.w, fs: T.title.size, ls: T.title.ls, x: 3 * u, base: ROW1_BASE });
+        const T = OSC_TEXT, D0 = OSC_TEXT_DEFAULT; tint(ttl, T.title.col, D0.title.col); const t = line(ttl, { fam: T.title.fam, w: T.title.w, fs: T.title.size, ls: T.title.ls, x: 3 * u, base: ROW1_BASE, mid: T0 + u / 2 });
         if (selWrap && sn && dvd) {
           const dx = t.inkR + 0.5 * u;
           Object.assign(dvd.style, { position: 'absolute', left: `${dx - cl}px`, top: `${T0 - ct}px`, width: '1px', height: `${u}px`, background: '#373737', pointerEvents: 'none' });
           imp(selWrap, 'overflow', 'visible'); imp(selWrap, 'border-radius', '0'); imp(selWrap, 'padding', '0');
           imp(sn, 'padding', '0'); imp(sn, 'text-indent', '0'); imp(sn, 'border-radius', '0'); imp(sn, 'overflow', 'visible'); imp(sn, 'text-overflow', 'clip'); imp(sn, 'height', `${u}px`); imp(sn, 'width', '100%'); imp(sn, 'text-align', 'left'); imp(sn, 'margin', '0');
-          tint(sn, T.sel.col, D0.sel.col); const txt = line(sn, { fam: T.sel.fam, w: T.sel.w, fs: T.sel.size, ls: T.sel.ls, x: dx + 1 + 0.5 * u, base: ROW1_BASE });
+          tint(sn, T.sel.col, D0.sel.col); const txt = line(sn, { fam: T.sel.fam, w: T.sel.w, fs: T.sel.size, ls: T.sel.ls, x: dx + 1 + 0.5 * u, base: ROW1_BASE, mid: T0 + u / 2 });
           // line() put the select itself; the wrapper takes its place and the arrow goes half a unit after the ink
           const left = parseFloat(sn.style.left) + cl, w = txt.inkR + 0.5 * u + 6.3 - left;
           const topY = parseFloat(sn.style.top) + ct;   // where line() put the select: its text baseline sits on the grid line
@@ -716,7 +717,7 @@ export class OscGrid {
         numberBlock(uni, chip, q('.chip-label', uni), 0);
         ks.forEach((kk, i) => knobCol(kk, i + 1));
       } else if (k === 'amp' || k === 'fenv') {
-        ks.forEach((kk, i) => knobCol(kk, i + 1));
+        ks.forEach((kk, i) => knobCol(kk, i + 0.5));   // the four knobs in the middle of the box: one unit between them
       } else if (k === 'flt') {
         const routes = qo('.ob-routes', p); if (routes) this.ac(routes, 'gk-contents');
         const es = qo('.envn-stack', p); if (es) this.ac(es, 'gk-contents');
@@ -724,9 +725,9 @@ export class OscGrid {
         numberBlock(en, q('.envn-val', en), q('.envn-label', en), 1);
         ks.forEach((kk, i) => knobCol(kk, i + 2));
       } else if (k === 'sub') {
-        ks.forEach((kk, i) => knobCol(kk, 3 + i));
+        ks.forEach((kk, i) => knobCol(kk, 1.5 + i));   // CLIP and LEVEL in the middle of the box, one unit between them
       } else if (k === 'noise') {
-        ks.forEach((kk, i) => knobCol(kk, i + 1));
+        ks.forEach((kk, i) => knobCol(kk, i));   // density, tail, lo cut, level; KEY and DI after them
       }
       const refit = (): void => { headFit(); chipFit(); labFits.forEach((f) => f()); ledFit(); };
       // --- lights: positioned by their centre on the unit grid
@@ -740,13 +741,13 @@ export class OscGrid {
         };
         if (k === 'flt') {
           at(qo('.key-led', p), RIGHT, T0 + u / 2, true);
-          ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => at(q('.' + c, p), colX(0) + (1 + 2 * (i % 2)) * u, (13.75 + 1.5 * ((i / 2) | 0)) * u));
+          ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => at(q('.' + c, p), colX(0) + (1 + 2 * (i % 2)) * u, (14.25 + 1.5 * ((i / 2) | 0)) * u));   // the middle of the pair on the middle of the knob and its label
         }
-        if (k === 'sub') at(qo('.direct-out', p), colX(0) + 2 * u, 14.5 * u);
+        if (k === 'sub') at(qo('.direct-out', p), 19 * u, 15 * u, false, true);   // DI to the right of the two knobs
         if (k === 'noise') {
           const kbtn = qo('.ob-corner button', p);
           if (kbtn && kbtn.parentElement !== p) { const home = kbtn.parentElement, next = kbtn.nextSibling; p.appendChild(kbtn); this.undo.push(() => { home?.insertBefore(kbtn, next); }); }
-          at(kbtn, colX(0) + 1 * u, 13.75 * u, false, true); at(qo('.direct-out', p), colX(0) + 1 * u, 15.25 * u, false, true);
+          at(kbtn, colX(4) + 1 * u, 14.25 * u, false, true); at(qo('.direct-out', p), colX(4) + 1 * u, 15.75 * u, false, true);
         }
       };
       refit();
