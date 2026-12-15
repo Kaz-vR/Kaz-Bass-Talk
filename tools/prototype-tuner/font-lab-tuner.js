@@ -20,6 +20,9 @@
   .fl-h b{font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;flex:1}
   .fl button{height:26px;padding:0 10px;background:none;border:1px solid #4a4542;color:#ece8e4;font:600 10px system-ui;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
   .fl .sv{background:#ece8e4;color:#000;border-color:#ece8e4}.fl .sv.ok{background:#129b82;border-color:#129b82;color:#fff}
+  .fl-grid{padding:10px 14px;border-bottom:1px solid #2a2523;font-size:11px}.fl-grid label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .fl-gov{position:absolute;left:-1px;top:-1px;width:324px;height:228px;pointer-events:none;z-index:50;box-sizing:border-box;border:18px solid rgba(239,68,68,.28)}
+  .fl-gov i{position:absolute;left:0;top:0;width:288px;height:192px;background-image:linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px);background-size:12px 12px;outline:1px solid rgba(255,255,255,.35)}
   .fl-list{overflow:auto;padding:6px 14px 14px}
   .fl-card{padding:12px 0;border-bottom:1px solid #221e1c}
   .fl-card h5{margin:0;display:flex;align-items:center;gap:8px;font:600 11px system-ui;letter-spacing:.14em;text-transform:uppercase}.fl-card h5 span{flex:1}
@@ -35,7 +38,7 @@
   .fl-msg{position:fixed;top:60px;left:400px;z-index:9200;max-width:420px;padding:10px 14px;background:#0d0b0a;border:1px solid #3a3330;font:400 12px system-ui;color:#ece8e4;display:none;white-space:pre-wrap}`;
   document.head.append(css);
   const panel = document.createElement('div'); panel.className = 'fl';
-  panel.innerHTML = '<div class="fl-h"><b>Font lab tuner</b><button class="ra">Reset all</button><button class="cp">Copy</button><button class="sv">Save</button></div><div class="fl-list"></div>';
+  panel.innerHTML = '<div class="fl-h"><b>Font lab tuner</b><button class="ra">Reset all</button><button class="cp">Copy</button><button class="sv">Save</button></div><div class="fl-grid"><label><input type="checkbox" class="gc"> show the 1-box grid (on every box)</label></div><div class="fl-list"></div>';
   document.body.append(panel);
   const msg = document.createElement('div'); msg.className = 'fl-msg'; document.body.append(msg);
   const list = panel.querySelector('.fl-list'), cards = {};
@@ -67,6 +70,13 @@
     }
     sync();
   };
+  // the 1-box grid on every box: red frame = the 1.5u padding, white lines = the 24 x 16 unit grid
+  const gridOn = () => panel.querySelector('.gc').checked;
+  const panelsOf = () => [...document.querySelectorAll('[class*="box-"]')].filter((e) => [...e.classList].some((c) => /^box-(osca|oscb|amp|flt|fenv|sub|noise|scope)$/.test(c)));
+  const grid = () => { const on = gridOn(); for (const e of panelsOf()) { let g = e.querySelector(':scope > .fl-gov'); if (on && !g) { g = document.createElement('div'); g.className = 'fl-gov'; g.innerHTML = '<i></i>'; e.append(g); } else if (!on && g) g.remove(); } };
+  panel.querySelector('.gc').addEventListener('change', () => { store.set('grid', gridOn()); grid(); });
+  setInterval(() => { if (gridOn()) grid(); }, 700);
+  if (store.get('grid')) { panel.querySelector('.gc').checked = true; }
   const text = () => JSON.stringify(cur, null, 1);
   panel.querySelector('.ra').addEventListener('click', () => { for (const [k] of G) cur[k] = JSON.parse(JSON.stringify(DEF[k])); sync(); push(); });
   panel.querySelector('.cp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(text()); msg.textContent = 'Copied.'; } catch { msg.textContent = text(); } msg.style.display = 'block'; setTimeout(() => { msg.style.display = 'none'; }, 2500); });
