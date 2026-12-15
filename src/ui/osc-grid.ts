@@ -598,24 +598,26 @@ export class OscGrid {
       const chipFit = (): void => {
         if (!chips) return;
         const cs = qa('.chip', chips);
-        Object.assign(chips.style, { display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-start', pointerEvents: 'none' });
-        imp(chips, 'gap', `${u - 1.4 - 0.5}px`);
-        cs.forEach((c) => {
-          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '4.9px', padding: '0', whiteSpace: 'nowrap', position: 'static', pointerEvents: 'auto', flex: 'none' });
-          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
-          const l = q('.chip-label', c), v = q('.chip-val', c);
-          imp(l, 'font-family', "'LT Inter', Inter, sans-serif"); imp(l, 'font-weight', '500'); imp(l, 'font-size', '7.22px'); imp(l, 'letter-spacing', '1.4px'); imp(l, 'line-height', '1'); imp(l, 'margin', '0'); imp(l, 'padding', '0');
-          imp(v, 'font-family', "'LT Inter', Inter, sans-serif"); imp(v, 'font-weight', '500'); imp(v, 'font-size', '10.02px'); imp(v, 'letter-spacing', '0px'); imp(v, 'line-height', '1'); imp(v, 'margin', '0');
-        });
-        const last = cs[cs.length - 1];
-        const lab = last && qo('.chip-label', last);
-        if (!lab) return;
-        const m = measure(lab, textOf(lab), 7.22, 1.4);
-        const capTop = (7.22 - (m.A + m.D)) / 2 + m.A - m.cap;        // the cap top below the top of the label's line box
-        // the last chip hangs over by its label's trailing space and side bearing, so the ink lands on the edge
-        imp(chips, 'position', 'absolute'); imp(chips, 'width', 'max-content'); imp(chips, 'height', 'auto'); imp(chips, 'margin', '0'); imp(chips, 'translate', 'none'); imp(chips, 'transform', 'none'); imp(chips, 'right', 'auto'); imp(chips, 'bottom', 'auto');
-        const wChips = chips.offsetWidth;
-        imp(chips, 'left', `${RIGHT + 1.4 + m.rsb - wChips - cl}px`); imp(chips, 'top', `${T0 - capTop - ct}px`);
+        if (!cs.length) return;
+        // the container is only an anchor on the box's corner; each chip is placed by the ink of its label
+        for (const [k2, v2] of [['position', 'absolute'], ['left', `${-cl}px`], ['top', `${-ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none']]) imp(chips, k2, v2);
+        const F2 = "'LT Inter', Inter, sans-serif", LS = 1.4, LFS = 7.22, VFS = 10.02;
+        const items = cs.map((c) => ({ c, l: q('.chip-label', c), v: q('.chip-val', c) }));
+        for (const it of items) {
+          imp(it.l, 'font-family', F2); imp(it.l, 'font-weight', '500'); imp(it.l, 'font-size', `${LFS}px`); imp(it.l, 'letter-spacing', `${LS}px`); imp(it.l, 'line-height', '1'); imp(it.l, 'margin', '0'); imp(it.l, 'padding', '0');
+          imp(it.v, 'font-family', F2); imp(it.v, 'font-weight', '500'); imp(it.v, 'font-size', `${VFS}px`); imp(it.v, 'letter-spacing', '0px'); imp(it.v, 'line-height', '1'); imp(it.v, 'margin', '0'); imp(it.v, 'padding', '0');
+        }
+        const ms = items.map((it) => ({ l: measure(it.l, textOf(it.l), LFS, LS), v: measure(it.v, textOf(it.v), VFS, 0) }));
+        const capTop = (LFS - (ms[0].l.A + ms[0].l.D)) / 2 + ms[0].l.A - ms[0].l.cap;   // the cap top below the top of the label's line box
+        // from the right: the last label's ink on the grid's right edge, the ink of each label one unit from the next
+        let inkR = RIGHT;
+        for (let i = items.length - 1; i >= 0; i--) {
+          const m = ms[i], wc = Math.max(m.l.w, m.v.w), off = (wc - m.l.w) / 2;
+          const left = inkR - off - m.l.w + LS + m.l.rsb;
+          Object.assign(items[i].c.style, { position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0', whiteSpace: 'nowrap', pointerEvents: 'auto', flex: 'none' });
+          for (const [k2, v2] of [['gap', '4.9px'], ['border', '0'], ['background', 'transparent'], ['margin', '0'], ['width', `${wc}px`], ['height', 'auto'], ['left', `${left}px`], ['top', `${T0 - capTop}px`], ['translate', 'none']]) imp(items[i].c, k2, v2);
+          inkR = left + off + m.l.lsb - u;
+        }
       };
       fits.push(chipFit);
       // --- the picture: 1 unit in from each side of the grid, its middle on the middle of row 7
