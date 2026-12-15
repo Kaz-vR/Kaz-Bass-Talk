@@ -25,6 +25,16 @@ const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
  * A box is therefore 27 x 19 units. The gutter between boxes is half a unit for now (to be decided).
  */
 const UNIT = 12;
+/** the text of the boxes (owner's font lab, 15 Dec): family, size in px, weight, letter-spacing in px */
+const INTER = "'LT Inter', Inter, sans-serif", SPACE = "'LT Space', sans-serif";
+const OSC_TEXT = {
+  title: { fam: INTER, size: 16.44, w: 700, ls: 0.3 },
+  sel: { fam: SPACE, size: 14, w: 700, ls: 0.3 },
+  cl: { fam: INTER, size: 9.9, w: 600, ls: 0.7 },
+  cv: { fam: INTER, size: 10.02, w: 600, ls: 0.7 },
+  kl: { fam: INTER, size: 9.2, w: 600, ls: 0.7 },
+  uni: { fam: INTER, size: 14, w: 600, ls: 0 },
+};
 const U = UNIT * GRID_SCALE;
 const GUTTER = 0.5 * U;
 const BOX_W = 27 * U, BOX_H = 19 * U;
@@ -519,6 +529,24 @@ export class OscGrid {
       ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
       return ctx.measureText('H').actualBoundingBoxAscent / 100;
     };
+    /** where the browser really puts the baseline in a line box of height lh (it rounds the font's ascent and descent itself) */
+    const baselineOf = (host: HTMLElement, fam: string, w: string, fs: number, ls: number, lh: number): number => {
+      const t = document.createElement('div'); t.textContent = 'Hxg';
+      Object.assign(t.style, { position: 'absolute', visibility: 'hidden', left: '0px', top: '0px', whiteSpace: 'nowrap', fontFamily: fam, fontWeight: w, fontSize: `${fs}px`, letterSpacing: `${ls}px`, lineHeight: `${lh}px`, padding: '0', margin: '0', textTransform: 'none' });
+      const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:0;height:0'; t.appendChild(sp); host.appendChild(t);
+      const ruler = document.createElement('div'); ruler.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:1px;height:100px'; host.appendChild(ruler);
+      const a = t.getBoundingClientRect(), b = sp.getBoundingClientRect(), k = ruler.getBoundingClientRect().height / 100 || 1; t.remove(); ruler.remove();
+      return Math.round(((b.bottom - a.top) / k) * 100) / 100;
+    };
+    /** a select centres its text in its box using the font's own line height */
+    const selectBaseline = (host: HTMLElement, fam: string, w: string, fs: number, ls: number, boxH: number): number => {
+      const t = document.createElement('div'); t.textContent = 'Hxg';
+      Object.assign(t.style, { position: 'absolute', visibility: 'hidden', left: '0px', top: '0px', whiteSpace: 'nowrap', fontFamily: fam, fontWeight: w, fontSize: `${fs}px`, letterSpacing: `${ls}px`, lineHeight: 'normal', padding: '0', margin: '0', textTransform: 'none' });
+      const sp = document.createElement('span'); sp.style.cssText = 'display:inline-block;width:0;height:0'; t.appendChild(sp); host.appendChild(t);
+      const ruler = document.createElement('div'); ruler.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;width:1px;height:100px'; host.appendChild(ruler);
+      const a = t.getBoundingClientRect(), b = sp.getBoundingClientRect(), k = ruler.getBoundingClientRect().height / 100 || 1; t.remove(); ruler.remove();
+      return Math.floor(Math.round(((boxH - a.height / k) / 2 + (b.bottom - a.top) / k) * 100) / 100);   // the select snaps it down to a whole pixel
+    };
     const textOf = (el: HTMLElement): string => {
       const t = el instanceof HTMLSelectElement ? el.selectedOptions[0]?.textContent ?? '' : el.textContent ?? '';
       return getComputedStyle(el).textTransform === 'uppercase' ? t.trim().toUpperCase() : t.trim();
@@ -527,7 +555,7 @@ export class OscGrid {
       const p = panels[k];
       for (const side of ['left', 'right', 'top', 'bottom']) imp(p, `border-${side}-width`, '1px');
       const [bx, by] = [BOX[PANELS[k]][0], BOX[PANELS[k]][1]];
-      Object.assign(p.style, { position: 'absolute', left: `${d(bx)}px`, top: `${d(by)}px`, width: `${27 * u}px`, height: `${19 * u}px`, boxSizing: 'border-box', overflow: 'visible' });
+      Object.assign(p.style, { position: 'absolute', left: `${Math.round(d(bx))}px`, top: `${Math.round(d(by))}px`, width: `${27 * u}px`, height: `${19 * u}px`, boxSizing: 'border-box', overflow: 'visible' });
       const cl = p.clientLeft, ct = p.clientTop;
       /** a box in units from the box's top-left corner (outer edge) */
       const pos = (el: HTMLElement, x: number, y: number, w: number | null, h: number | null): void => {
@@ -555,7 +583,8 @@ export class OscGrid {
         let x = o.x - m.lsb;                                  // ink left on o.x
         if (o.right) x = o.x - inkW - m.lsb;                  // ink right on o.x
         if (o.center) x = (o.center[0] + o.center[1]) / 2 - inkW / 2 - m.lsb; // ink centred between the two
-        const bl = (u - (m.A + m.D)) / 2 + m.A;               // baseline below the top of a one-unit line box
+        const cs0 = getComputedStyle(el);
+        const bl = el instanceof HTMLSelectElement ? selectBaseline(p, cs0.fontFamily, cs0.fontWeight, fs, ls, u) : baselineOf(p, cs0.fontFamily, cs0.fontWeight, fs, ls, u);   // baseline below the top of a one-unit line box
         px(el, x, o.base - bl, null, u);
         // text snaps to whole layout pixels with left / top: the whole part there, the rest as a translate
         { const X = x - cl, Y = o.base - bl - ct, X0 = Math.round(X), Y0 = Math.round(Y); imp(el, 'left', `${X0}px`); imp(el, 'top', `${Y0}px`); imp(el, 'translate', `${X - X0}px ${Y - Y0}px`); }
@@ -575,21 +604,22 @@ export class OscGrid {
       let dvd: HTMLElement | null = null;
       if (sn) { dvd = document.createElement('div'); dvd.className = 'gk-dvd'; head.append(dvd); this.undo.push(() => dvd?.remove()); }
       const headFit = (): void => {
-        const t = line(ttl, { fam: "'LT Inter', Inter, sans-serif", w: 600, ls: 0.96, x: 3 * u, base: ROW1_BASE, cap1: true });
+        const T = OSC_TEXT, t = line(ttl, { fam: T.title.fam, w: T.title.w, fs: T.title.size, ls: T.title.ls, x: 3 * u, base: ROW1_BASE });
         if (selWrap && sn && dvd) {
           const dx = t.inkR + 0.5 * u;
           Object.assign(dvd.style, { position: 'absolute', left: `${dx - cl}px`, top: `${T0 - ct}px`, width: '1px', height: `${u}px`, background: '#373737', pointerEvents: 'none' });
           imp(selWrap, 'overflow', 'visible'); imp(selWrap, 'border-radius', '0'); imp(selWrap, 'padding', '0');
           imp(sn, 'padding', '0'); imp(sn, 'text-indent', '0'); imp(sn, 'border-radius', '0'); imp(sn, 'overflow', 'visible'); imp(sn, 'text-overflow', 'clip'); imp(sn, 'height', `${u}px`); imp(sn, 'width', '100%'); imp(sn, 'text-align', 'left'); imp(sn, 'margin', '0');
-          const txt = line(sn, { fam: "'LT Space', sans-serif", w: 400, ls: 1.6, x: dx + 1 + 0.5 * u, base: ROW1_BASE, cap1: true });
+          const txt = line(sn, { fam: T.sel.fam, w: T.sel.w, fs: T.sel.size, ls: T.sel.ls, x: dx + 1 + 0.5 * u, base: ROW1_BASE });
           // line() put the select itself; the wrapper takes its place and the arrow goes half a unit after the ink
           const left = parseFloat(sn.style.left) + cl, w = txt.inkR + 0.5 * u + 6.3 - left;
-          px(selWrap, left, T0, w, u); imp(selWrap, 'display', 'block');
+          const topY = parseFloat(sn.style.top) + ct;   // where line() put the select: its text baseline sits on the grid line
+          px(selWrap, left, topY, w, u); imp(selWrap, 'display', 'block');
           imp(sn, 'left', '0px'); imp(sn, 'top', '0px'); imp(sn, 'position', 'absolute'); imp(sn, 'width', `${w}px`);
           // the text keeps the ink left on the grid: the select's own left is the wrapper's left
           const cs = getComputedStyle(sn);
           void cs;
-          selWrap.style.setProperty('--gk-chev-top', `${(u - 4.2) / 2}px`);
+          selWrap.style.setProperty('--gk-chev-top', `${T0 + (u - 4.2) / 2 - topY}px`);
         }
       };
       fits.push(headFit);
@@ -601,14 +631,14 @@ export class OscGrid {
         if (!cs.length) return;
         // the container is only an anchor on the box's corner; each chip is placed by the ink of its label
         for (const [k2, v2] of [['position', 'absolute'], ['left', `${-cl}px`], ['top', `${-ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none']]) imp(chips, k2, v2);
-        const F2 = "'LT Inter', Inter, sans-serif", LS = 1.4, LFS = 7.22, VFS = 10.02;
+        const T2 = OSC_TEXT, LS = T2.cl.ls, LFS = T2.cl.size, VFS = T2.cv.size, VLS = T2.cv.ls;
         const items = cs.map((c) => ({ c, l: q('.chip-label', c), v: q('.chip-val', c) }));
         for (const it of items) {
-          imp(it.l, 'font-family', F2); imp(it.l, 'font-weight', '500'); imp(it.l, 'font-size', `${LFS}px`); imp(it.l, 'letter-spacing', `${LS}px`); imp(it.l, 'line-height', '1'); imp(it.l, 'margin', '0'); imp(it.l, 'padding', '0');
-          imp(it.v, 'font-family', F2); imp(it.v, 'font-weight', '500'); imp(it.v, 'font-size', `${VFS}px`); imp(it.v, 'letter-spacing', '0px'); imp(it.v, 'line-height', '1'); imp(it.v, 'margin', '0'); imp(it.v, 'padding', '0');
+          imp(it.l, 'font-family', T2.cl.fam); imp(it.l, 'font-weight', String(T2.cl.w)); imp(it.l, 'font-size', `${LFS}px`); imp(it.l, 'letter-spacing', `${LS}px`); imp(it.l, 'line-height', '1'); imp(it.l, 'margin', '0'); imp(it.l, 'padding', '0');
+          imp(it.v, 'font-family', T2.cv.fam); imp(it.v, 'font-weight', String(T2.cv.w)); imp(it.v, 'font-size', `${VFS}px`); imp(it.v, 'letter-spacing', `${VLS}px`); imp(it.v, 'line-height', '1'); imp(it.v, 'margin', '0'); imp(it.v, 'padding', '0');
         }
-        const ms = items.map((it) => ({ l: measure(it.l, textOf(it.l), LFS, LS), v: measure(it.v, textOf(it.v), VFS, 0) }));
-        const capTop = (LFS - (ms[0].l.A + ms[0].l.D)) / 2 + ms[0].l.A - ms[0].l.cap;   // the cap top below the top of the label's line box
+        const ms = items.map((it) => ({ l: measure(it.l, textOf(it.l), LFS, LS), v: measure(it.v, textOf(it.v), VFS, VLS) }));
+        const capTop = baselineOf(p, T2.cl.fam, String(T2.cl.w), LFS, LS, LFS) - ms[0].l.cap;   // the cap top below the top of the label's line box
         // from the right: the last label's ink on the grid's right edge, the ink of each label one unit from the next
         let inkR = RIGHT;
         for (let i = items.length - 1; i >= 0; i--) {
@@ -626,7 +656,7 @@ export class OscGrid {
       // --- the knobs and their labels
       const dials = qo('.ob-dials', p);
       const kLabel = (lab: HTMLElement, col: number): void => {
-        line(lab, { fam: "'LT Inter', Inter, sans-serif", w: 600, fs: 9.2, ls: 0.7, x: 0, base: GRID_BOTTOM, center: [colX(col), colX(col) + 4 * u] });
+        line(lab, { fam: OSC_TEXT.kl.fam, w: OSC_TEXT.kl.w, fs: OSC_TEXT.kl.size, ls: OSC_TEXT.kl.ls, x: 0, base: GRID_BOTTOM, center: [colX(col), colX(col) + 4 * u] });
         imp(lab, 'padding', '0');
       };
       const labFits: (() => void)[] = [];
@@ -642,6 +672,8 @@ export class OscGrid {
       const block = (el: HTMLElement, col: number): void => { pos(el, 1.5 + 5 * col, 12.5, 4, 5); imp(el, 'display', 'block'); imp(el, 'padding', '0'); imp(el, 'min-width', '0'); imp(el, 'max-width', 'none'); imp(el, 'flex', 'none'); imp(el, 'overflow', 'visible'); };
       const numberBlock = (host: HTMLElement, chip: HTMLElement, lab: HTMLElement, col: number): void => {
         block(host, col);
+        for (const nv of qa('.chip-val, .envn-val', host)) { imp(nv, 'font-family', OSC_TEXT.uni.fam); imp(nv, 'font-size', `${OSC_TEXT.uni.size}px`); imp(nv, 'font-weight', String(OSC_TEXT.uni.w)); imp(nv, 'letter-spacing', `${OSC_TEXT.uni.ls}px`); }
+        if (host.matches('.envn, .uni-dial') && chip.matches('.envn-val, .chip-val')) { imp(chip, 'font-family', OSC_TEXT.uni.fam); imp(chip, 'font-size', `${OSC_TEXT.uni.size}px`); imp(chip, 'font-weight', String(OSC_TEXT.uni.w)); imp(chip, 'letter-spacing', `${OSC_TEXT.uni.ls}px`); }
         for (const [kk, vv] of [['display', 'flex'], ['align-items', 'center'], ['justify-content', 'center'], ['padding', '0'], ['margin', '0'], ['box-sizing', 'border-box']]) imp(chip, kk, vv);
         imp(chip, 'position', 'absolute'); imp(chip, 'left', '0px'); imp(chip, 'top', '0px'); imp(chip, 'width', `${4 * u}px`); imp(chip, 'height', `${4 * u}px`);
         // the label out of the block and onto the box itself, so its position is the box's
