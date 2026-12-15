@@ -19,17 +19,35 @@ const F = 1877.26 / 1682;
 /** the wood (owner's reference, 10 Dec, `references-ui/osc-wood-ref.webp`): 83.5 units wide, 45.25 from the boxes, so the
  * canvas reaches OX further out on each side than the screenshot */
 const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
-export const GRID_W = (1682 + 2 * OX) * F;
+/**
+ * The unit layout (owner's call, 15 Dec): every box is built on a grid of one unit, the on/off square (12 px on the page, U on the canvas).
+ * Inside the box: 1.5 units of padding, then a grid 24 units wide and 16 high; five columns of 4 units with 1 unit between them.
+ * A box is therefore 27 x 19 units. The gutter between boxes is half a unit for now (to be decided).
+ */
+const UNIT = 12;
+const U = UNIT * GRID_SCALE;
+const GUTTER = 0.5 * U;
+const BOX_W = 27 * U, BOX_H = 19 * U;
+const OLD_REGION_W = 1470 * F, OLD_ROWS_BOTTOM = 644 * F;
+const REGION_W = 4 * BOX_W + 3 * GUTTER;
+/** how much wider and taller the canvas got than the Grid Kid layout */
+const DW = REGION_W - OLD_REGION_W;
+const KX = REGION_W / OLD_REGION_W;
+const DH = 101 * F + 2 * BOX_H + GUTTER - OLD_ROWS_BOTTOM;
+export const GRID_W = (1682 + 2 * OX) * F + DW;
 /** the canvas ends at the keyboard panel's bottom edge (owner's second reference, 10 Dec) */
-export const GRID_H = 907 * F;
+export const GRID_H = 907 * F + DH;
 const gr = (x: number, y: number, w: number, h: number): Rect => [(x + OX) * F, y * F, w * F, h * F];
+const X0 = (108 + OX) * F, Y0 = 101 * F;
+const cell = (col: number, row: number): Rect => [X0 + col * (BOX_W + GUTTER), Y0 + row * (BOX_H + GUTTER), BOX_W, BOX_H];
+const grow = (r: Rect, dx: number, dy: number, dw: number, dh: number): Rect => [r[0] + dx, r[1] + dy, r[2] + dw, r[3] + dh];
 /** the layout's boxes as the page uses them */
 const BOX: Record<number, Rect> = {
-  5: gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 6: gr(107, 0, 1470, 95), 9: gr(1577 + WOOD_GAP, 0, WOOD_W, 907),
-  11: gr(108, 101, 377, 267), 12: gr(496, 101, 354, 267), 13: gr(859, 101, 354, 267), 14: gr(1223, 101, 354, 267),
-  15: gr(108, 378, 377, 266), 17: gr(496, 378, 354, 266), 37: gr(859, 378, 354, 266), 38: gr(869, 388, 335, 248),
-  39: gr(1223, 378, 354, 266), 40: gr(107, 652, 1470, 53), 42: gr(107, 713, 1470, 194), 43: gr(107, 713, 223, 194),
-  44: gr(340, 723, 1227, 174),
+  5: grow(gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 0, 0, 0, DH), 6: grow(gr(107, 0, 1470, 95), 0, 0, DW, 0), 9: grow(gr(1577 + WOOD_GAP, 0, WOOD_W, 907), DW, 0, 0, DH),
+  11: cell(0, 0), 12: cell(1, 0), 13: cell(2, 0), 14: cell(3, 0),
+  15: cell(0, 1), 17: cell(1, 1), 37: cell(2, 1), 38: [cell(2, 1)[0] + 1.5 * U, cell(2, 1)[1] + 1.5 * U, 24 * U, 16 * U], 39: cell(3, 1),
+  40: grow(gr(107, 652, 1470, 53), 0, DH, DW, 0), 42: grow(gr(107, 713, 1470, 194), 0, DH, DW, 0), 43: grow(gr(107, 713, 223, 194), 0, DH, 0, 0),
+  44: grow(gr(340, 723, 1227, 174), 0, DH, DW, 0),
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
@@ -270,7 +288,11 @@ const CSS = `
 .v2 .gk-rpw.gk-rpw.gk-rpw .lamp { display: none !important; }
 .gk-rpw::before { content: ''; position: absolute; inset: 0; background: #4a4a50; -webkit-mask: url("data:image/svg+xml;utf8,${SVG_SQ_OFF}") center/100% 100% no-repeat; mask: url("data:image/svg+xml;utf8,${SVG_SQ_OFF}") center/100% 100% no-repeat; }
 .gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); -webkit-mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); }
-${NEW_LOOK}`;
+${NEW_LOOK}
+/* the unit layout: the dropdown's arrow, 6.3 x 4.2 px, on the middle of the row */
+.v2.v2.v2.v2.v2 .osc-page .gk-sel::after { width: 6.3px !important; height: 4.2px !important; top: var(--gk-chev-top, 3.9px) !important; right: 0 !important; left: auto !important; margin: 0 !important; transform: none !important; translate: none !important; }
+.v2.v2.v2.v2.v2 .osc-page .gk-sel .sel-name { padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+`;
 
 export class OscGrid {
   active = false;
@@ -454,6 +476,221 @@ export class OscGrid {
 
   private ac(el: HTMLElement, ...cls: string[]): void {
     for (const c of cls) if (!el.classList.contains(c)) { el.classList.add(c); this.added.push([el, c]); }
+  }
+
+  /**
+   * Every box on the unit grid (owner's call, 15 Dec; see UNIT above): the box is 27 x 19 units, 1.5 units of padding, a grid of 24 x 16.
+   * Row 1: the on/off square (1 x 1), the title, a divider, the dropdown and its arrow, the chips against the right edge.
+   * Rows 12-15: five columns of 4 units (the knobs fill their column exactly), row 16: their labels, the baseline on the grid's bottom.
+   * The picture runs 1 unit in from each side of the grid, its middle on the middle of row 7.
+   * Text is placed by its glyphs (a capital is exactly 1 unit tall in the title and the dropdown), measured with the font's own metrics.
+   */
+  private units(panels: Record<PanelKey, HTMLElement>): void {
+    const u = UNIT;
+    const imp = (el: HTMLElement, k: string, v: string): void => el.style.setProperty(k, v, 'important');
+    const ctx = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+    const ink = document.createElement('canvas');
+    const fits: (() => void)[] = [];
+    type M = { A: number; D: number; lsb: number; rsb: number; w: number; cap: number };
+    /** the metrics of `text` in the element's own font at size `fs` and spacing `ls` (px): ascent, descent, side bearings, advance, flat capital height */
+    const measure = (el: HTMLElement, text: string, fs: number, ls: number): M => {
+      const cs = getComputedStyle(el);
+      ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      (ctx as unknown as { letterSpacing: string }).letterSpacing = '0px';
+      const m0 = ctx.measureText(text);
+      const cap = ctx.measureText('H').actualBoundingBoxAscent;
+      (ctx as unknown as { letterSpacing: string }).letterSpacing = `${ls}px`;
+      const w = ctx.measureText(text).width;
+      // the side bearings from the drawn ink (the bounding box the browser reports is not exact): the text drawn 8 times larger, its alpha read
+      const S = 8, pad = 24, cw = Math.ceil(w * S) + 2 * pad, ch = Math.ceil(fs * S * 2);
+      ink.width = cw; ink.height = ch;
+      const g = ink.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+      g.clearRect(0, 0, cw, ch); g.font = `${cs.fontWeight} ${fs * S}px ${cs.fontFamily}`; g.fillStyle = '#000';
+      (g as unknown as { letterSpacing: string }).letterSpacing = `${ls * S}px`;
+      g.textBaseline = 'alphabetic'; g.fillText(text, pad, ch / 2);
+      const dat = g.getImageData(0, 0, cw, ch).data;
+      let x0 = cw, x1 = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (dat[(y * cw + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+      const lsb = x1 < 0 ? 0 : (x0 - pad) / S, inkW = x1 < 0 ? w : (x1 + 1 - x0) / S;
+      return { A: m0.fontBoundingBoxAscent, D: m0.fontBoundingBoxDescent, lsb, rsb: w - ls - lsb - inkW, w, cap };
+    };
+    const capRatio = (el: HTMLElement): number => {
+      const cs = getComputedStyle(el);
+      ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+      return ctx.measureText('H').actualBoundingBoxAscent / 100;
+    };
+    const textOf = (el: HTMLElement): string => {
+      const t = el instanceof HTMLSelectElement ? el.selectedOptions[0]?.textContent ?? '' : el.textContent ?? '';
+      return getComputedStyle(el).textTransform === 'uppercase' ? t.trim().toUpperCase() : t.trim();
+    };
+    for (const k of Object.keys(PANELS) as PanelKey[]) {
+      const p = panels[k];
+      for (const side of ['left', 'right', 'top', 'bottom']) imp(p, `border-${side}-width`, '1px');
+      const [bx, by] = [BOX[PANELS[k]][0], BOX[PANELS[k]][1]];
+      Object.assign(p.style, { position: 'absolute', left: `${d(bx)}px`, top: `${d(by)}px`, width: `${27 * u}px`, height: `${19 * u}px`, boxSizing: 'border-box', overflow: 'visible' });
+      const cl = p.clientLeft, ct = p.clientTop;
+      /** a box in units from the box's top-left corner (outer edge) */
+      const pos = (el: HTMLElement, x: number, y: number, w: number | null, h: number | null): void => {
+        imp(el, 'position', 'absolute'); imp(el, 'margin', '0'); imp(el, 'box-sizing', 'border-box'); imp(el, 'right', 'auto'); imp(el, 'bottom', 'auto');
+        imp(el, 'translate', 'none'); imp(el, 'transform', 'none'); imp(el, 'left', `${x * u - cl}px`); imp(el, 'top', `${y * u - ct}px`);
+        if (w != null) imp(el, 'width', `${w * u}px`);
+        if (h != null) imp(el, 'height', `${h * u}px`);
+      };
+      const px = (el: HTMLElement, x: number, y: number, w: number | null, h: number | null): void => { // same, in px
+        imp(el, 'position', 'absolute'); imp(el, 'margin', '0'); imp(el, 'box-sizing', 'border-box'); imp(el, 'right', 'auto'); imp(el, 'bottom', 'auto');
+        imp(el, 'translate', 'none'); imp(el, 'transform', 'none'); imp(el, 'left', `${x - cl}px`); imp(el, 'top', `${y - ct}px`);
+        if (w != null) imp(el, 'width', `${w}px`);
+        if (h != null) imp(el, 'height', `${h}px`);
+      };
+      /** a text line: ink left at x (box px), the baseline on y (box px); a one-unit line box */
+      const line = (el: HTMLElement, o: { fs?: number; ls?: number; w?: number; fam?: string; x: number; base: number; cap1?: boolean; right?: boolean; center?: [number, number] }): { inkL: number; inkR: number; fs: number } => {
+        if (o.fam) imp(el, 'font-family', o.fam);
+        if (o.w) imp(el, 'font-weight', String(o.w));
+        let fs = o.fs ?? parseFloat(getComputedStyle(el).fontSize);
+        if (o.cap1) fs = u / capRatio(el);
+        const ls = o.ls ?? 0;
+        imp(el, 'font-size', `${fs}px`); imp(el, 'letter-spacing', `${ls}px`); imp(el, 'line-height', `${u}px`);
+        const m = measure(el, textOf(el), fs, ls);
+        const inkW = m.w - ls - m.lsb - m.rsb;
+        let x = o.x - m.lsb;                                  // ink left on o.x
+        if (o.right) x = o.x - inkW - m.lsb;                  // ink right on o.x
+        if (o.center) x = (o.center[0] + o.center[1]) / 2 - inkW / 2 - m.lsb; // ink centred between the two
+        const bl = (u - (m.A + m.D)) / 2 + m.A;               // baseline below the top of a one-unit line box
+        px(el, x, o.base - bl, null, u);
+        // text snaps to whole layout pixels with left / top: the whole part there, the rest as a translate
+        { const X = x - cl, Y = o.base - bl - ct, X0 = Math.round(X), Y0 = Math.round(Y); imp(el, 'left', `${X0}px`); imp(el, 'top', `${Y0}px`); imp(el, 'translate', `${X - X0}px ${Y - Y0}px`); }
+        imp(el, 'display', 'block'); imp(el, 'white-space', 'nowrap'); imp(el, 'width', 'auto'); imp(el, 'padding', '0'); imp(el, 'text-align', 'left');
+        return { inkL: x + m.lsb, inkR: x + m.lsb + inkW, fs };
+      };
+      const T0 = 1.5 * u, ROW1_BASE = 2.5 * u, GRID_BOTTOM = 17.5 * u, RIGHT = 25.5 * u;
+      const colX = (c: number): number => (1.5 + 5 * c) * u;
+      // --- the scope: no header, the picture fills the grid
+      if (k === 'scope') { const g = q('.scope-glass', p); pos(g, 1.5, 1.5, 24, 16); const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } continue; }
+      // --- row 1: power, title, divider, dropdown + arrow
+      const head = q('.ob-head', p);
+      const pw = qo('.ob-head > .power, .ob-head > .ob-bar', p);
+      if (pw) { pos(pw, 1.5, 1.5, 1, 1); for (const v of ['--sqi', '--sqy2', '--sqx', '--sqy']) pw.style.setProperty(v, '0px'); }
+      const ttl = q('.c-title', head);
+      const selWrap = qo('.sel', head), sn = selWrap ? qo<HTMLSelectElement>('select', selWrap) : null;
+      let dvd: HTMLElement | null = null;
+      if (sn) { dvd = document.createElement('div'); dvd.className = 'gk-dvd'; head.append(dvd); this.undo.push(() => dvd?.remove()); }
+      const headFit = (): void => {
+        const t = line(ttl, { fam: "'LT Inter', Inter, sans-serif", w: 600, ls: 0.96, x: 3 * u, base: ROW1_BASE, cap1: true });
+        if (selWrap && sn && dvd) {
+          const dx = t.inkR + 0.5 * u;
+          Object.assign(dvd.style, { position: 'absolute', left: `${dx - cl}px`, top: `${T0 - ct}px`, width: '1px', height: `${u}px`, background: '#373737', pointerEvents: 'none' });
+          imp(selWrap, 'overflow', 'visible'); imp(selWrap, 'border-radius', '0'); imp(selWrap, 'padding', '0');
+          imp(sn, 'padding', '0'); imp(sn, 'text-indent', '0'); imp(sn, 'border-radius', '0'); imp(sn, 'overflow', 'visible'); imp(sn, 'text-overflow', 'clip'); imp(sn, 'height', `${u}px`); imp(sn, 'width', '100%'); imp(sn, 'text-align', 'left'); imp(sn, 'margin', '0');
+          const txt = line(sn, { fam: "'LT Space', sans-serif", w: 400, ls: 1.6, x: dx + 1 + 0.5 * u, base: ROW1_BASE, cap1: true });
+          // line() put the select itself; the wrapper takes its place and the arrow goes half a unit after the ink
+          const left = parseFloat(sn.style.left) + cl, w = txt.inkR + 0.5 * u + 6.3 - left;
+          px(selWrap, left, T0, w, u); imp(selWrap, 'display', 'block');
+          imp(sn, 'left', '0px'); imp(sn, 'top', '0px'); imp(sn, 'position', 'absolute'); imp(sn, 'width', `${w}px`);
+          // the text keeps the ink left on the grid: the select's own left is the wrapper's left
+          const cs = getComputedStyle(sn);
+          void cs;
+          selWrap.style.setProperty('--gk-chev-top', `${(u - 4.2) / 2}px`);
+        }
+      };
+      fits.push(headFit);
+      // --- chips (OCT SEM FIN): label over value, the last label's ink on the grid's right edge, one unit between them
+      const chips = qo('.ob-chips', head);
+      const chipFit = (): void => {
+        if (!chips) return;
+        const cs = qa('.chip', chips);
+        Object.assign(chips.style, { display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-start', pointerEvents: 'none' });
+        imp(chips, 'gap', `${u - 1.4 - 0.5}px`);
+        cs.forEach((c) => {
+          Object.assign(c.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', gap: '4.9px', padding: '0', whiteSpace: 'nowrap', position: 'static', pointerEvents: 'auto', flex: 'none' });
+          imp(c, 'border', '0'); imp(c, 'background', 'transparent'); imp(c, 'width', 'auto'); imp(c, 'height', 'auto'); imp(c, 'margin', '0');
+          const l = q('.chip-label', c), v = q('.chip-val', c);
+          imp(l, 'font-family', "'LT Inter', Inter, sans-serif"); imp(l, 'font-weight', '500'); imp(l, 'font-size', '7.22px'); imp(l, 'letter-spacing', '1.4px'); imp(l, 'line-height', '1'); imp(l, 'margin', '0'); imp(l, 'padding', '0');
+          imp(v, 'font-family', "'LT Inter', Inter, sans-serif"); imp(v, 'font-weight', '500'); imp(v, 'font-size', '10.02px'); imp(v, 'letter-spacing', '0px'); imp(v, 'line-height', '1'); imp(v, 'margin', '0');
+        });
+        const last = cs[cs.length - 1];
+        const lab = last && qo('.chip-label', last);
+        if (!lab) return;
+        const m = measure(lab, textOf(lab), 7.22, 1.4);
+        const capTop = (7.22 - (m.A + m.D)) / 2 + m.A - m.cap;        // the cap top below the top of the label's line box
+        // the last chip hangs over by its label's trailing space and side bearing, so the ink lands on the edge
+        imp(chips, 'position', 'absolute'); imp(chips, 'width', 'max-content'); imp(chips, 'height', 'auto'); imp(chips, 'margin', '0'); imp(chips, 'translate', 'none'); imp(chips, 'transform', 'none'); imp(chips, 'right', 'auto'); imp(chips, 'bottom', 'auto');
+        const wChips = chips.offsetWidth;
+        imp(chips, 'left', `${RIGHT + 1.4 + m.rsb - wChips - cl}px`); imp(chips, 'top', `${T0 - capTop - ct}px`);
+      };
+      fits.push(chipFit);
+      // --- the picture: 1 unit in from each side of the grid, its middle on the middle of row 7
+      const pr = qo('.ob-print', p);
+      if (pr) { pos(pr, 2.5, 8 - 3.75, 22, 7.5); imp(pr, 'padding', '0'); imp(pr, 'display', 'block'); const c = qo('canvas.disp', pr); if (c) Object.assign(c.style, { width: '100%', height: '100%', position: 'static', display: 'block' }); }
+      // --- the knobs and their labels
+      const dials = qo('.ob-dials', p);
+      const kLabel = (lab: HTMLElement, col: number): void => {
+        line(lab, { fam: "'LT Inter', Inter, sans-serif", w: 600, fs: 9.2, ls: 0.7, x: 0, base: GRID_BOTTOM, center: [colX(col), colX(col) + 4 * u] });
+        imp(lab, 'padding', '0');
+      };
+      const labFits: (() => void)[] = [];
+      const knobCol = (kk: HTMLElement, col: number): void => {
+        this.ac(kk, 'gk-contents');
+        const cv = q('canvas.knob', kk); pos(cv, 1.5 + 5 * col, 12.5, 4, 4); imp(cv, 'width', `${4 * u}px`); imp(cv, 'height', `${4 * u}px`);
+        const lab = q('.k-label', kk); labFits.push(() => kLabel(lab, col));
+        const v = qo('.k-val', kk); if (v) v.style.display = 'none';
+      };
+      if (dials) this.ac(dials, 'gk-contents');
+      const ks = qa('.ob-dials > .k.k-lg', p).filter((e) => (qo('canvas.knob', e)?.getBoundingClientRect().width ?? 0) > 0).filter((e) => qo('.k-label', e)?.textContent?.trim().toLowerCase() !== 'tone' || k !== 'noise');
+      // a block (a number, lights) in the first column of knobs: 4 x 4 units with its label under it
+      const block = (el: HTMLElement, col: number): void => { pos(el, 1.5 + 5 * col, 12.5, 4, 5); imp(el, 'display', 'block'); imp(el, 'padding', '0'); imp(el, 'min-width', '0'); imp(el, 'max-width', 'none'); imp(el, 'flex', 'none'); imp(el, 'overflow', 'visible'); };
+      const numberBlock = (host: HTMLElement, chip: HTMLElement, lab: HTMLElement, col: number): void => {
+        block(host, col);
+        for (const [kk, vv] of [['display', 'flex'], ['align-items', 'center'], ['justify-content', 'center'], ['padding', '0'], ['margin', '0'], ['box-sizing', 'border-box']]) imp(chip, kk, vv);
+        imp(chip, 'position', 'absolute'); imp(chip, 'left', '0px'); imp(chip, 'top', '0px'); imp(chip, 'width', `${4 * u}px`); imp(chip, 'height', `${4 * u}px`);
+        // the label out of the block and onto the box itself, so its position is the box's
+        const home = lab.parentElement, next = lab.nextSibling;
+        p.appendChild(lab); this.undo.push(() => { home?.insertBefore(lab, next); });
+        this.ac(lab, 'k-label');
+        labFits.push(() => kLabel(lab, col));
+      };
+      if (k === 'osca' || k === 'oscb') {
+        const uni = q('.k.uni-dial', p); const chip = q('.chip', uni);
+        numberBlock(uni, chip, q('.chip-label', uni), 0);
+        ks.forEach((kk, i) => knobCol(kk, i + 1));
+      } else if (k === 'amp' || k === 'fenv') {
+        ks.forEach((kk, i) => knobCol(kk, i + 1));
+      } else if (k === 'flt') {
+        const routes = qo('.ob-routes', p); if (routes) this.ac(routes, 'gk-contents');
+        const es = qo('.envn-stack', p); if (es) this.ac(es, 'gk-contents');
+        const en = q('.envn:not(.envn-row)', p);
+        numberBlock(en, q('.envn-val', en), q('.envn-label', en), 1);
+        ks.forEach((kk, i) => knobCol(kk, i + 2));
+      } else if (k === 'sub') {
+        ks.forEach((kk, i) => knobCol(kk, 3 + i));
+      } else if (k === 'noise') {
+        ks.forEach((kk, i) => knobCol(kk, i + 1));
+      }
+      const refit = (): void => { headFit(); chipFit(); labFits.forEach((f) => f()); ledFit(); };
+      // --- lights: positioned by their centre on the unit grid
+      const ledFit = (): void => {
+        const at = (btn: HTMLElement | null, cx: number, cy: number, right = false, leftEdge = false): void => {
+          if (!btn) return;
+          this.ac(btn, 'gk-led');
+          Object.assign(btn.style, { position: 'absolute', width: 'auto', height: 'auto', margin: '0', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', translate: 'none' });
+          const w = btn.offsetWidth, h = btn.offsetHeight;
+          btn.style.left = `${(right ? cx - w : leftEdge ? cx : cx - w / 2) - cl}px`; btn.style.top = `${cy - h / 2 - ct}px`;
+        };
+        if (k === 'flt') {
+          at(qo('.key-led', p), RIGHT, T0 + u / 2, true);
+          ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => at(q('.' + c, p), colX(0) + (1 + 2 * (i % 2)) * u, (13.75 + 1.5 * ((i / 2) | 0)) * u));
+        }
+        if (k === 'sub') at(qo('.direct-out', p), colX(0) + 2 * u, 14.5 * u);
+        if (k === 'noise') {
+          const kbtn = qo('.ob-corner button', p);
+          if (kbtn && kbtn.parentElement !== p) { const home = kbtn.parentElement, next = kbtn.nextSibling; p.appendChild(kbtn); this.undo.push(() => { home?.insertBefore(kbtn, next); }); }
+          at(kbtn, colX(0) + 1 * u, 13.75 * u, false, true); at(qo('.direct-out', p), colX(0) + 1 * u, 15.25 * u, false, true);
+        }
+      };
+      refit();
+      fits.push(...[refit]);
+      const sel2 = sn; if (sel2) { const mo = new MutationObserver(refit); mo.observe(sel2, { childList: true, subtree: true }); sel2.addEventListener('change', refit); this.undo.push(() => { mo.disconnect(); sel2.removeEventListener('change', refit); }); }
+    }
+    void document.fonts?.ready.then(() => { if (this.active || true) for (const f of fits) f(); });
   }
 
   private layout(): void {
@@ -704,7 +941,7 @@ export class OscGrid {
     {
       const screenX = (host: HTMLElement, hostRect: Rect) => {
         const hr = host.getBoundingClientRect(), k = hr.width / hostRect[2];
-        return { k, at: (x: number) => hr.left + ((x + OX) * F - hostRect[0]) * k };
+        return { k, at: (x: number) => hr.left + ((x + OX) * F - hostRect[0]) * KX * k };
       };
       /** move `el` (by its left margin) so that `probe`'s left edge (or centre) lands on screenshot x */
       const to = (h: { k: number; at: (x: number) => number }, el: HTMLElement | null, x: number, probe: HTMLElement | null = el, centre = false): void => {
@@ -875,6 +1112,7 @@ ${neo ? `.kb-keys .key.black { margin-left: calc(${sh}px - ${bw * 0.025}%) !impo
       for (const [side, e] of [['left', l], ['right', rt], ['top', top], ['bottom', bot]] as const) st.setProperty(`border-${side}-width`, `${b0 + d(e * F)}px`, 'important');
       st.setProperty('background-origin', 'border-box', 'important');
     }
+    this.units(panels);
     // the page keeps the canvas size; its position and scale are the window fit's (synth-view.ts)
     for (const p of ['position', 'left', 'top']) page.style.removeProperty(p);
     page.style.setProperty('margin-left', this.pageStyle['margin-left']);
