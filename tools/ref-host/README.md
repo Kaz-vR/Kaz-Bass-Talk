@@ -12,5 +12,5 @@ what they output is measured.
       /usr/lib/wine/wine64 host.exe <plugin_x64.dll> list
     ... host.exe <plugin.dll> render <in.wav | note:<midi>:<seconds>:<velocity>> <out.wav> <rate> [p<index>=<0..1> ...] [tail=<s>]
 
-Works with 64-bit VST2 plugins (Serum, OTT, ValhallaVintageVerb tested). 32-bit plugins need wine32; VST3-only ones
+Linux VST2 plugins (`.so`) run natively with `host-linux.cpp` (`g++ -O2 -o host-linux tools/ref-host/host-linux.cpp -ldl`; the same commands). Works with 64-bit VST2 plugins (Serum, OTT, ValhallaVintageVerb tested). 32-bit plugins need wine32; VST3-only ones
 need a VST3 host (not built yet).

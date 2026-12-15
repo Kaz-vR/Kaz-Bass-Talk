@@ -66,6 +66,8 @@ export const GC_HZ = 0, GC_SYNC = 1, GC_RANDOM = 2;
 /** A random speed for the RANDOM clock: ×0.35 … ×2.8 of Rate. */
 /** One-pole smoothing per (oversampled) sample for each box's level: about 5 ms. */
 const LV_SMOOTH = 0.002;
+/** Auto gain: its followers' time (s), the quietest power it matches (below it the gain holds) and its most lift (+12 dB). */
+const AUTO_TAU = 0.15, AUTO_FLOOR = 1e-10, AUTO_MAX = 4;
 /** The filter's movement zone stays inside 20 Hz-20 kHz (log2). */
 const GZ_LO = Math.log2(20), GZ_HI = Math.log2(20000);
 const randomSpeed = (rng: Rng): number => Math.pow(2, 1.5 * rng.next());
@@ -303,9 +305,14 @@ class Stage {
   gain = 1;
   /** The drive's gain to glide to (it moves with an LFO, so it never steps). */
   gainT = 1;
-  /** Level matching: followers of what goes into the drive and what comes out, so more drive is dirtier, not louder, at any input level. */
+  /**
+   * Auto gain (grind<n>.drive_auto): followers of the band's power going into the drive and coming out of it
+   * (after Tone), and the gain that brings the out back to the in, so Drive changes the dirt, not the loudness.
+   */
+  autoOn = false;
   inEnv = 0;
   outEnv = 0;
+  autoGain = 1;
   mix = 1;
   /** Drive colour stages (per channel): tape emphasis / de-emphasis and loss, tube loss, amp tightening, cab and room. */
   readonly pre = new Float64Array(2);
@@ -704,6 +711,8 @@ export class Grind {
   private dcX = new Float64Array(2);
   private dcY = new Float64Array(2);
   private dcR = 0.999;
+  /** The auto gain followers' coefficient at the oversampled rate. */
+  private autoK = 1e-4;
   /** RUIN's Output (grind.output, dB as a gain) on the chain's wet side. */
   private outGain = 1;
   /**
@@ -753,6 +762,8 @@ export class Grind {
       s.post.fill(0);
       s.loss.fill(0);
       s.roomLp.fill(0);
+      s.inEnv = s.outEnv = 0;
+      s.autoGain = 1;
       for (const f of s.tight) f.reset();
       for (const f of s.bandX) f.reset();
       for (const f of s.eqL) f.reset();
@@ -775,6 +786,7 @@ export class Grind {
   control(cur: Float64Array, dst: Float64Array, beatPos: number, bps: number, keyOct: number, fs: number, fsOs: number, n: number, rng: Rng): void {
     const dt = n / fsOs;
     this.dcR = 1 - (TWO_PI * 10) / fsOs;
+    this.autoK = 1 - Math.exp(-1 / (AUTO_TAU * fsOs));
     this.mix = cur[P.grindMix];
     this.outGain = Math.pow(10, cur[P.grindOut] / 20);
     const lc = cur[P.grindLowcut];
@@ -1009,6 +1021,12 @@ export class Grind {
       s.driveOn = drive > 0.001 && cur[gp.driveOn] > 0.5;
       s.filterOn = cur[gp.filterOn] > 0.5;
       s.mix = cur[gp.mix];
+      const auto = cur[gp.dAuto] > 0.5;
+      if (auto && !s.autoOn) {
+        s.inEnv = s.outEnv = 0;
+        s.autoGain = 1;
+      }
+      s.autoOn = auto;
       // the LFO page's RUIN drive targets: all drives, or the drive in this stage's box, relative to its Drive
       let dm = dst[K.D_RUIN_DRIVES];
       for (let k = 0; k < GRIND_SLOTS; k++) if (this.slots[k] === 1 + GRIND_STAGES + i) dm += dst[K.D_RUIN_DRIVE1 + k];
@@ -1120,6 +1138,14 @@ export class Grind {
               s.toneLp[1] += (dr - s.toneLp[1]) * s.toneK;
               dl = s.toneLp[0];
               dr = s.toneLp[1];
+            }
+            if (s.autoOn) {
+              // auto gain: the driven band as loud as it went in (power followed over ~150 ms, both sides together)
+              s.inEnv += (bl * bl + br * br - s.inEnv) * this.autoK;
+              s.outEnv += (dl * dl + dr * dr - s.outEnv) * this.autoK;
+              if (s.inEnv > AUTO_FLOOR) s.autoGain = Math.min(AUTO_MAX, Math.sqrt(s.inEnv / (s.outEnv + AUTO_FLOOR)));
+              dl *= s.autoGain;
+              dr *= s.autoGain;
             }
             l = s.rest[0] + bl + (dl - bl) * s.mix;
             r = s.rest[1] + br + (dr - br) * s.mix;

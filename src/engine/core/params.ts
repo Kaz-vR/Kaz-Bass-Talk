@@ -243,10 +243,11 @@ export const P = {
   crushMix: ix('crush.mix'), crushBits: ix('crush.bits'), crushRate: ix('crush.rate'), crushLowcut: ix('crush.lowcut'), tapeLowcut: ix('tape.lowcut'),
   tapeWow: ix('tape.wow'),
   osc2Sync: ix('osc2.sync'),
+  fmAmt: ix('fm.amount'),
   driveOn: ix('drive.on'), filterOn: ix('filter.on'), distOn: ix('dist.on'), crushOn: ix('crush.on'),
   tapeOn: ix('tape.on'), vibOn: ix('vibrato.on'), lfoOn: [1, 2, 3, 4, 5, 6].map((n) => ix(`lfo${n}.on`)),
   modOn: ix('mod.on'), eqOn: ix('eq.on'), chorusOn: ix('chorus.on'), flangerOn: ix('flanger.on'),
-  phaserOn: ix('phaser.on'), shifterOn: ix('shifter.on'), reverbOn: ix('reverb.on'),
+  phaserOn: ix('phaser.on'), shifterOn: ix('shifter.on'), shifterMode: ix('shifter.mode'), reverbOn: ix('reverb.on'),
   wheelMove: ix('wheel.move'), wheelPreset: ix('wheel.preset'),
   // the four custom LFOs (owner's call): 'wobble.*' is the first, 'wobble2.*' .. 'wobble4.*' the others
   wob: [1, 2, 3, 4].map((n) => {
@@ -277,7 +278,7 @@ export const P = {
   /** The FX page's OTT (its own, after the phaser; GRIND has another). */
   ottOn: ix('ott.on'), ottDepth: ix('ott.depth'), ottLowcut: ix('ott.lowcut'),
   /** Each modulation / space effect's own low cut: it only works above it. */
-  fxLowcut: ['chorus', 'flanger', 'phaser', 'shifter', 'reverb'].map((f) => ix(`${f}.lowcut`)),
+  fxLowcut: ['chorus', 'flanger', 'phaser', 'reverb'].map((f) => ix(`${f}.lowcut`)),
   /** The EQ's four bands (low shelf / high-pass, two bells / notches, high shelf / low-pass) and its gain scale. */
   eq: [1, 2, 3, 4].map((n) => ({ type: ix(`eq.b${n}_type`), freq: ix(`eq.b${n}_freq`), gain: ix(`eq.b${n}_gain`), q: ix(`eq.b${n}_q`) })), eqScale: ix('eq.scale'),
   outGain: ix('output.gain'), poly: ix('voice.polyphony'),
@@ -294,7 +295,7 @@ export const P = {
     phSpread: ix(`grind${n}.ph_spread`), phAmount: ix(`grind${n}.ph_amount`), phRate: ix(`grind${n}.ph_rate`), phClock: ix(`grind${n}.ph_clock`),
     phFeedback: ix(`grind${n}.ph_feedback`), phStereo: ix(`grind${n}.ph_stereo`),
     bells: [1, 2, 3, 4].map((b) => ({ type: ix(`grind${n}.bell${b}_type`), freq: ix(`grind${n}.bell${b}_freq`), gain: ix(`grind${n}.bell${b}_gain`), q: ix(`grind${n}.bell${b}_q`), range: ix(`grind${n}.bell${b}_range`), dir: ix(`grind${n}.bell${b}_dir`), vrange: ix(`grind${n}.bell${b}_vrange`) })),
-    dFreq: ix(`grind${n}.drive_freq`), dWidth: ix(`grind${n}.drive_width`), dTone: ix(`grind${n}.drive_tone`), dDyn: ix(`grind${n}.drive_dyn`),
+    dFreq: ix(`grind${n}.drive_freq`), dWidth: ix(`grind${n}.drive_width`), dTone: ix(`grind${n}.drive_tone`), dDyn: ix(`grind${n}.drive_dyn`), dAuto: ix(`grind${n}.drive_auto`),
   })),
 };
 

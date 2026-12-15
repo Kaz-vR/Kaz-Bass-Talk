@@ -12,10 +12,12 @@ struct Preset {
   std::vector<double> values;  // engine values in schema order
 };
 
-class LowTalkProcessor : public juce::AudioProcessor {
+class UiHost;
+
+class LowTalkProcessor : public juce::AudioProcessor, private juce::Timer {
  public:
   LowTalkProcessor();
-  ~LowTalkProcessor() override = default;
+  ~LowTalkProcessor() override;
 
   void prepareToPlay(double sampleRate, int samplesPerBlock) override;
   void releaseResources() override {}
@@ -74,6 +76,16 @@ class LowTalkProcessor : public juce::AudioProcessor {
   static constexpr int LIVE_COUNT = 64;
   std::array<std::atomic<float>, LIVE_COUNT> live{};
 
+  /** RUIN's taps for the window (see lt::Synth::taps): the newest TAP_SIZE samples of each point of the chain, copied
+   *  only while the window's RUIN page shows (ruinWanted). */
+  static constexpr int TAP_COUNT = 13, TAP_SIZE = 2048;
+  std::array<std::array<float, TAP_SIZE>, TAP_COUNT> taps{};
+  std::atomic<int> tapsPos{0};
+  std::atomic<bool> ruinWanted{false};
+
+  /** The window's page (message thread): built once, in the background soon after loading, and kept. */
+  UiHost& ui();
+
   static constexpr const char* WHEEL_ID = "modwheel";
   static constexpr const char* MPE_ID = "mpe";
 
@@ -109,6 +121,10 @@ class LowTalkProcessor : public juce::AudioProcessor {
   float midiWheel = 0.f;
   float wheel = 0.f;
   bool mpeWas = true;
+
+  void timerCallback() override;
+  // (last, so it goes first: its timer reads the rest)
+  std::unique_ptr<UiHost> uiHost;
 
   JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LowTalkProcessor)
 };

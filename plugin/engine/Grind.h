@@ -12,6 +12,8 @@ namespace lt {
 
 constexpr int GRIND_STAGES = 8;
 constexpr int GRIND_SLOTS = 8;  // the RUIN page's eight boxes (grind.slot1..8)
+/** Auto gain: its followers' time (s), the quietest power it matches (below it the gain holds), its most lift (+12 dB); as grind.ts. */
+constexpr double GRIND_AUTO_TAU = 0.15, GRIND_AUTO_FLOOR = 1e-10, GRIND_AUTO_MAX = 4;
 constexpr int GF_NOTCH = 0, GF_PEAK = 1, GF_BAND = 2, GF_COMB = 3, GF_PHASER = 4, GF_BELLS = 5;
 /** BELLS: the filter as an EQ, four moving bells (see grind.ts). */
 constexpr int GRIND_BELLS = 4;
@@ -231,7 +233,10 @@ struct GrindStage {
   double fcNow = -1, resNow = 0;
   double g = 0.05, gStep = 0, k = 1, peak = 0, delay = 100, delayStep = 0, fb = 0;
   bool driveOn = false, filterOn = true;
-  double gain = 1, gainT = 1, inEnv = 0, outEnv = 0, mix = 1;
+  double gain = 1, gainT = 1, mix = 1;
+  /** Auto gain (grind<n>.drive_auto): the band's power in and out (after Tone) and the gain that matches them, as grind.ts. */
+  bool autoOn = false;
+  double inEnv = 0, outEnv = 0, autoGain = 1;
   Svf svf[2];
   // BELLS: per bell its filter (per channel), stepped coefficient, 1/Q, gain - 1; bells 2-4's own wander; positions
   Svf bSvf[2 * GRIND_BELLS * 4];
@@ -635,6 +640,8 @@ class Grind {
       s.adaaF[0] = s.adaaF[1] = s.curveIntegral(0);  // (the curve's at rest, not 0: as grind.ts)
       for (int c = 0; c < 2; c++) {
         s.pre[c] = s.post[c] = s.loss[c] = s.roomLp[c] = 0;
+        s.inEnv = s.outEnv = 0;
+        s.autoGain = 1;
         s.tight[c].reset();
         s.toneLp[c] = 0;
         std::fill(s.room[c].begin(), s.room[c].end(), 0.0f);
@@ -652,6 +659,7 @@ class Grind {
     const auto& P = PI_();
     const double dt = n / fsOs;
     dcR = 1 - (TWO_PI * 10) / fsOs;
+    autoK = 1 - std::exp(-1 / (GRIND_AUTO_TAU * fsOs));
     mix = cur[P.grindMix];
     outGain = std::pow(10.0, cur[P.grindOut] / 20);
     const double lc = cur[P.grindLowcut];
@@ -878,6 +886,12 @@ class Grind {
       s.driveOn = drive > 0.001 && cur[gp.driveOn] > 0.5;
       s.filterOn = cur[gp.filterOn] > 0.5;
       s.mix = cur[gp.mix];
+      const bool autoG = cur[gp.dAuto] > 0.5;
+      if (autoG && !s.autoOn) {
+        s.inEnv = s.outEnv = 0;
+        s.autoGain = 1;
+      }
+      s.autoOn = autoG;
       {  // the LFO page's RUIN drive targets, relative to the Drive
         double m = dst[D_RUIN_DRIVES];
         for (int k = 0; k < GRIND_SLOTS; k++) if (slots[k] == 1 + GRIND_STAGES + i) m += dst[D_RUIN_DRIVE1 + k];
@@ -902,40 +916,15 @@ class Grind {
     }
   }
 
-  void process(double inL, double inR) {
-    double lowL = 0, lowR = 0, L = inL, R = inR;
-    if (lcOn) {
-      lowL = split[1].process(split[0].process(inL));
-      L = split[3].process(split[2].process(inL));
-      lowR = split[5].process(split[4].process(inR));
-      R = split[7].process(split[6].process(inR));
-    }
-    const int pos = combPos;
-    for (int i = 0; i < GRIND_STAGES; i++) {
-      GrindStage& s = stages[i];
-      if (!s.on) continue;
-      s.g += s.gStep;
-      if (s.ftype == GF_COMB) s.delay += s.delayStep;
-      else if (s.ftype == GF_BELLS)
-        for (int b = 0; b < GRIND_BELLS; b++) {
-          s.bG[b] += s.bGStep[b];
-          if (s.bT[b] == BT_COMB) s.bDelay[b] += s.bDelayStep[b];
-        }
-      if (s.phOn)
-        for (int j = 0; j < s.phN; j++) {
-          s.phG[j] += s.phGStep[j];
-          s.phG[PH_MAX + j] += s.phGStep[PH_MAX + j];
-        }
-    }
-    // the eight boxes in their order: each holds filter n, drive n or nothing
-    for (int k = 0; k < GRIND_SLOTS; k++) {
-      const int v = slots[k];
-      if (v <= 0) continue;
+  /** One box of the chain (box k) on one stereo sample. */
+  void boxStep(int k, double& L, double& R, int pos) {
+    const int v = slots[k];
+    if (v <= 0) return;
       // 1-8 filter 1-8, 9-16 drive 1-8, 17-24 EQ 1-8
       const int kind = (v - 1) / GRIND_STAGES;
       const bool drive = kind == 1;
       GrindStage& s = stages[(v - 1) % GRIND_STAGES];
-      if (!s.on || !(kind == 0 ? s.filterOn : kind == 1 ? s.driveOn : kind == 2 ? s.eqOn : s.phOn)) continue;
+      if (!s.on || !(kind == 0 ? s.filterOn : kind == 1 ? s.driveOn : kind == 2 ? s.eqOn : s.phOn)) return;
       if (kind == 3) {
         L = s.phaser(L, 0);
         R = s.phaser(R, 1);
@@ -969,6 +958,13 @@ class Grind {
           dl = s.toneLp[0];
           dr = s.toneLp[1];
         }
+        if (s.autoOn) {
+          s.inEnv += (bl * bl + br * br - s.inEnv) * autoK;
+          s.outEnv += (dl * dl + dr * dr - s.outEnv) * autoK;
+          if (s.inEnv > GRIND_AUTO_FLOOR) s.autoGain = std::min(GRIND_AUTO_MAX, std::sqrt(s.inEnv / (s.outEnv + GRIND_AUTO_FLOOR)));
+          dl *= s.autoGain;
+          dr *= s.autoGain;
+        }
         L = s.rest[0] + bl + (dl - bl) * s.mix;
         R = s.rest[1] + br + (dr - br) * s.mix;
         // the box's level, smoothed so the handle never clicks
@@ -989,6 +985,39 @@ class Grind {
         L = ox.l;
         R = ox.r;
       }
+      }
+
+  void process(double inL, double inR) {
+    double lowL = 0, lowR = 0, L = inL, R = inR;
+    if (lcOn) {
+      lowL = split[1].process(split[0].process(inL));
+      L = split[3].process(split[2].process(inL));
+      lowR = split[5].process(split[4].process(inR));
+      R = split[7].process(split[6].process(inR));
+    }
+    // the RUIN page's taps (display only): the chain's input twice (where SAT and PRE OTT were), then after each box
+    tap[0] = tap[1] = 0.5 * (L + R);
+    const int pos = combPos;
+    for (int i = 0; i < GRIND_STAGES; i++) {
+      GrindStage& s = stages[i];
+      if (!s.on) continue;
+      s.g += s.gStep;
+      if (s.ftype == GF_COMB) s.delay += s.delayStep;
+      else if (s.ftype == GF_BELLS)
+        for (int b = 0; b < GRIND_BELLS; b++) {
+          s.bG[b] += s.bGStep[b];
+          if (s.bT[b] == BT_COMB) s.bDelay[b] += s.bDelayStep[b];
+        }
+      if (s.phOn)
+        for (int j = 0; j < s.phN; j++) {
+          s.phG[j] += s.phGStep[j];
+          s.phG[PH_MAX + j] += s.phGStep[PH_MAX + j];
+        }
+    }
+    // the eight boxes in their order: each holds filter n, drive n or nothing
+    for (int k = 0; k < GRIND_SLOTS; k++) {
+      boxStep(k, L, R, pos);
+      tap[2 + k] = 0.5 * (L + R);
     }
     combPos = (pos + 1) & (GRIND_COMB_LEN - 1);
     dcY[0] = L - dcX[0] + dcR * dcY[0];
@@ -1007,6 +1036,13 @@ class Grind {
   double lastLc = -1, mix = 1;
   Biquad split[8];
   double dcX[2] = {}, dcY[2] = {}, dcR = 0.999;
+  double autoK = 1e-4;
+
+public:
+  /** The RUIN page's taps (display only, nothing on the audio thread reads them): (L + R) / 2 at the chain's input (0, 1) and after each box (2 + k), as grind.ts. */
+  double tap[2 + GRIND_SLOTS] = {};
+
+private:
   double outGain = 1;
 };
 

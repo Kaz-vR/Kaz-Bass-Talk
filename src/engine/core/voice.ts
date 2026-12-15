@@ -1,19 +1,19 @@
 // One synth voice: everything that belongs to a single note, from the
 // oscillators through the amp, plus its clean sub.
 //
-//   osc1 + osc2 + noise
+//   osc1 + osc2 + noise (the Noise box, per note like the oscillators)
 //   → [2× oversampled: drive → filter → distortion (optionally mids only)]
 //   → DC filter → amp (RUIN, DRIVE, the bitcrusher and tape run once on the summed voices: bus.ts)
 //   + sub (clean, mono, phase-stable: bypasses everything above)
 //
 // The Synth owns up to 8 of these (polyphony) and everything shared: the
-// parameters, LFOs and drift sources, the texture bed and the FX chain.
+// parameters, LFOs and drift sources and the FX chain.
 // Pure TypeScript, allocation-free after construction.
 
 import { AUX_SLOT, Biquad, BP_LOGK, clamp, Clipper, Envelope, FILTER_SAT_V, LAD_LP, LAD_LP18, Ladder, LP12_LOGK, NOTCH_K, OSC_SLOT, resCurve, Rng, SlotFilter, Svf, TWO_PI } from './dsp';
 import { Downsampler2x, OVERSAMPLE_LATENCY, Upsampler2x } from './oversample';
 import * as K from './params';
-import { Comb, KarplusString } from './voicefx';
+import { Comb, KarplusString, Texture } from './voicefx';
 import { BANK_FRAME0, BANK_FRAMES, FRAME_COUNT, FRAMES_PER_SEGMENT, MIP_SIZE, mipBase, mipForIncrement } from './wavetable';
 
 // Module-local bindings: avoids live-binding getter overhead on hot paths in
@@ -101,6 +101,13 @@ function makeOsc(): OscState {
   };
 }
 
+
+/** Third-order Lagrange interpolation between x0 and x1 (f in 0..1), from the points around them. */
+export function lagrange4(xm1: number, x0: number, x1: number, x2: number, f: number): number {
+  const fp1 = f + 1, fm1 = f - 1, fm2 = f - 2, d = f * fm1;
+  return (-d * fm2 / 6) * xm1 + (fp1 * fm1 * fm2 * 0.5) * x0 - (fp1 * f * fm2 * 0.5) * x1 + (fp1 * d / 6) * x2;
+}
+
 export class Voice {
   private readonly fs: number;
   private readonly cur: Float64Array;
@@ -118,7 +125,7 @@ export class Voice {
   gate = false;
   /** Trigger order (higher = newer), for voice stealing and "newest voice" FX targets. */
   order = 0;
-  /** The main filter's current cutoff (Hz) and resonance, for the texture bed's copy of it. */
+  /** The main filter's current cutoff (Hz) and resonance (read by the filter print). */
   fcNow = 1000;
   resNow = 0;
   /** Samples left to drain the sub delay line after the amp envelope ends. */
@@ -154,7 +161,7 @@ export class Voice {
   private readonly lfA = new Svf12(2);
   private readonly lfB = new Svf12(2);
   private readonly lfS = new Svf12(1);
-  private readonly lfN = new Svf12(1);
+  private readonly lfN = new Svf12(2);
   /** Mod matrix result for this voice (the Synth reads the newest voice's FX targets). */
   readonly dst = new Float64Array(DEST_COUNT);
 
@@ -174,6 +181,9 @@ export class Voice {
   private syncPhase = 0;
   private syncInc = 0;
   private syncOn = false;
+  // FM: oscillator B's wave (its own phase, at B's pitch, whatever B's level) bends oscillator A's phase.
+  private fmPhase = 0;
+  private fmDepth = 0; // in cycles of A's phase at full B swing
   // Delays the sub by the oversampler latency so it stays phase-aligned with the voice.
   private readonly subDelay = new Float64Array(32);
   private subDelayPos = 0;
@@ -200,7 +210,27 @@ export class Voice {
   private readonly upBR = new Upsampler2x();
   // Filter mix (dry/filtered).
   private fMix = 1;
-  private noiseLevel = 0;
+  // The Noise box (the texture types), per note like the oscillators (owner's call, 15 Dec: as Serum's
+  // noise): through this note's filter (N) and amp envelope, more notes more noise. Tail only times the hits.
+  private readonly tex: Texture;
+  private readonly texF = new SlotFilter(2);
+  private readonly texOut = new Float64Array(2);
+  private readonly texPrev = new Float64Array(2);
+  private readonly texCur = new Float64Array(2);
+  private texPos = 1;
+  private texRate = 1;
+  private texGain = 0;
+  private texType = 0;
+  private texTone = 0.4;
+  private texDensity = 0.5;
+  private texRouteN = true;
+  /** Direct out or RUIN's NOISE THRU: the noise leaves on out[3], out[4] (after the amp) for the synth to place. */
+  private texSep = false;
+  private texPanOn = false;
+  private texPanL = 1;
+  private texPanR = 1;
+  /** Solo / mute of the noise (the synth's listening aid), set per sample by the synth. */
+  texMon = 1;
 
   // Drive + filter.
   private driveMix = 0;
@@ -288,6 +318,7 @@ export class Voice {
     this.cur = cur;
     this.table = table;
     this.rng = new Rng(seed);
+    this.tex = new Texture(seed);
     const card = new Rng(seed ^ 0x6c8e9cf5);
     this.cardTune = card.next();
     this.cardCut = card.next();
@@ -325,7 +356,14 @@ export class Voice {
     if (!retrigger) return;
     this.velocity = clamp(velocity, 0, 1);
     const cur = this.cur;
+    // the hits burst on each new note (harder notes bigger)
+    this.tex.trigger(velocity);
     if (!sounding) {
+      this.tex.reset();
+      this.texF.reset();
+      this.texPos = 1;
+      this.texPrev.fill(0);
+      this.texCur.fill(0);
       // Fresh note from silence: voice 0 starts at phase 0 (a consistent punch), the other unison voices at random
       // phases, new on every note, as Serum's (its Random Phase at 100 %).
       for (const o of this.osc) {
@@ -335,6 +373,7 @@ export class Voice {
       }
       this.subPhase = 0;
       this.syncPhase = 0;
+      this.fmPhase = 0;
       this.osc[1].held.fill(0);
       this.ladL.reset();
       this.ladR.reset();
@@ -525,6 +564,7 @@ export class Voice {
     this.sawBow = this.analog;
     // Sync needs a table oscillator on osc 2 (not string).
     this.syncOn = cur[P.osc2Sync] > 0.5;
+    { const fm = clamp(cur[P.fmAmt], 0, 1); this.fmDepth = 3 * fm * fm; }
 
     // Delayed vibrato: the note starts straight, then sings.
     this.noteTime += CONTROL_BLOCK / fs;
@@ -550,9 +590,8 @@ export class Voice {
       const o = this.osc[n];
       const op = P.osc[n];
       const pitch = basePitch + cur[op.semi] + cur[op.fine] / 100 + 24 * dst[n === 0 ? D.OSC1_PITCH : D.OSC2_PITCH];
-      // Fold up by octaves below 20 Hz (e.g. during deep pitch dives): inaudible, only eats headroom.
-      let center = this.toInc(pitch);
-      while (center < 20 / fs) center *= 2;
+      // The true pitch at any height (no folding up below 20 Hz: a dive or glide through it jumped an octave).
+      const center = this.toInc(pitch);
       if (n === 0) this.syncInc = center;
       const voices = o.voices;
       const detune = clamp(cur[op.detune] + 100 * (dst[D.DETUNE] + dst[n === 0 ? D.OSC1_DETUNE : D.OSC2_DETUNE]), 0, 400);
@@ -599,7 +638,10 @@ export class Voice {
       if (o.wave === WAVE_STRING) {
         // Single-voice oscillators: unison doesn't apply.
         o.gain = level;
-        this.strPeriod[n] = 1 / center;
+        // (the string's delay line holds 15 Hz at most: it alone still folds up below 20 Hz)
+        let sInc = center;
+        while (sInc < 20 / fs) sInc *= 2;
+        this.strPeriod[n] = 1 / sInc;
         // Loop gain per period for a T60 of 0.08 .. 8 s.
         const t60 = 0.08 * Math.pow(100, cur[P.strDecay]);
         this.strGain[n] = Math.pow(10, (-3 * this.strPeriod[n]) / (t60 * fs));
@@ -673,7 +715,35 @@ export class Voice {
     while (subInc > 0.45) subInc *= 0.5;
     this.subInc = subInc;
     this.subLevel = clamp(cur[P.subLevel] + dst[D.SUB], 0, 1) * SUB_GAIN;
-    this.noiseLevel = clamp(cur[P.noise] + dst[D.NOISE], 0, 1) * 0.5;
+
+    // The Noise box (Noise Level in the matrix; the mod wheel's noise moves; Breath on the air hit).
+    const tex = clamp(cur[P.texLevel] + dst[K.D_TEXTURE] + dst[D.NOISE] + (cur[P.texType] === K.TEX_BREATH ? dst[D.BREATH] : 0), 0, 1);
+    this.texGain = tex * tex * K.TEXTURE_GAIN;
+    if (this.texGain > 0) {
+      this.texType = cur[P.texType];
+      this.texTone = clamp(cur[P.texTone], 0, 1);
+      this.texDensity = clamp(cur[P.texDensity], 0, 1);
+      const played = this.pitch + 12 * cur[P.octave] + 2 * bend;
+      // OCT (and KEY: this note's own speed, like a sample across the keys), Noise pitch on top
+      const texOct = Math.round(cur[P.texOct]) + (cur[P.texKey] > 0.5 ? (played - 60) / 12 : 0) + 6 * dst[K.D_NOISE_PITCH];
+      this.texRate = Math.pow(2, clamp(texOct, -6, 2));
+      this.tex.puffLen = cur[P.texTail] / 1000;
+      {
+        const [kind, p24] = AUX_SLOT[cur[P.texFType]] ?? AUX_SLOT[0];
+        let hz = cur[P.texFCut];
+        if (cur[P.texFKey] > 0.5) hz *= Math.pow(2, (this.pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12);
+        this.texF.set(kind, p24, hz, fs);
+      }
+      this.texSep = cur[P.texDirect] > 0.5 || cur[P.grindNoiseThru] > 0.5;
+      this.texRouteN = cur[P.routeN] > 0.5 && !this.texSep;
+      const pan = cur[P.texPan];
+      this.texPanOn = pan !== 0;
+      if (this.texPanOn) {
+        const a = ((pan + 1) * Math.PI) / 4;
+        this.texPanL = Math.cos(a) * Math.SQRT2;
+        this.texPanR = Math.sin(a) * Math.SQRT2;
+      }
+    }
 
     // Pre-filter drive.
     const drive = clamp(cur[P.drive] + dst[D.DRIVE], 0, 1);
@@ -764,14 +834,17 @@ export class Voice {
 
   // ------------------------------------------------------------ audio rate
 
-  /** Read a mip-mapped single-cycle table at phase ph (no interpolation between frames). */
+  /**
+   * Read a mip-mapped single-cycle table at phase ph (no interpolation between frames), with a 4-point (third-order
+   * Lagrange) read: a straight-line read left its images at -50 to -70 dB on low notes, where a level holds hundreds of
+   * harmonics (measured against Vital, 11 Dec); this keeps them near -80 to -90 dB.
+   */
   private readTable(base: number, n: number, ph: number): number {
     const t = this.table;
     const pos = ph * n;
     const i = pos | 0;
-    const f = pos - i;
-    const a = t[base + i];
-    return a + (t[base + ((i + 1) & (n - 1))] - a) * f;
+    const m = n - 1;
+    return lagrange4(t[base + ((i - 1) & m)], t[base + i], t[base + ((i + 1) & m)], t[base + ((i + 2) & m)], pos - i);
   }
 
   /** How far a per-note LFO shape is through its cycle (0..1). */
@@ -833,14 +906,9 @@ export class Voice {
       }
       default: {
         // Wavetable (also used for band-limited sine and triangle).
-        const t = this.table;
-        const pos = ph * o.tsize;
-        const i = pos | 0;
-        const f = pos - i;
-        const i2 = (i + 1) & (o.tsize - 1);
-        const a = t[o.baseA + i] + (t[o.baseA + i2] - t[o.baseA + i]) * f;
+        const a = this.readTable(o.baseA, o.tsize, ph);
         if (o.frac === 0) return a;
-        const b = t[o.baseB + i] + (t[o.baseB + i2] - t[o.baseB + i]) * f;
+        const b = this.readTable(o.baseB, o.tsize, ph);
         return a + (b - a) * o.frac;
       }
     }
@@ -990,6 +1058,7 @@ export class Voice {
   render(duck: number, out: Float64Array): void {
     let l = 0;
     let r = 0;
+    let texL = 0, texR = 0;
     this.ampMod += this.ampModStep;
     const os = this.osOut;
     const o1 = this.osc[0];
@@ -1010,11 +1079,21 @@ export class Voice {
         r += s * o1.pR;
       } else if (o1.gain > 0) {
         let tl = 0, tr = 0;
+        // FM: B's wave at B's pitch (a sine when B is the string), as a phase offset on every A voice.
+        let fm = 0;
+        if (this.fmDepth > 0) {
+          let fp = this.fmPhase + o2.inc[0];
+          fp -= Math.floor(fp);
+          this.fmPhase = fp;
+          fm = this.fmDepth * (o2.wave === WAVE_STRING ? Math.sin(TWO_PI * fp) : this.oscSample(o2, fp));
+        }
         for (let j = 0; j < o1.voices; j++) {
           let ph = o1.phase[j] + o1.inc[j];
           ph -= Math.floor(ph);
           o1.phase[j] = ph;
-          const s = this.oscSample(o1, ph) * o1.gain;
+          let q = ph + fm;
+          q -= Math.floor(q);
+          const s = this.oscSample(o1, fm !== 0 ? q : ph) * o1.gain;
           tl += s * o1.panL[j];
           tr += s * o1.panR[j];
         }
@@ -1115,11 +1194,43 @@ export class Voice {
         byR = r;
         l = r = 0;
       }
-      if (this.noiseLevel > 0) {
-        let nz = this.rng.next() * this.noiseLevel;
-        if (this.lfN.on) nz = this.lfN.process(nz, 0);
-        l += nz;
-        r += nz;
+      // The Noise box. OCT: its generator runs at 2^oct of the sample rate (its filters and pulses scale with it, as
+      // on tape), read back with linear interpolation (slower also loses a little top: darker).
+      let tl = 0, tr = 0;
+      if (this.texGain > 0) {
+        this.texPos += this.texRate;
+        while (this.texPos >= 1) {
+          this.texPos -= 1;
+          this.tex.process(this.texType, this.texTone, this.texDensity, this.fs, this.texOut);
+          this.texPrev[0] = this.texCur[0];
+          this.texPrev[1] = this.texCur[1];
+          this.texCur[0] = this.texOut[0];
+          this.texCur[1] = this.texOut[1];
+        }
+        const tf = this.texPos;
+        tl = this.texPrev[0] + (this.texCur[0] - this.texPrev[0]) * tf;
+        tr = this.texPrev[1] + (this.texCur[1] - this.texPrev[1]) * tf;
+        if (this.texF.active) {
+          tl = this.texF.process(tl, 0);
+          tr = this.texF.process(tr, 1);
+        }
+        if (this.lfN.on) {
+          tl = this.lfN.process(tl, 0);
+          tr = this.lfN.process(tr, 1);
+        }
+        if (this.texPanOn) {
+          tl *= this.texPanL;
+          tr *= this.texPanR;
+        }
+        const g = this.texGain * this.texMon;
+        tl *= g;
+        tr *= g;
+        // N: into this note's drive and filter, at the level it has on its own
+        if (this.texRouteN) {
+          l += tl * SUB_ROUTE_GAIN;
+          r += tr * SUB_ROUTE_GAIN;
+          tl = tr = 0;
+        }
       }
       // Sub: clean, mono, phase-stable (in poly mode only the lowest note carries it). Its own
       // filter and clip shape it; with "sub into filter" (S) it joins the oscillators instead.
@@ -1198,6 +1309,10 @@ export class Voice {
       const va = amp * this.ampMod * VOICE_GAIN;
       l *= va;
       r *= va;
+      // The noise off N skips the drive and filter, not the amp envelope.
+      const ta = amp * this.ampMod;
+      tl *= ta;
+      tr *= ta;
 
       // Mid clip (osc 1 + 2 only), against the voice's nominal peak (the dirt chain
       // typically peaks at 0.7-1 of the amp's gain, so 0.8 of it).
@@ -1205,6 +1320,13 @@ export class Voice {
         this.midClip.process(l, r, MID_CLIP_REF * this.ampMod * VOICE_GAIN * this.velGain, this.clipOut);
         l = this.clipOut[0];
         r = this.clipOut[1];
+      }
+      if (this.texSep) {
+        texL = tl;
+        texR = tr;
+      } else {
+        l += tl;
+        r += tr;
       }
       if (this.lfAll.on) {
         l = this.lfAll.process(l, 0);
@@ -1232,6 +1354,8 @@ export class Voice {
       out[1] = r + sub;
       out[2] = 0;
     }
+    out[3] = texL;
+    out[4] = texR;
   }
 }
 

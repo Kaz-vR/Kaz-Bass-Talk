@@ -7,13 +7,15 @@ import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment } from '../engine/co
 import { fromNormalized, getParam, params, toNormalized, type ParamValue, type Patch } from '../schema';
 import { formatValue } from './params-panel';
 import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage } from './ruin-recipes';
-import { corrosionTexture, frameTexture, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
+import { corrosionTexture, frameTexture, grimmPanel, grimmWood, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
+import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
 import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
 import { BELL_ARCHETYPES, type BellArchetype, rollBells } from './bells-roll';
 import { BANK, bankKey } from '../engine/core/wavetable';
 import { WOB_MAX_POINTS, WOB_RANDOM_STEPS, WOB_TABLE, WOB_TEMPLATES, wobPointsAt, wobSmoothRadius, wobSmoothTable, wobTableAt, type WobPoint } from '../engine/core/wobshape';
 import { toHex } from './color';
+import { GRID_H, GRID_SCALE, GRID_W, OscGrid } from './osc-grid';
 
 type OnChange = (id: string, value: ParamValue) => void;
 
@@ -145,6 +147,59 @@ function accentOf(el: Element): string {
   return (el.isConnected && toHex(getComputedStyle(el).getPropertyValue('--knob-accent').trim())) || INK;
 }
 
+/**
+ * The OSC page's new look (owner's Photoshop, 10 Dec, references-ui/osc-new-look.png) is drawn when the
+ * display sits under --neo: 1 (osc-grid.ts): solid lines in the box's --line colour with a tight glow of its
+ * --deep colour, flat fills, small light dots with a dark rim.
+ */
+function neoOf(el: Element): boolean {
+  return el.isConnected && getComputedStyle(el).getPropertyValue('--neo').trim() === '1';
+}
+/**
+ * The new look's own lines (solid, a tight glow, flat fills, small dots), unless the page asks for the
+ * prototype's lines (--lines: proto, version 2, owner's call 10 Dec: the rugged neon tube with its tremor and
+ * grain, its glowing handles and its fills, kept on the new look's boxes).
+ */
+function neoLines(el: Element): boolean {
+  return neoOf(el) && getComputedStyle(el).getPropertyValue('--lines').trim() !== 'proto';
+}
+/** A colour custom property of the element (hex), or the fallback. */
+function cssColor(el: Element, name: string, fallback: string): string {
+  return (el.isConnected && toHex(getComputedStyle(el).getPropertyValue(name).trim())) || fallback;
+}
+/** The new look's line: a tight glow of the deep colour under a solid 2.4 px line (no tremor, no specks). */
+function neoLine(g: CanvasRenderingContext2D, pts: [number, number][], on: boolean, color?: string, width = 2.4): void {
+  const el = g.canvas, col = on ? color ?? cssColor(el, '--line', accentOf(el)) : '#4a4a50';
+  const deep = cssColor(el, '--deep', shade(col, 0.5));
+  const path = () => {
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  };
+  g.save();
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  if (on) {
+    g.strokeStyle = deep;
+    g.lineWidth = width + 1.2;
+    g.shadowColor = deep;
+    g.shadowBlur = 7;
+    // twice (--glow): the picture's glow is about as strong again close to the line (the filter's prints: 1.5)
+    path();
+    const n = Math.max(1, parseFloat(getComputedStyle(el).getPropertyValue('--glow')) || 2);
+    for (let i = 0; i < n; i++) {
+      g.globalAlpha = Math.min(1, n - i);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.shadowBlur = 0;
+  }
+  g.strokeStyle = col;
+  g.lineWidth = width;
+  path();
+  g.stroke();
+  g.restore();
+}
+
 /** Mix a hex colour towards white (t = 0..1). */
 function toWhite(hex: string, t: number): string {
   if (!hex.startsWith('#')) return hex;
@@ -159,6 +214,7 @@ function toWhite(hex: string, t: number): string {
  * around the display: see .disp in the stylesheet.)
  */
 function silver(g: CanvasRenderingContext2D, pts: [number, number][], on = true, color?: string): void {
+  if (neoLines(g.canvas)) return neoLine(g, pts, on, color);
   const col = on ? color ?? accentOf(g.canvas) : '#4a4a50';
   // A tiny fixed tremor per point, so the trace reads as photographed light rather than a vector.
   const path = () => {
@@ -172,7 +228,7 @@ function silver(g: CanvasRenderingContext2D, pts: [number, number][], on = true,
   g.lineCap = 'round';
   g.lineJoin = 'round';
   const layers: [string, number, number, number][] = on
-    ? [[col, 10, 0.03, 16], [col, 4, 0.32, 6], [col, 2, 1, 3], [toWhite(col, 0.62), 1, 1, 1]]
+    ? [[col, 10, 0.05, 18], [col, 4.2, 0.42, 7], [col, 2.2, 1, 3], [toWhite(col, 0.5), 1, 1, 1]]
     : [[col, 2, 0.6, 0]];
   for (const [c, w, a, b] of layers) {
     g.strokeStyle = c;
@@ -210,9 +266,16 @@ function fillUnder(g: CanvasRenderingContext2D, pts: [number, number][], bottom:
   const top = Math.min(...pts.map((p) => p[1]));
   const f = g.createLinearGradient(0, top, 0, bottom);
   const c = color.startsWith('#') ? color : INK;
-  f.addColorStop(0, hexA(c, top0));
-  f.addColorStop(0.6, hexA(c, Math.max(bot0, top0 * 0.3)));
-  f.addColorStop(1, hexA(c, bot0));
+  const neo = neoLines(g.canvas), ft = neo && getComputedStyle(g.canvas).getPropertyValue('--fill-top').trim();
+  if (neo && ft) {
+    // the new look: one straight wash, its colours set per box (--fill-top / --fill-bot)
+    f.addColorStop(0, ft);
+    f.addColorStop(1, getComputedStyle(g.canvas).getPropertyValue('--fill-bot').trim() || 'rgba(0,0,0,0)');
+  } else {
+    f.addColorStop(0, hexA(c, top0));
+    f.addColorStop(0.6, hexA(c, Math.max(bot0, top0 * 0.3)));
+    f.addColorStop(1, hexA(c, bot0));
+  }
   g.fillStyle = f;
   g.beginPath();
   pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -225,17 +288,35 @@ function fillUnder(g: CanvasRenderingContext2D, pts: [number, number][], bottom:
 /** A glowing point on a display (something you can drag). */
 function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false): void {
   const col = accentOf(g.canvas);
+  if (neoLines(g.canvas)) {
+    // the new look: a small light dot in a dark rim of the box's deep colour, a soft glow
+    const deep = cssColor(g.canvas, '--deep', shade(col, 0.5)), dot = cssColor(g.canvas, '--dot', toHex(toWhite(cssColor(g.canvas, '--line', col), 0.7)));
+    g.save();
+    g.shadowColor = deep;
+    g.shadowBlur = 5;
+    g.fillStyle = deep;
+    g.beginPath();
+    g.arc(x, y, hot ? 5 : 4.4, 0, 2 * Math.PI);
+    g.fill();
+    g.shadowBlur = 0;
+    g.fillStyle = hot ? '#ffffff' : dot;
+    g.beginPath();
+    g.arc(x, y, hot ? 3.6 : 3.1, 0, 2 * Math.PI);
+    g.fill();
+    g.restore();
+    return;
+  }
   g.save();
   g.shadowColor = col;
-  g.shadowBlur = hot ? 16 : 12;
+  g.shadowBlur = hot ? 18 : 14;
   g.fillStyle = col;
   g.beginPath();
-  g.arc(x, y, hot ? 5.5 : 4.5, 0, 2 * Math.PI);
+  g.arc(x, y, hot ? 6 : 5.2, 0, 2 * Math.PI);
   g.fill();
   g.shadowBlur = 0;
-  g.fillStyle = 'rgba(255,255,255,0.9)';
+  g.fillStyle = 'rgba(255,255,255,1)';
   g.beginPath();
-  g.arc(x, y, hot ? 3 : 2.6, 0, 2 * Math.PI);
+  g.arc(x, y, hot ? 3.4 : 3, 0, 2 * Math.PI);
   g.fill();
   g.restore();
 }
@@ -243,6 +324,20 @@ function handle(g: CanvasRenderingContext2D, x: number, y: number, hot = false):
 /** A curve's bend dot: a small ring on the middle of its segment (as on Serum's envelopes). */
 function bendDot(g: CanvasRenderingContext2D, x: number, y: number, hot = false): void {
   const col = accentOf(g.canvas);
+  if (neoLines(g.canvas)) {
+    // the new look: a ring in a dimmer tone of the line, filled with the deep colour
+    const line = cssColor(g.canvas, '--line', col), deep = cssColor(g.canvas, '--deep', shade(col, 0.5));
+    g.save();
+    g.fillStyle = shade(deep, 0.62);
+    g.strokeStyle = hot ? '#ffffff' : shade(line, 0.74);
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(x, y, hot ? 4.4 : 3.7, 0, 2 * Math.PI);
+    g.fill();
+    g.stroke();
+    g.restore();
+    return;
+  }
   g.save();
   g.shadowColor = col;
   g.shadowBlur = hot ? 10 : 6;
@@ -400,7 +495,7 @@ function mainFilterIconPath(type: string): string {
  * 'glass' (a dark glass dome), 'scale' (a printed tick scale around a machined cap). Same geometry: the
  * value shows outside the cap.
  */
-function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string }): void {
+function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number; deep?: string }): void {
   const { cx, cy, r, av, zero, a0, a1, accent, off } = k;
   const col = off ? '#55555b' : accent;
   const kr = r - 5;
@@ -515,6 +610,114 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       pointer(fr * 0.25, fr * 0.95, 2, '#0a0a0b', false);
       break;
     }
+    case 'neo': {
+      // the owner's new look (10 Dec, references-ui/osc-new-look.png), measured off the picture (r = 23 here is
+      // 21 px there): a dark well round the dial, a thin grey track at 0.88 r with the value on it in the
+      // box's pastel tone and a rim of its deep colour, a dark gap, then a graphite cap (0.735 r) lit along its
+      // top edge, casting a shadow below, and a pointer from near the middle to the cap's edge
+      const ar = r * 0.878, br = r * 0.735;
+      const deep = k.deep && /^#[0-9a-f]{6}$/i.test(k.deep) ? k.deep : shade(col, 0.45);
+      g.save();
+      const well = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      well.addColorStop(0, 'rgba(10,10,10,0.75)');
+      well.addColorStop(0.8, 'rgba(10,10,10,0.72)');
+      well.addColorStop(0.92, 'rgba(10,10,10,0.3)');
+      well.addColorStop(1, 'rgba(10,10,10,0)');
+      // (owner's call, version 3: the well is part of the outer ring and ends with it at the lower left and
+      // right; under the cap there is only the cap's own soft shadow)
+      g.lineCap = 'butt';
+      g.strokeStyle = well;
+      g.lineWidth = r - br;
+      g.beginPath();
+      g.arc(cx, cy, (r + br) / 2, a0, a1);
+      g.stroke();
+      const track = g.createLinearGradient(cx, cy - ar, cx, cy + ar);
+      track.addColorStop(0, '#323232');
+      track.addColorStop(1, '#2b2b2b');
+      g.strokeStyle = track;
+      g.lineWidth = 1.65;
+      g.beginPath();
+      g.arc(cx, cy, ar, a0, a1);
+      g.stroke();
+      if (Math.abs(av - zero) > 0.02 && !k.noValue) {
+        const lo = Math.min(zero, av), hi = Math.max(zero, av);
+        if (!off) {
+          g.strokeStyle = shade(deep, 0.45);
+          g.lineWidth = 4.6;
+          g.beginPath();
+          g.arc(cx, cy, ar, lo, hi);
+          g.stroke();
+        }
+        g.strokeStyle = col;
+        g.lineWidth = 2.4;
+        g.beginPath();
+        g.arc(cx, cy, ar, lo, hi);
+        g.stroke();
+      }
+      // the cap's shadow, then the cap
+      // (a small dial, the bar's FM: a lighter shadow and a thinner, paler pointer in a dark rim)
+      const small = r < 18;
+      g.shadowColor = small ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.6)';
+      g.shadowBlur = small ? 3 : 6;
+      g.shadowOffsetY = small ? 2 : 3;
+      circle(br, small ? '#101010' : '#1c1c1c');
+      g.shadowColor = 'transparent';
+      g.shadowBlur = 0;
+      g.shadowOffsetY = 0;
+      const body = g.createLinearGradient(cx, cy - br, cx, cy + br);
+      body.addColorStop(0, '#343534');
+      body.addColorStop(0.4, '#393939');
+      body.addColorStop(1, '#303030');
+      circle(br, body);
+      const edge = g.createLinearGradient(cx, cy - br, cx, cy);
+      edge.addColorStop(0, 'rgba(255,255,255,0.17)');
+      edge.addColorStop(0.6, 'rgba(255,255,255,0.04)');
+      edge.addColorStop(1, 'rgba(255,255,255,0)');
+      g.strokeStyle = edge;
+      g.lineWidth = 1.1;
+      g.beginPath();
+      g.arc(cx, cy, br - 0.55, 0, 2 * Math.PI);
+      g.stroke();
+      // the pointer: a rim of the deep colour, then the tone
+      g.lineCap = 'round';
+      const p0 = br * (small ? 0.25 : 0.2), p1 = br * (small ? 0.85 : 0.93), ca = Math.cos(av), sa = Math.sin(av);
+      if (!off) {
+        g.strokeStyle = small ? mixHex(col, '#1a1a1a', 0.6) : shade(deep, 0.5);
+        g.lineWidth = small ? 3 : 4;
+        g.beginPath();
+        g.moveTo(cx + ca * p0, cy + sa * p0);
+        g.lineTo(cx + ca * p1, cy + sa * p1);
+        g.stroke();
+      }
+      g.strokeStyle = off ? '#5a5a5a' : small ? mixHex(col, '#bdb5b0', 0.5) : col;
+      g.lineWidth = small ? 1.7 : 2.6;
+      g.beginPath();
+      g.moveTo(cx + ca * p0, cy + sa * p0);
+      g.lineTo(cx + ca * p1, cy + sa * p1);
+      g.stroke();
+      g.restore();
+      break;
+    }
+    case 'grimm': {
+      // the Grimm look (osc-grid.ts, owner's call 7 Dec): the LFO page's lit cap (owner's call, 8 Dec), no dark gap round it
+      arc(r - 1.5, 1.7, false);
+      const bc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#292929';
+      const shade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(bc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
+      const body = g.createRadialGradient(cx, cy - kr * 0.25, kr * 0.1, cx, cy, kr);
+      body.addColorStop(0, shade(9));
+      body.addColorStop(0.7, bc);
+      body.addColorStop(1, shade(-9));
+      circle(kr, body);
+      g.save();
+      g.strokeStyle = 'rgba(255,255,255,0.10)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
+      g.stroke();
+      g.restore();
+      pointer(kr * 0.2, kr * 0.85, 2, col, false);
+      break;
+    }
     case 'flat': {
       arc(r - 1.5, 1.7, false);
       // owner's reference: a grey cap lighter than the box so it stands out, a dark gap round it,
@@ -538,6 +741,107 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
       g.stroke();
       g.restore();
+      pointer(kr * 0.2, kr * 0.85, 2, col, false);
+      break;
+    }
+    // Look tests (owner, 4 Dec): open arcs only, as in the HydroSwarm reference (hs-*), and the flat dial
+    // without its grey cap, rings only (ring-*).
+    case 'hs-a': case 'hs-b': case 'hs-c': {
+      const rad = r - 3, thick = style === 'hs-b';
+      g.save();
+      g.lineCap = 'round';
+      g.lineWidth = thick ? 2.6 : 1.7;
+      g.strokeStyle = off ? 'rgba(255,255,255,0.07)' : col;
+      g.globalAlpha = thick ? 0.12 : 0.2;
+      g.beginPath();
+      g.arc(cx, cy, rad, a0, a1);
+      g.stroke();
+      g.globalAlpha = 1;
+      if (!k.noValue && Math.abs(av - zero) > 0.02) {
+        g.strokeStyle = col;
+        g.lineWidth = thick ? 2.6 : 1.9;
+        if (thick && !off) {
+          g.shadowColor = col;
+          g.shadowBlur = 6;
+        }
+        g.beginPath();
+        g.arc(cx, cy, rad, Math.min(zero, av), Math.max(zero, av));
+        g.stroke();
+      }
+      g.restore();
+      if (style === 'hs-c') {
+        g.save();
+        g.fillStyle = '#0b0b0c';
+        g.strokeStyle = col;
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.arc(cx + Math.cos(av) * rad, cy + Math.sin(av) * rad, 3.2, 0, 2 * Math.PI);
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+      break;
+    }
+    case 'ring-a': case 'ring-b': case 'ring-c': {
+      arc(r - 1.5, 1.7, false);
+      if (style === 'ring-b') {
+        g.save();
+        g.strokeStyle = 'rgba(255,255,255,0.12)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
+        g.stroke();
+        g.restore();
+      }
+      if (style !== 'ring-c') pointer(kr * 0.2, kr * 0.85, 2, col, false);
+      break;
+    }
+    case 'morph': {
+      // Look test (owner, 4 Dec): 0 = the flat dial with its grey cap, 1 = ring-a (no cap); the track
+      // takes a faint tint of the module colour as the cap goes.
+      const m = Math.max(0, Math.min(1, k.morph ?? 0));
+      g.save();
+      g.lineCap = 'round';
+      g.lineWidth = 1.7;
+      g.strokeStyle = 'rgba(255,255,255,0.07)';
+      g.globalAlpha = 1 - m;
+      g.beginPath();
+      g.arc(cx, cy, r - 1.5, a0, a1);
+      g.stroke();
+      g.strokeStyle = off ? 'rgba(255,255,255,0.07)' : col;
+      g.globalAlpha = off ? m : 0.2 * m;
+      g.beginPath();
+      g.arc(cx, cy, r - 1.5, a0, a1);
+      g.stroke();
+      g.globalAlpha = 1;
+      if (Math.abs(av - zero) > 0.02 && !k.noValue) {
+        g.strokeStyle = col;
+        g.beginPath();
+        g.arc(cx, cy, r - 1.5, Math.min(zero, av), Math.max(zero, av));
+        g.stroke();
+      }
+      g.restore();
+      if (m < 1) {
+        g.save();
+        g.globalAlpha = 1 - m;
+        circle(kr + 0.8, '#040405');
+        const bc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#222225';
+        const shade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(bc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
+        const body = g.createRadialGradient(cx, cy - kr * 0.25, kr * 0.1, cx, cy, kr);
+        body.addColorStop(0, shade(9));
+        body.addColorStop(0.7, bc);
+        body.addColorStop(1, shade(-9));
+        circle(kr, body);
+        const edge = g.createLinearGradient(cx, cy - kr, cx, cy + kr);
+        edge.addColorStop(0, 'rgba(255,255,255,0.22)');
+        edge.addColorStop(1, 'rgba(255,255,255,0.05)');
+        g.strokeStyle = edge;
+        g.lineWidth = 1;
+        g.beginPath();
+        g.arc(cx, cy, kr - 0.5, 0, 2 * Math.PI);
+        g.stroke();
+        g.restore();
+      }
       pointer(kr * 0.2, kr * 0.85, 2, col, false);
       break;
     }
@@ -803,6 +1107,25 @@ function liveDot(g: CanvasRenderingContext2D, pts: [number, number][], frac: num
 /** A few faint copies of a line (unison voices), drawn under the main one. */
 function ghosts(g: CanvasRenderingContext2D, sets: [number, number][][], color: string, on: boolean): void {
   g.save();
+  if (neoLines(g.canvas)) {
+    // the new look: the unison copies as thinner lines in the deep colour, lit a little
+    const line = cssColor(g.canvas, '--line', color), deep = cssColor(g.canvas, '--deep', shade(color, 0.5));
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = 1.2;
+    g.strokeStyle = on ? hexA(line, 0.3) : 'rgba(120,120,125,0.3)';
+    if (on) {
+      g.shadowColor = deep;
+      g.shadowBlur = 3;
+    }
+    for (const pts of sets) {
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+    }
+    g.restore();
+    return;
+  }
   g.lineWidth = 1.2;
   g.strokeStyle = on ? hexA(color.startsWith('#') ? color : INK, 0.35) : 'rgba(120,120,125,0.3)';
   if (on) {
@@ -972,7 +1295,7 @@ export class SynthView {
   readonly keysEl = h('div', 'kb-keys');
   private readonly octaveVal = h('span', 'chip-val');
   /** The last note's velocity, as a tick on the Touch slider. */
-  private readonly velTick = h('span', 'kb-vel-tick');
+  private readonly velTick = (() => { const t = h('span', 'kb-vel-tick'); t.style.left = '100%'; return t; })();
   private wheel = 0;
   onGear: () => void = () => {};
   onUndo: () => void = () => {};
@@ -989,6 +1312,8 @@ export class SynthView {
   private readonly menu = h('div', 'pre-menu');
   private menuShelf = '';
   private oscPage: HTMLElement | null = null;
+  /** the OSC page on the Grid Kid layout (the other tabs keep the old look until they get theirs) */
+  private grid!: OscGrid;
   // The envelope balls: when the newest note started and was released (ms), notes held, redraws.
   private noteT0 = -1;
   /** The newest note played (for RUIN's KEY on the page). */
@@ -1140,6 +1465,7 @@ export class SynthView {
       // no storage: stay at 100%
     }
     this.build();
+    this.grid = new OscGrid(this.page, this.oscPage!);
     const fit = () => {
       // Fit the window like a plugin: never wider than it, never taller than it (the keyboard
       // under the page counts too), so the top can't slide out of view.
@@ -1147,6 +1473,15 @@ export class SynthView {
       // in the plugin (owner's call, 28 Nov): the window is the synth's own shape, so the synth fills it exactly at any
       // size the corner gives (50-200%), no borders and no zoom button
       const inPlugin = document.documentElement.classList.contains('in-plugin');
+      if (this.grid.active) {
+        // the Grid Kid canvas (wood and gutters inside it): 100% is its own size
+        const k = inPlugin ? Math.min(root.clientWidth / GRID_W, window.innerHeight / GRID_H) : Math.max(0.3, Math.min(this.zoom, root.clientWidth / GRID_W, window.innerHeight / GRID_H));
+        this.page.style.transform = `scale(${k * GRID_SCALE})`;
+        this.page.style.marginLeft = `${Math.max(0, (root.clientWidth - GRID_W * k) / 2)}px`;
+        root.style.height = `${GRID_H * k}px`;
+        this.zoomBtn.textContent = `${Math.round(k * 100)}%`;
+        return;
+      }
       const s = inPlugin ? Math.min(root.clientWidth / (DESIGN_WIDTH + 2 * WOOD), tall) : Math.max(0.4, Math.min(this.zoom, root.clientWidth / (DESIGN_WIDTH + 2 * WOOD), tall));
       this.page.style.transform = `scale(${s})`;
       this.page.style.marginLeft = `${Math.max(0, (root.clientWidth - (DESIGN_WIDTH + 2 * WOOD) * s) / 2) + WOOD * s}px`;
@@ -1163,8 +1498,12 @@ export class SynthView {
       }
       fit();
     };
+    this.grid.onChange = fit;
     new ResizeObserver(fit).observe(root);
     new ResizeObserver(fit).observe(this.page);
+    // the OSC page is the first tab: lay it out once the page is up and the fonts are in (again when they arrive)
+    requestAnimationFrame(() => this.showTab('OSC'));
+    void document.fonts?.ready.then(() => { if (this.grid.active) this.grid.enter(); });
     window.addEventListener('resize', fit);
     // repaint every control (a dev colour tuner changes the boxes' colours; the dials only redraw on a value change)
     window.addEventListener('ruin:repaint', () => { for (const v of this.allViews) v(); });
@@ -1378,9 +1717,11 @@ export class SynthView {
     let pk = 0;
     for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(buf[start + i]));
     const gain = pk > 0.02 ? Math.min(4, 0.8 / pk) : 1; // keep quiet sounds visible
-    g.strokeStyle = 'rgba(246,246,246,1)';
-    g.lineWidth = 2;
-    g.shadowColor = 'rgba(255,255,255,0.7)';
+    // (the new look: a light grey line with a grey glow, owner's picture)
+    const neo = neoLines(g.canvas);
+    g.strokeStyle = neo ? '#c8c8c8' : 'rgba(246,246,246,1)';
+    g.lineWidth = neo ? 2.4 : 2;
+    g.shadowColor = neo ? '#4a4a4a' : 'rgba(255,255,255,0.7)';
     g.shadowBlur = 6;
     g.beginPath();
     for (let i = 0; i < n; i++) {
@@ -1503,11 +1844,12 @@ export class SynthView {
       const cs = getComputedStyle(el);
       const accent = toHex(cs.getPropertyValue('--knob-accent').trim()) || '#ff8f75';
       const kr = r - 3;
-      // Alternative dial looks (picked by the page's --knob-style), else the default below.
+      // Alternative dial looks (picked by the page's --knob-style), else the default below. (The new look keeps an
+      // unused dial in its colour, as the owner's picture does: only its label greys.)
       const style = cs.getPropertyValue('--knob-style').trim();
       // A modulation that is on takes the place of the value arc with its own lighter ring.
       const modOn = !!mod && (mod.on?.() ?? true) && Math.abs(this.num(mod.id)) > 1e-4;
-      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off, noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()) });
+      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off: off && style !== 'neo', noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()), morph: parseFloat(cs.getPropertyValue('--knob-morph')) || 0, deep: toHex(cs.getPropertyValue('--deep').trim()) });
       else {
       // shadow under the knob
       g.save();
@@ -1830,7 +2172,7 @@ export class SynthView {
     const [cv, g] = canvas(W, H, 'disp');
     const o = `osc${n}`;
     // Pitch (OCT / SEM / FIN) sets how many cycles show, level the height, unison draws its
-    // detuned copies (spread pulls them apart), the lo cut shows on a strip along the bottom.
+    // detuned copies (spread pulls them apart).
     const redraw = () => {
       paper(g, W, H);
       const wave = String(this.get(`${o}.wave`)), pw = this.num(`${o}.pulse_width`), wt = this.num(`${o}.wt_pos`);
@@ -1845,14 +2187,14 @@ export class SynthView {
       const voices = Math.round(this.num(`${o}.unison_voices`)), det = this.num(`${o}.unison_detune`) / 100, spread = this.num(`${o}.unison_spread`);
       if (voices > 1) {
         const copies: [number, number][][] = [];
-        for (let v = 1; v < Math.min(voices, 5); v++) {
+        // (the new look shows every voice, as the owner's picture does)
+        for (let v = 1; v < Math.min(voices, neoOf(cv) ? 8 : 5); v++) {
           const side = v % 2 ? 1 : -1, k = Math.ceil(v / 2);
           copies.push(line(side * k * det * 0.09, side * k * spread * 3));
         }
         ghosts(g, copies, accentOf(cv), on);
       }
       silver(g, line(0, 0), on);
-      if (String(this.get(`${o}.filter_type`)).startsWith('high')) loCutStrip(g, W, H, this.num(`${o}.highpass`), on, accentOf(cv));
       vignette(g, W, H);
     };
     this.watch([`${o}.wave`, `${o}.pulse_width`, `${o}.wt_pos`, `${o}.level`, `${o}.semi`, `${o}.fine`, `${o}.unison_voices`, `${o}.unison_detune`, `${o}.unison_spread`, `${o}.highpass`, `${o}.filter_type`], redraw);
@@ -1981,7 +2323,7 @@ export class SynthView {
       }
       const curve = ys.map((y, i) => [i, y] as [number, number]);
       if (on) fillUnder(g, curve, H, accentOf(cv), 0.3, 0.1);
-      silver(g, curve, on, toWhite(accentOf(cv), 0.55));
+      silver(g, curve, on, neoLines(cv) ? undefined : toWhite(accentOf(cv), 0.55));
       // the cutoff as a handle on the curve
       if (on && st !== 'formant') {
         const fc = fcNow();
@@ -2025,7 +2367,9 @@ export class SynthView {
     // Env 2 / 3 have an on / off switch; the amp and filter envelopes are always on
     const onId = `${prefix}.on`, isOn = () => !getParam(onId) || !!this.get(onId);
     let span = 1000;
-    let hot = -1;
+    let hot = -1, over = false;
+    cv.addEventListener('pointerenter', () => { over = true; draw(); });
+    cv.addEventListener('pointerleave', () => { over = false; draw(); });
     // the segments' bends (only the amp and filter envelopes have them; Env 2 / 3 keep the analog shape)
     const bendIds = ['attack', 'decay', 'release'].map((s) => `${prefix}.${s}_bend`);
     const hasBend = !!getParam(bendIds[0]);
@@ -2067,8 +2411,10 @@ export class SynthView {
       fillUnder(g, pts, H, accentOf(cv));
       silver(g, pts, isOn());
       vignette(g, W, H);
-      // the handles you drag only while the envelope is on
-      if (isOn()) points().forEach(([x, y], i) => (i >= 4 ? bendDot(g, x, y, i === hot) : handle(g, x, y, i === hot)));
+      // the handles you drag only while the envelope is on (the new look's filter envelope, --dots: hover, as the
+      // owner's picture: only while the pointer is over it)
+      const dotsHover = neoOf(cv) && getComputedStyle(cv).getPropertyValue('--dots').trim() === 'hover';
+      if (isOn() && (!dotsHover || over || hot >= 0)) points().forEach(([x, y], i) => (i >= 4 ? bendDot(g, x, y, i === hot) : handle(g, x, y, i === hot)));
       // Where the playing note is in the envelope: a ball that runs along it (as in Serum), not
       // while the envelope is switched off.
       const at = isOn() ? playhead() : null;
@@ -2217,7 +2563,6 @@ export class SynthView {
     const uniOff = () => this.num(`${o}.unison_voices`) <= 1;
     return this.obox(n === 1 ? 'OSC A' : 'OSC B', `c-src osc box-osc${n === 1 ? 'a' : 'b'}`, {
       power: (el) => this.levelPower(`${o}.level`, el),
-      corner: n === 2 ? [this.toggle('osc2.sync', 'Sync', 'small')] : [],
       head: [waveSel, h('div', 'ob-chips',
         this.chip('OCT', oct, (v) => setSemi(12 * v + sem()), -2, 2, [`${o}.semi`], 'Octave'),
         this.chip('SEM', sem, (v) => setSemi(12 * oct() + v), -11, 11, [`${o}.semi`], 'Semitones'),
@@ -2229,7 +2574,7 @@ export class SynthView {
         h('div', 'k uni-dial', this.chip('UNI', () => this.num(`${o}.unison_voices`), (v) => this.set(`${o}.unison_voices`, v), 1, 7, [`${o}.unison_voices`], 'Unison voices (stacked detuned copies)')),
         this.knob(`${o}.unison_detune`, 'Detune', 'lg', { disabled: uniOff, deps: [`${o}.unison_voices`] }),
         this.knob(`${o}.unison_spread`, 'Spread', 'lg', { disabled: uniOff, deps: [`${o}.unison_voices`] }),
-        pw, wt, this.knob(`${o}.level`, 'Level', 'lg'), this.lowCut(`${o}.highpass`, `${o}.filter_type`),
+        pw, wt, this.knob(`${o}.level`, 'Level', 'lg'),
       ],
     });
   }
@@ -2274,9 +2619,8 @@ export class SynthView {
   }
 
   /**
-   * Noise: a texture bed (crackle, dust, rumble, air) or breath (per-note breath noise, its
-   * chiff and a sustained level). The dials follow the type: tone, tail, lo cut and level for a
-   * bed; chiff, decay, tone and level for breath.
+   * Noise: the Noise box's types (beds and hits), played per note like the oscillators, through each
+   * note's amp envelope (and with N its drive and filter).
    */
   private noiseStrip(): HTMLElement {
     // The same four dials and Direct out for every noise type, breath included (owner's call).
@@ -2383,7 +2727,7 @@ export class SynthView {
       this.exclusive('filter.route_s', 'sub.direct', 'S', 'route route-s'),
       this.exclusive('filter.route_n', 'texture.direct', 'N', 'route route-n'),
     );
-    routes.title = 'What goes through the filter, in the order of the sources: oscillator A, oscillator B, sub, noise (a texture bed or breath)';
+    routes.title = 'What goes through the filter, in the order of the sources: oscillator A, oscillator B, sub, noise';
     const drive = this.knob('drive.amount', 'Drive', 'lg', { disabled: () => !this.get('drive.on'), deps: ['drive.on'] });
     // Turning the drive up switches the drive stage on.
     drive.addEventListener('pointerdown', () => { if (!this.get('drive.on')) this.set('drive.on', true); }, true);
@@ -2559,9 +2903,14 @@ export class SynthView {
     gear.onclick = () => this.onGear();
     const [meter, mg] = canvas(84, 22, 'meter');
     this.meterG = mg;
+    // FM: oscillator B bends oscillator A's phase (a small knob left of Sync, label beside it)
+    const fm = this.knob('fm.amount', 'FM', 'tiny');
+    fm.classList.add('k-fm');
     return h('div', 'v2-bottom',
       h('div', 'seg-wrap', mono, poly),
       this.toggle('voice.legato', 'Legato'),
+      fm,
+      this.toggle('osc2.sync', 'Osc B sync'),
       this.toggle('voice.halfspeed', 'Oct down'),
       glide,
       gear,
@@ -4088,16 +4437,22 @@ export class SynthView {
 
     // PITCH SHIFTER (owner's call, 27 Nov, in the delay's place; the delay is in archive/fx-delay.md): OCT / SEM / FIN as
     // OSC A / B's, the shifted wave as the print (its grains as dips, its pitch against the dry's two cycles)
-    const shDeps = ['shifter.on', 'shifter.mix', 'shifter.oct', 'shifter.semi', 'shifter.fine', 'shifter.grain', 'shifter.formant', 'shifter.feedback'];
-    const shifter = this.obox('PITCH SHIFTER', 'fx-box box-shifter', {
+    const shDeps = ['shifter.on', 'shifter.mode', 'shifter.mix', 'shifter.oct', 'shifter.semi', 'shifter.fine', 'shifter.grain', 'shifter.formant', 'shifter.feedback'];
+    const shRep = () => this.get('shifter.mode') === 'repitch';
+    const shDials = [md6('shifter.mix', 'Mix', { fmt: pct }), md6('shifter.feedback', 'Feedbk', { fmt: pct }), md6('shifter.grain', 'Grain', { fmt: pct }),
+      md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` })];
+    // REPITCH plays the whole synth at another speed (no grains, no dry / wet): its dials go away
+    this.watch(['shifter.mode'], () => shDials.forEach((d) => { d.style.display = shRep() ? 'none' : ''; }));
+    const shifter = this.obox('SHIFTER', 'fx-box box-shifter', {
       power: (el) => this.boolPower('shifter.on', el),
-      head: [h('div', 'ob-chips',
+      head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
         this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves'),
         this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -11, 11, ['shifter.semi'], 'Shift in semitones'),
         this.chip('FIN', () => this.num('shifter.fine'), (v) => this.set('shifter.fine', v), -100, 100, ['shifter.fine'], 'Fine shift (cents)'))],
       print: this.fxLine(shDeps, lit('shifter.on', 'shifter.mix'), (x) => {
         const st = 12 * this.num('shifter.oct') + this.num('shifter.semi') + this.num('shifter.fine') / 100;
         const cyc = Math.max(0.5, Math.min(24, 2 * Math.pow(2, st / 12)));
+        if (shRep()) return 0.82 * Math.sin(2 * Math.PI * cyc * x);   // the whole wave, squeezed or stretched
         // the grains: windows across the print, shorter and rougher as Grain goes up
         const gn = 3 + Math.round(12 * this.num('shifter.grain')), gp = x * gn - Math.floor(x * gn);
         const win = 1 - this.num('shifter.grain') * 0.8 * Math.pow(Math.cos(Math.PI * gp), 8);
@@ -4105,9 +4460,8 @@ export class SynthView {
         const f = this.num('shifter.formant') / 24;
         const y = Math.sin(2 * Math.PI * cyc * x) + (f > 0 ? 0.35 * f * Math.sin(6 * Math.PI * cyc * x) : 0) - (f < 0 ? 0.3 * f * Math.sin(Math.PI * cyc * x) : 0);
         return 0.82 * win * Math.max(-1.1, Math.min(1.1, y));
-      }, false, { lowcut: 'shifter.lowcut' }),
-      dials: [md6('shifter.mix', 'Mix', { fmt: pct }), md6('shifter.feedback', 'Feedbk', { fmt: pct }), md6('shifter.grain', 'Grain', { fmt: pct }),
-        md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` }), md6('shifter.lowcut', 'Lo cut', { fmt: (v) => `${Math.round(v)} Hz` })],
+      }),
+      dials: shDials,
     });
 
     // The tail as it is: pre-delay as a gap, each type's build-up (a room's early reflections, a
@@ -4567,7 +4921,7 @@ export class SynthView {
     // settings move with it to its new number, so the chain sounds exactly as it was dropped
     const KIND_KEYS: Record<(typeof KINDS)[number], string[]> = {
       filter: ['filter', 'freq', 'range', 'rate', 'clock', 'width', 'depth', 'filter_level', 'bell_link', 'bell_count', ...[1, 2, 3, 4].flatMap((b) => ['type', 'freq', 'gain', 'q', 'range'].map((x) => `bell${b}_${x}`))],
-      drive: ['drive_type', 'drive', 'mix', 'drive_level', 'drive_freq', 'drive_width', 'drive_tone', 'drive_dyn'],
+      drive: ['drive_type', 'drive', 'mix', 'drive_level', 'drive_freq', 'drive_width', 'drive_tone', 'drive_dyn', 'drive_auto'],
       eq: ['eq_level', 'eq_count', 'eq_scale', ...[1, 2, 3, 4].flatMap((b) => ['type', 'freq', 'gain', 'q'].map((x) => `eq_b${b}_${x}`))],
       phaser: ['phaser_level', 'ph_notches', 'ph_center', 'ph_spread', 'ph_amount', 'ph_rate', 'ph_clock', 'ph_feedback', 'ph_stereo'],
     };
@@ -4824,7 +5178,10 @@ export class SynthView {
       const fdials = h('div', 'ob-dials gr-fdials', wd, count,
         md(`${pre}.rate`, 'Rate', { fmt: rateFmt, deps: [`${pre}.clock`] }), sync, divider, ...bellSets);
       const dhead = h('div', 'ob-head gr-row-head', partPower(dk), h('span', 'c-title', `DRIVE ${n}`), this.driveTypeSelector(`${pre}.drive_type`, [`${pre}.drive_freq`, `${pre}.drive_width`]));
-      const ddials = h('div', 'ob-dials gr-ddials', md(`${pre}.drive`, 'Drive', { fmt: pct }), md(`${pre}.drive_tone`, 'Tone', { fmt: pct }), md(`${pre}.mix`, 'Dry/Wet', { fmt: pct }));
+      // AUTO (owner's call): auto gain, a lamp right of Dry/Wet as RUIN's KEY; the print's after line is the engine's own
+      // output, so with AUTO on it sits on the dotted before line, as loud as it went in
+      const auto = h('span', 'gr-lamps gr-auto-lamp', this.toggle(`${pre}.drive_auto`, 'AUTO', 'small gr-auto'));
+      const ddials = h('div', 'ob-dials gr-ddials', md(`${pre}.drive`, 'Drive', { fmt: pct }), md(`${pre}.drive_tone`, 'Tone', { fmt: pct }), md(`${pre}.mix`, 'Dry/Wet', { fmt: pct }), auto);
       sets[fk] = h('div', `gr-set gr-s${n}`, fhead, fdials);
       sets[dk] = h('div', `gr-set gr-s${n}`, dhead, ddials);
       // the EQ: the FX page's EQ (owner's call): Freq / Gain / Q of the selected ball, then Scale
@@ -5656,11 +6013,15 @@ export class SynthView {
       this.pageShelf = this.presets?.current().shelf || this.pageShelf || (this.presets?.shelves()[0]?.id ?? '');
       this.renderPresetPage();
     }
+    // leaving the OSC page: put its elements back first, so the display:none below is not undone by the restore
+    if (t !== 'OSC') this.grid.leave();
     for (const [name, el] of pages) {
       // The browser keeps the synth page's height; LFO and FX take what they need.
       if (name === 'PRESETS' && this.pageHeight) el.style.height = `${this.pageHeight}px`;
       el.style.display = name === t ? '' : 'none';
     }
+    // the OSC page is on the Grid Kid layout; every other tab keeps the old look
+    if (t === 'OSC') this.grid.enter();
   }
 
   /** Three columns: the shelves, the presets on the chosen shelf, the selected preset up close. */
@@ -5955,6 +6316,18 @@ export class SynthView {
       g.fillStyle = 'rgba(255,255,255,0.035)';
       for (let i = 0; i < 18; i++) g.fillRect(6, 8 + (i * (H - 16)) / 17, W - 12, 1);
       const cy = 7 + (1 - v) * (H - 14);
+      if (neoOf(cv)) {
+        // the new look: a crisp light bar, a faint lit row above it and a soft one under it, no glow
+        g.fillStyle = 'rgba(255,255,255,0.1)';
+        g.fillRect(4, Math.round(cy) - 3, W - 8, 1);
+        g.fillStyle = '#d4d4d4';
+        g.fillRect(4, Math.round(cy) - 2, W - 8, 4);
+        g.fillStyle = 'rgba(212,212,212,0.4)';
+        g.fillRect(4, Math.round(cy) + 2, W - 8, 1);
+        g.fillStyle = 'rgba(212,212,212,0.12)';
+        g.fillRect(4, Math.round(cy) + 3, W - 8, 1);
+        return;
+      }
       g.save();
       for (const [hh, a, b] of [[9, 0.25, 12], [3.5, 1, 5]]) {
         g.fillStyle = '#d6d6d6';
@@ -5987,6 +6360,7 @@ export class SynthView {
       draw();
     });
     draw();
+    window.addEventListener('ruin:repaint', draw);
     return [cv, draw];
   }
 
@@ -6058,18 +6432,26 @@ export class SynthView {
 
   /** The header's scene (code-drawn for now; a painted image can replace it). */
   private build(): void {
-    this.page.style.setProperty('--dust', `url(${panelTexture()})`);
+    // (painted once and kept: texture-cache.ts)
+    const tex = cachedTexture;
+    this.page.style.setProperty('--dust', `url(${tex('dust', () => panelTexture(600, 460, 5, '#080808'))})`);
     // RUIN's boxes have other proportions: their own surface at their own size (2x), so the grain isn't stretched
-    this.page.style.setProperty('--dust-node', `url(${panelTexture(294, 300, 6)})`);
-    this.page.style.setProperty('--dust-wide', `url(${panelTexture(1194, 592, 7)})`);
-    this.page.style.setProperty('--light-grain', `url(${lightGrain()})`);
+    this.page.style.setProperty('--dust-node', `url(${tex('dust-node', () => panelTexture(294, 300, 6, '#080808'))})`);
+    this.page.style.setProperty('--dust-wide', `url(${tex('dust-wide', () => panelTexture(1194, 592, 7, '#080808'))})`);
+    this.page.style.setProperty('--light-grain', `url(${tex('light-grain', () => lightGrain())})`);
     // the frame behind the boxes, also round the page (the wrapper is outside this element, so it goes on the root)
-    document.documentElement.style.setProperty('--frame', `url(${frameTexture()})`);
-    this.page.style.setProperty('--corrosion', `url(${corrosionTexture()})`);
-    this.page.style.setProperty('--logo-wear', `url(${logoWear()})`);
-    this.page.style.setProperty('--wood-l', `url(${woodTexture('l')})`);
-    this.page.style.setProperty('--wood-r', `url(${woodTexture('r')})`);
-    this.page.style.setProperty('--key-grime', `url(${keyGrime()})`);
+    document.documentElement.style.setProperty('--frame', `url(${tex('frame', () => frameTexture())})`);
+    this.page.style.setProperty('--corrosion', `url(${tex('corrosion', () => corrosionTexture())})`);
+    this.page.style.setProperty('--logo-wear', `url(${tex('logo-wear', () => logoWear())})`);
+    this.page.style.setProperty('--wood-l', `url(${tex('wood-l', () => woodTexture('l'))})`);
+    this.page.style.setProperty('--wood-r', `url(${tex('wood-r', () => woodTexture('r'))})`);
+    this.page.style.setProperty('--key-grime', `url(${tex('key-grime', () => keyGrime())})`);
+    // the OSC page's Grimm look (osc-grid.ts): the old worn boxes and the polished mahogany cheeks
+    this.page.style.setProperty('--grimm-panel', `url(${tex('grimm-panel', () => grimmPanel(600, 460, 5, 0.6, '#080808'))})`);
+    this.page.style.setProperty('--grimm-strip', `url(${tex('grimm-strip', () => grimmPanel(600, 460, 5, 0.6, '#0a0a0a'))})`); // (its own name so the tuner can recolour it apart from the boxes)
+    this.page.style.setProperty('--grimm-bar', `url(${tex('grimm-bar', () => grimmPanel(600, 460, 5, 0.87, '#0a0a0a'))})`);
+    this.page.style.setProperty('--grimm-wood-l', `url(${tex('grimm-wood-l', () => grimmWood('l'))})`);
+    this.page.style.setProperty('--grimm-wood-r', `url(${tex('grimm-wood-r', () => grimmWood('r'))})`);
     const tabs = h('div', 'v2-tabs');
     for (const [t, ready] of [['OSC', true], ['LFO', true], ['RUIN', true], ['FX', true], ['PRESETS', true]] as const) {
       const b = h('button', 'tab' + (t === 'OSC' ? ' on' : ''), t);
@@ -6094,8 +6476,8 @@ export class SynthView {
     void cap;
     // Two rows of four boxes: OSC A, OSC B, amp envelope, filter; sub, noise, wobble, filter envelope.
     this.oscPage = h('div', 'v2-main osc-page',
-      this.oscStrip(1), this.oscStrip(2), this.envBox('amp_env', 'AMP ENVELOPE', 'c-src box-amp'), this.filterBox(),
-      this.subStrip(), this.noiseStrip(), this.scopeBox(), this.envBox('mod_env', 'FILTER ENVELOPE', 'c-flt box-fenv'));
+      this.oscStrip(1), this.oscStrip(2), this.envBox('amp_env', 'AMP', 'c-src box-amp'), this.filterBox(),
+      this.subStrip(), this.noiseStrip(), this.scopeBox(), this.envBox('mod_env', 'FILTER ENV', 'c-flt box-fenv'));
     this.lfoPage = h('div', 'v2-main osc-page lfo-page', ...[1, 2, 3, 4].flatMap((n) => [...this.buildLfoPage(n).children] as HTMLElement[]));
     this.modPage = this.buildModPage(this.lfoPage);
     this.fxPage = this.buildFxPage();
@@ -6126,7 +6508,7 @@ export class SynthView {
 const GRIND_KEYS = ['on', 'filter', 'freq', 'range', 'rate', 'clock', 'width', 'depth', 'drive_type', 'drive', 'mix', 'filter_on', 'drive_on', 'filter_level', 'drive_level',
   'drive_freq', 'drive_width', 'drive_tone', 'eq_on', 'eq_level', 'eq_count', 'eq_scale', ...[1, 2, 3, 4].flatMap((b) => ['type', 'freq', 'gain', 'q'].map((x) => `eq_b${b}_${x}`)),
   'bell_link', 'bell_count', ...[1, 2, 3, 4].flatMap((b) => ['type', 'freq', 'gain', 'q', 'range'].map((x) => `bell${b}_${x}`)),
-  'phaser_on', 'phaser_level', 'ph_notches', 'ph_center', 'ph_spread', 'ph_amount', 'ph_rate', 'ph_clock', 'ph_feedback', 'ph_stereo'];
+  'phaser_on', 'phaser_level', 'ph_notches', 'ph_center', 'ph_spread', 'ph_amount', 'ph_rate', 'ph_clock', 'ph_feedback', 'ph_stereo', 'drive_auto'];
 type GrindView = { filter: string; freq: number; range: number; res: number; depth?: number };
 type Cx = [number, number];
 const cmul = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
@@ -6237,6 +6619,12 @@ const freqX = (f: number, W: number): number => Math.max(0, Math.min(W, (Math.lo
 const DICE_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.2" cy="5.2" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="10.8" cy="10.8" r="1.2" fill="currentColor"/></svg>';
 const lockSvg = (on: boolean): string =>
   `<svg viewBox="0 0 14 16" width="11" height="13" aria-hidden="true"><path d="${on ? 'M3.5 7V4.8a3.5 3.5 0 0 1 7 0V7' : 'M3.5 7V4.8a3.5 3.5 0 0 1 6.6-1.6'}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1.5" y="7" width="11" height="8" rx="1.2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
+/** a mixed towards b by t (hex in, rgb() out). */
+function mixHex(a: string, b: string, t: number): string {
+  const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16), m = (sh: number) => Math.round(((p >> sh) & 255) * (1 - t) + ((q >> sh) & 255) * t);
+  return `rgb(${m(16)},${m(8)},${m(0)})`;
+}
 
 function hexA(hex: string, a: number): string {
   const n = parseInt(hex.slice(1), 16);

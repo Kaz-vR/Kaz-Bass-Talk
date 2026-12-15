@@ -16,10 +16,11 @@ export function mipHarmonics(m: number): number {
   const o = 1024 >> (m >> 1);
   return Math.min(TABLE_SIZE / 2 - 1, m & 1 ? Math.floor(o * 0.7071067811865476) : o);
 }
-/** How long mip level m's table is (owner's call, 27 Nov, measured against Serum): long enough that the images linear
- * interpolation leaves sit under -90 dB, as Serum's (at 4 samples a harmonic the small high-note tables threw images
- * at -50 dB); the long tables where there are many harmonics, the shorter ones only up high. */
-const MIP_SIZES = [2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 1024, 1024, 1024, 1024, 512, 512, 512, 512, 256, 256];
+/** How long mip level m's table is (owner's call, 27 Nov, measured against Serum): the long tables where there are many
+ * harmonics, the shorter ones only up high. Since 11 Dec (measured against Vital) the voice reads them with a 4-point
+ * read and the three lowest levels (1023, 724, 512 harmonics) are 4096 long: at 2-4 samples a harmonic their images
+ * sat at -50 to -70 dB on low notes; now about -80 to -90 dB. */
+const MIP_SIZES = [4096, 4096, 4096, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 1024, 1024, 1024, 1024, 512, 512, 512, 512, 256, 256];
 export const MIP_SIZE: number[] = [];
 /** Where mip level m starts inside a frame, and how long a frame is. */
 export const MIP_OFFSET: number[] = [];
@@ -123,7 +124,7 @@ function synth(a: Float64Array, maxH: number, out: Float32Array, scale: number):
     im[N - k] = a[k] / 2;
   }
   fft(re, im, true);
-  for (let n = 0; n < TABLE_SIZE; n++) out[n] = re[n] * scale;
+  for (let n = 0; n < N; n++) out[n] = re[n] * scale;
 }
 
 

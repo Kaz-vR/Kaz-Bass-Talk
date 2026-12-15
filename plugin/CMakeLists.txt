@@ -48,7 +48,7 @@ if(NOT LOWTALK_UI_FILES)
 endif()
 juce_add_binary_data(LowTalkUI NAMESPACE UiData HEADER_NAME UiData.h SOURCES ${LOWTALK_UI_FILES})
 
-target_sources(LowTalk PRIVATE source/PluginProcessor.cpp source/PluginEditor.cpp)
+target_sources(LowTalk PRIVATE source/PluginProcessor.cpp source/PluginEditor.cpp source/UiHost.cpp)
 target_include_directories(LowTalk PRIVATE engine)
 target_compile_definitions(LowTalk PUBLIC
   JUCE_WEB_BROWSER=1

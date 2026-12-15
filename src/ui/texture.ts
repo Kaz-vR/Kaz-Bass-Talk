@@ -38,11 +38,25 @@ function pixels(w: number, h: number, f: (x: number, y: number) => [number, numb
 }
 
 /**
+ * Recolour a painted surface to a colour of the owner's choice (saved with the colour tuner, 8 Dec) without losing it:
+ * every pixel keeps its difference from the picture's average, and the average becomes the colour. Brighter colours get a
+ * little more contrast so the dust, scratches and rim don't wash out. (The colour tuner does the same live: tuner.js.)
+ */
+function retint(cv: HTMLCanvasElement, hex: string): void {
+  const g = cv.getContext('2d')!, img = g.getImageData(0, 0, cv.width, cv.height), d = img.data, n = d.length / 4;
+  const t = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mean = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) mean[c] += d[i + c];
+  const gain = 1 + (t[0] + t[1] + t[2]) / 3 / 48;
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] = t[c] + (d[i + c] - mean[c] / n) * gain;
+  g.putImageData(img, 0, 0);
+}
+
+/**
  * A box's surface (300 x 230 at 2x, stretched over each box): near-black with slow mottling, fine
  * grain, faint horizontal wear, dust specks, a few scratches, darker towards the edges and an
  * uneven, slightly lit rim.
  */
-export function panelTexture(w = 600, h = 460, seed = 5): string {
+export function panelTexture(w = 600, h = 460, seed = 5, tint?: string): string {
   // owner's reference: near-black in the middle, a worn lighter bevel round the edge, quiet mottling and wear
   const r = rng(seed);
   const m1 = valueNoise(70, r), m2 = valueNoise(18, r), row = valueNoise(3, r), rim = valueNoise(9, r), wear = valueNoise(4, r);
@@ -71,6 +85,7 @@ export function panelTexture(w = 600, h = 460, seed = 5): string {
     g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
     g.stroke();
   }
+  if (tint) retint(cv, tint);
   return cv.toDataURL();
 }
 
@@ -395,5 +410,101 @@ export function woodTexture(side: 'l' | 'r' = 'l', w = 134, h = 1422, seed = 61)
       }
     }
   }
+  return cv.toDataURL();
+}
+
+/**
+ * The Grimm look's surface for the boxes (owner's call, 7 Dec: back to the old screenshot): the first worn panel
+ * exactly as it was on 10 Nov, near-black with slow mottling, grain, dust specks, a few scratches and a lit, uneven rim.
+ */
+export function grimmPanel(w = 600, h = 460, seed = 5, dim = 0.6, tint?: string): string {
+  const r = rng(seed);
+  const m1 = valueNoise(70, r), m2 = valueNoise(18, r), row = valueNoise(3, r), rim = valueNoise(9, r);
+  // (`dim`: the screenshot's surfaces are 0.6 as bright as this panel's own; the lit rim and the specks stay as they were)
+  const cv = pixels(w, h, (x, y) => {
+    const e = Math.min(x, y, w - 1 - x, h - 1 - y);
+    let l = dim * (8.5 + (m1(x, y) - 0.5) * 8 + (m2(x, y) - 0.5) * 3 + (r() - 0.5) * 6 + (row(0, y) - 0.5) * 1.5);
+    l -= dim * 6 * Math.exp(-e / 26);
+    if (e < 2.5 && rim(x, y) > 0.3) l += 22 * (1 - e / 2.5);
+    return [Math.max(0, l), 255];
+  });
+  const g = cv.getContext('2d')!;
+  const area = (w * h) / (600 * 460);
+  for (let i = 0; i < 260 * area; i++) {
+    const x = r() * w, y = r() * h, light = r() < 0.7;
+    g.fillStyle = light ? `rgba(225,225,228,${0.08 + r() * r() * 0.45})` : `rgba(0,0,0,${0.4 + r() * 0.4})`;
+    g.fillRect(x, y, 1 + (r() < 0.15 ? 1 : 0), 1 + (r() < 0.15 ? 1 : 0));
+  }
+  for (let i = 0; i < 16 * area; i++) {
+    const x = r() * w, y = r() * h, ang = (r() - 0.5) * 0.5 + (r() < 0.3 ? Math.PI / 2 : 0), len = 8 + r() * r() * 70;
+    g.strokeStyle = `rgba(220,220,225,${0.025 + r() * 0.05})`;
+    g.lineWidth = 0.6 + r() * 0.6;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+    g.stroke();
+  }
+  if (tint) retint(cv, tint);
+  return cv.toDataURL();
+}
+
+/** Value noise with its own cell size across and down (wood grain is long). */
+function valueNoise2(cx: number, cy: number, r: () => number): (x: number, y: number) => number {
+  const N = 64, grid = Array.from({ length: N * N }, () => r());
+  const at = (i: number, j: number) => grid[(((j % N) + N) % N) * N + (((i % N) + N) % N)];
+  const sm = (t: number) => t * t * (3 - 2 * t);
+  return (x, y) => {
+    const fx = x / cx, fy = y / cy, i = Math.floor(fx), j = Math.floor(fy), u = sm(fx - i), v = sm(fy - j);
+    const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+
+/**
+ * The Grimm look's wooden cheeks, all code (owner's call, 7 Dec): polished dark mahogany like the old screenshot's,
+ * matched to it by its numbers (its colour, contrast and how far the grain runs across and down): a broad flowing
+ * figure, meandering dark streaks, long fibres, fine grain and pores, a soft lit band along the top, the very top
+ * and bottom edges dark and the side towards the instrument a little darker. `s` paints it at s x for sharp screens.
+ */
+export function grimmWood(side: 'l' | 'r' = 'l', s = 2, W = 67, H = 935, seed = 71): string {
+  const r = rng(seed);
+  const blob = valueNoise2(44, 90, r), blob2 = valueNoise2(12, 30, r), warp = valueNoise2(18, 90, r);
+  const fib = valueNoise2(2.2, 16, r), fine = valueNoise2(1.1, 3.5, r), pore = valueNoise2(1.4, 4.5, r), cont = valueNoise2(24, 170, r);
+  const w = Math.round(W * s), h = Math.round(H * s), L = new Float32Array(w * h);
+  for (let py = 0; py < h; py++) {
+    for (let px = 0; px < w; px++) {
+      const x = px / s, y = py / s, xw = x + (warp(x, y) - 0.5) * 14;
+      let l = 47 - (11.5 * y) / H;
+      l += (blob(xw, y) - 0.5) * 19 + (blob2(xw, y) - 0.5) * 8 + (fib(xw, y) - 0.5) * 11 + (fine(xw, y) - 0.5) * 9;
+      const c = cont(xw, y) * 8, fr = c - Math.floor(c);
+      l -= Math.exp(-(((fr - 0.5) / 0.09) ** 2)) * 9 * (0.5 + blob2(x + 40, y));
+      l -= Math.max(0, pore(xw, y) - 0.7) * 60;
+      l += (r() - 0.5) * 3;
+      l += 8 * Math.exp(-(((y - 16) / 7) ** 2)) - 6 * Math.exp(-y / 3);
+      l -= 14 * Math.exp(-(H - 1 - y) / 1.5);
+      const inner = side === 'l' ? W - 1 - x : x;
+      l -= 10 * Math.exp(-inner / 1.2) + 3 * Math.exp(-inner / 8);
+      L[py * w + px] = Math.max(0, l);
+    }
+  }
+  // a photo's softness: a light blur across, a little more down the grain
+  const B = new Float32Array(w * h), k = (a: number) => [a, 1 - 2 * a, a] as const;
+  const [ax, bx] = k(0.15 / s + 0.0), [ay, by] = k(0.25 / s);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = y * w;
+    B[o + x] = ax * L[o + Math.max(0, x - 1)] + bx * L[o + x] + ax * L[o + Math.min(w - 1, x + 1)];
+  }
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const g = cv.getContext('2d')!, img = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const l = ay * B[Math.max(0, y - 1) * w + x] + by * B[y * w + x] + ay * B[Math.min(h - 1, y + 1) * w + x], o = (y * w + x) * 4;
+    img.data[o] = -7.08 + 2.335 * l - 0.0107 * l * l;
+    img.data[o + 1] = 2.4 + 0.503 * l + 0.0045 * l * l;
+    img.data[o + 2] = 4.67 + 0.162 * l + 0.0062 * l * l;
+    img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
   return cv.toDataURL();
 }

@@ -31,7 +31,7 @@
   "osc2.fine": 0,
   "osc2.level": 0,
   "osc2.unison_voices": 1,
-  "osc2.highpass": 130,
+  "osc2.highpass": 20,
   "osc2.filter_type": "high 24",
   "osc2.sync": false,
   "sub.wave": "sine",

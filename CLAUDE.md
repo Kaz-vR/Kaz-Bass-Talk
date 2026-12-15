@@ -54,11 +54,11 @@ What makes the bank sound like one instrument. Each category has its own version
 
 **Where each part lives (owner's call, 26 Nov: the preset philosophy for the rebuild).** A preset is readable at a glance and easy to make your own:
 - **OSC page:** the sound itself, everything it can give, maximised (layers, wear from the noise beds and the analog modelling, life from Analog drift, detune and envelopes).
-- **LFOs:** all on NONE. Movement from the LFO page is the user's, never hidden in a preset.
-- **RUIN:** each sound gets a RUIN chain from CHAINS (picked per sound), so the synth's character is heard from the first note; RUIN's own moving boxes give the life; its rocker switches it off to hear the raw OSC sound.
-- **FX:** one light finish profile per category (e.g. tape and a little reverb), the same for every preset on a shelf, kept off the low end.
+- **LFOs:** all on NONE. Movement from the LFO page is the user's, never hidden in a preset. **Exceptions (owner's calls, 8 Dec):** the **808** (its pitch drop on the sub), **Noise & FX** (its presets use LFOs freely: sweeps, sirens, risers, tape stops) **Wobble bass** (a Long Basses sub-category: the wobble is its LFO; owner's call, 9 Dec) and **Brass & Winds** (a slight pitch drop at the start of each note from one LFO's drop shape, the brassy "blat").
+- **RUIN:** presets never use the RUIN page (owner's call, 9 Dec, "it goes away for now"): RUIN and GRIND stay off in every preset, no CHAINS recipe is picked, and the synth's character comes from the OSC page and the FX page's DRIVE. The RUIN page and engine stay in the synth for the user; the old bank presets built on RUIN / GRIND (Destroyed Reese, the industrial basses, Neuro) are rebuilt without it.
+- **FX (owner's call, 9 Dec, from the biglist's tag counts: Reverb 2009, Ensemble 1671, Distorted 1108):** presets may use four effects on the FX page: **DRIVE**, **CHORUS**, **REVERB** and (owner's call, 12 Dec) **TAPE** (its Wow and its Drift, the analog drift: Drift sits in the TAPE box, so a preset that drifts shows TAPE on). CRUSH, EQ, SHIFTER and HYPER / DIMENSION are off in every preset, and there is no delay (the delay was replaced by the pitch shifter, 27 Nov). How many of them a shelf uses is the sound's call, and all of it stays off the low end (each effect's own low cut).
 
-The points below say what the finished sound has; read them through this split (dirt and life come from the OSC page and RUIN, space and glue from the category's FX profile).
+The points below say what the finished sound has; read them through this split (dirt comes from the OSC page and the FX page's DRIVE, life from the OSC page and TAPE's drift and wow, space and width from CHORUS and REVERB).
 
 1. **Layers:** a body + a character layer + texture, never a lone oscillator.
 2. **Dirt that shapes tone:** saturation and tape wear; dirt mostly *in front of* the filter so its movement stays audible (heavy saturation after a moving filter masks the movement).
@@ -87,12 +87,12 @@ To keep the low end free of phase clashes and mud, every dark bass uses exactly 
 | A Heavy Reese | -1 oct | root | root, slightly detuned (beating) |
 | B Cinematic Screamer | -1 oct | root | +12, 3-6 dB under osc 1 |
 | C Ominous Fifth | -1 oct | root | +7, dark filter, tape saturation |
-| D Deep Rumble | -2 oct | -12 | root, high-passed at 200 Hz |
+| D Deep Rumble | -2 oct | -12 | root |
 | E 808 / Thump | -1 oct, carries the note and its pitch drop | root, grit only | off |
 | F Single Body | -1 oct | root | off |
 | G Tritone Bass | -1 oct | root | +6 |
 
-The sub is a pure sine, mono, never through drive, filter, distortion, tape or effects (sub Direct Out on, S off: the defaults every dark bass keeps), and its pitch stays steady: the owner asked for no wow, flutter, vibrato or detune on it. Since the owner's call to drop the engine's protection (as in Serum, the preset chooses): the matrix's **Pitch** moves the whole note, sub included (used for a drop LFO → Pitch, the 808 drop), while **Osc A+B pitch**, vibrato and drift move only the two oscillators, so every dark bass sends its pitch wobble to Osc A+B pitch, and **Sub pitch** (`sub_pitch`, ±2 octaves at full amount) moves the sub alone (a drop or scoop on the sub while the oscillators stay; the steady-sub rule above still holds for the bank's dark basses). Oscillators 1 and 2 carry the tape wobble and are high-passed before the drive (120-150 Hz; D: osc 1 at 60 Hz, osc 2 at 200 Hz). Stereo only above 250 Hz (effects low cut at 250 Hz). A new dark bass picks one template; no other octave relationships. The template shows as a label next to the preset name in the browser (where the Iconic label sits). Tone source is a separate tag (e.g. `metallic-fm` for FM / wavefolded basses).
+The sub is a pure sine, mono, never through drive, filter, distortion, tape or effects (sub Direct Out on, S off: the defaults every dark bass keeps), and its pitch stays steady: the owner asked for no wow, flutter, vibrato or detune on it. Since the owner's call to drop the engine's protection (as in Serum, the preset chooses): the matrix's **Pitch** moves the whole note, sub included (used for a drop LFO → Pitch, the 808 drop), while **Osc A+B pitch**, vibrato and drift move only the two oscillators, so every dark bass sends its pitch wobble to Osc A+B pitch, and **Sub pitch** (`sub_pitch`, ±2 octaves at full amount) moves the sub alone (a drop or scoop on the sub while the oscillators stay; the steady-sub rule above still holds for the bank's dark basses). Oscillators 1 and 2 carry the tape wobble (their own high-pass was removed completely, owner's call, 4 Dec: no knob, no preset uses it, no line in their prints). Stereo only above 250 Hz (effects low cut at 250 Hz). A new dark bass picks one template; no other octave relationships. The template shows as a label next to the preset name in the browser (where the Iconic label sits). Tone source is a separate tag (e.g. `metallic-fm` for FM / wavefolded basses).
 
 ## Where the details live (read only what the task touches)
 

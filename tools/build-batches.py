@@ -136,9 +136,7 @@ def osc(p, n, s):
         p[o + 'level'] = 0.8
     else:
         p[o + 'level'] = 0.6
-    if (v := hz(r'Lo cut', s)) is not None:
-        p[o + 'highpass'] = clamp(v, 20, 20000)
-        p[o + 'filter_type'] = 'high 24'
+    # (an oscillator's Lo cut in a spec is not built: the oscillators' own high-pass was removed, owner's call, 4 Dec)
     if n == 2 and re.search(r'Sync on', s):
         p['osc2.sync'] = True
     if (v := pct(r'string tone', s)) is not None:

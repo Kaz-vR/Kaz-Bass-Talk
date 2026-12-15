@@ -65,15 +65,10 @@ class Synth {
       hsDcL[i].setHighpass(SUBSONIC_HZ, SUBSONIC_Q[i], fs);
       hsDcR[i].setHighpass(SUBSONIC_HZ, SUBSONIC_Q[i], fs);
     }
-    {
-      // Octave down: 2x windowed-sinc interpolator (Blackman), normalised to unity gain.
-      double sum = 0;
-      for (int j = 0; j < HS_TAPS; j++) {
-        const double t = j + 0.5, x = t / HS_TAPS;
-        hsCoef[j] = (std::sin(PI * t) / (PI * t)) * (0.42 + 0.5 * std::cos(PI * x) + 0.08 * std::cos(2 * PI * x));
-        sum += 2 * hsCoef[j];
-      }
-      for (int j = 0; j < HS_TAPS; j++) hsCoef[j] /= sum;
+    for (int i = 0; i < RP_TAPS * RP_RES + 2; i++) {
+      // Repitch: the Blackman-windowed sinc kernel as a table (the resampler normalises every output by its own weights).
+      const double u = (double)i / RP_RES, x = u / RP_TAPS;
+      rpTab[i] = i == RP_TAPS * RP_RES + 1 || x >= 1 ? 0 : (u == 0 ? 1 : std::sin(PI * u) / (PI * u)) * (0.42 + 0.5 * std::cos(PI * x) + 0.08 * std::cos(2 * PI * x));
     }
     lastFx.fill(NAN);
     eqLast.fill(NAN);
@@ -123,8 +118,8 @@ class Synth {
   void setTempo(double bpm) { tempo = clampd(bpm, 20, 400); }
   /** Align the internal clocks to a song position in beats (the bar for RUIN and the synced LFOs). */
   void syncBeat(double beat) {
-    // At half speed the engine's clock runs at half the host's: it free-runs (as a pitched-down render would).
-    if (cur[PI_().halfSpeed] >= 0.5) return;
+    // Repitched, the engine's clock runs at another speed than the host's: it free-runs (as a pitched render would).
+    if (repitchOn()) return;
     beatPos = beat - 4 * std::floor(beat / 4);
     songBeat = beat;
   }
@@ -213,7 +208,7 @@ class Synth {
     const bool fresh = !pick->active();
     assignChannel(*pick, channel);
     pick->start(note, velocity, false, true, ++order);
-    onTrigger(velocity);
+    onTrigger();
     if (fresh) {
       pick->beatPos = beatPos;
       pick->bps = tempo / 60;
@@ -246,7 +241,7 @@ class Synth {
       eqL[i].reset();
       eqR[i].reset();
     }
-    for (int k = 0; k < 5; k++) {
+    for (int k = 0; k < 4; k++) {
       hpL[k].reset();
       hpR[k].reset();
     }
@@ -257,8 +252,6 @@ class Synth {
       dcL[i].reset();
       dcR[i].reset();
     }
-    texture.reset();
-    texEnv = 0;
     wobGate = wobGateTarget = 1;
     hcL.reset();
     hcR.reset();
@@ -283,42 +276,54 @@ class Synth {
   void render(float* outL, float* outR, int offset, int frames) {
     const int end = offset + frames;
     int n = offset;
-    while (n < end) n = hsOn ? renderHalf(outL, outR, n, end) : renderCore(outL, outR, n, end - n);
+    while (n < end) n = hsOn ? renderRepitch(outL, outR, n, end) : renderCore(outL, outR, n, end - n);
   }
 
  private:
-  // Octave down, live: the engine renders one sample for every two played (half speed, as a frozen
-  // render pitched down in Repitch mode), read back at the real rate through a windowed-sinc 2x
-  // interpolator; the output's safety stages run again at the real rate. Switches at the duck's bottom.
-  int renderHalf(float* outL, float* outR, int n, int end) {
-    constexpr int M = HS_TAPS;
+  /** Oct down, or the pitch shifter on in REPITCH mode: the engine renders at a speed ratio (see renderRepitch). */
+  bool repitchOn() const {
+    const auto& P = PI_();
+    return cur[P.halfSpeed] >= 0.5 || (cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5);
+  }
+
+  // Repitch, live (Oct down; the shifter's REPITCH mode): as a frozen render pitched in Ableton's Repitch mode. The engine
+  // renders `ratio` samples for every one played, read back at the real rate through a variable-rate windowed-sinc
+  // resampler; the output's safety stages run again at the real rate. Switches at the duck's bottom.
+  int renderRepitch(float* outL, float* outR, int n, int end) {
+    constexpr int M = RP_TAPS, mask = RP_RING - 1, lim = RP_TAPS * RP_RES;
     double pk = peak;
     while (n < end) {
-      double l, r;
-      if (hsPhase == 0) {
+      rpRatio += (rpTarget - rpRatio) * RP_GLIDE;
+      const double ratio = rpRatio;
+      const double cut = ratio > 1 ? 1 / ratio : 1;
+      const int L = ratio > 1 ? (int)std::ceil(M * ratio) : M;
+      const int64_t k0 = (int64_t)std::floor(rpTau);
+      while (rpCount <= k0 + L) {
         renderCore(&hsOne, &hsOneR, 0, 1);
-        for (int k = 2 * M - 1; k > 0; k--) {
-          hsL[k] = hsL[k - 1];
-          hsR[k] = hsR[k - 1];
-        }
-        hsL[0] = hsOne;
-        hsR[0] = hsOneR;
+        rpL[rpCount & mask] = hsOne;
+        rpR[rpCount & mask] = hsOneR;
+        rpCount++;
         if (hsDrain > 0 && --hsDrain == 0) {
           hsDrain = -1;
           hsOn = false;
         }
-        l = hsL[M];
-        r = hsR[M];
-        hsPhase = 1;
-      } else {
-        l = 0;
-        r = 0;
-        for (int j = 0; j < M; j++) {
-          l += hsCoef[j] * (hsL[M - 1 - j] + hsL[M + j]);
-          r += hsCoef[j] * (hsR[M - 1 - j] + hsR[M + j]);
-        }
-        hsPhase = 0;
       }
+      double l = 0, r = 0, sw = 0;
+      const double sc = cut * RP_RES;
+      for (int64_t k = k0 - L + 1; k <= k0 + L; k++) {
+        const double u = std::fabs((double)k - rpTau) * sc;
+        const int i = (int)u;
+        if (i >= lim) continue;
+        const double w = rpTab[i] + (rpTab[i + 1] - rpTab[i]) * (u - i);
+        l += w * rpL[k & mask];
+        r += w * rpR[k & mask];
+        sw += w;
+      }
+      if (sw > 1e-9) {
+        l /= sw;
+        r /= sw;
+      }
+      rpTau += ratio;
       l = hsDcL[1].process(hsDcL[0].process(l));
       r = hsDcR[1].process(hsDcR[0].process(r));
       outL[n] = (float)l;
@@ -339,7 +344,7 @@ class Synth {
     const auto& P = PI_();
     const int end = offset + frames;
     double pk = peak;
-    double out[2], vout[3];
+    double out[2], vout[5];
     for (int n = offset; n < end; n++) {
       if (ctrlCount == 0) {
         control();
@@ -351,11 +356,11 @@ class Synth {
         duckGain -= duckStep;
         if (duckGain <= 0) {
           duckGain = 0;
-          const double hs = cur[P.halfSpeed];
+          const bool hs = repitchOn();
           copyDiscrete();
           duckDir = 1;
           // Octave down switching: stay silent until what was in the limiter and the interpolator is out.
-          duckHold = cur[P.halfSpeed] != hs ? latency() + HS_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
+          duckHold = repitchOn() != hs ? latency() + 2 * RP_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
         }
       } else if (duckHold > 0) {
         duckHold--;
@@ -369,65 +374,33 @@ class Synth {
 
       double l = 0, r = 0, sub = 0;
       outGain += outGainStep;
-      for (int i = 0; i < MAX_VOICES; i++) {
-        Voice& v = *voices[i];
-        if (v.ampEnv.stage != 0 || v.tail > 0) {
-          v.render(duckGain, vout);
-          l += vout[0];
-          r += vout[1];
-          sub += vout[2];
-        }
-      }
-
       if (texMon != texMonTarget) {
         const double k = 1 / (0.005 * sampleRate);
         texMon += std::fmax(-k, std::fmin(k, texMonTarget - texMon));
       }
+      // the Noise box's part on Direct out / NOISE THRU (each voice's, after its amp)
       double texL = 0, texR = 0;
-      if (texGain > 0 && (anyGate || texEnv > 1e-5)) {
-        texEnv = anyGate ? texEnv + (1 - texEnv) * texAtk : texEnv * texRel;
-        texPos += texRate;
-        while (texPos >= 1) {
-          texPos -= 1;
-          texture.process(texType, texTone, texDensity, sampleRate, out);
-          texPrev[0] = texCur[0];
-          texPrev[1] = texCur[1];
-          texCur[0] = out[0];
-          texCur[1] = out[1];
+      for (int i = 0; i < MAX_VOICES; i++) {
+        Voice& v = *voices[i];
+        if (v.ampEnv.stage != 0 || v.tail > 0) {
+          v.texMon = texMon;
+          v.render(duckGain, vout);
+          l += vout[0];
+          r += vout[1];
+          sub += vout[2];
+          texL += vout[3];
+          texR += vout[4];
         }
-        const double tf = texPos;
-        double tl = texPrev[0] + (texCur[0] - texPrev[0]) * tf, tr = texPrev[1] + (texCur[1] - texPrev[1]) * tf;
-        if (texF.active) {
-          tl = texF.process(tl, 0);
-          tr = texF.process(tr, 1);
-        }
-        if (texRouteN) {
-          const double g = texNG, k = texNK;
-          texNL.process(tl, g, k);
-          texNR.process(tr, g, k);
-          const int m = texNMode;
-          tl = m == 1 ? texNL.bp : m == 2 ? texNL.lp + texNL.hp : texNL.lp;
-          tr = m == 1 ? texNR.bp : m == 2 ? texNR.lp + texNR.hp : texNR.lp;
-        }
-        if (texPanOn) {
-          tl *= texPanL;
-          tr *= texPanR;
-        }
-        const double tg = texGain * texEnv * duckGain * texMon;
-        texL = tl * tg;
-        texR = tr * tg;
-      } else if (!anyGate) {
-        texEnv = 0;
       }
+
       const bool direct = texDirect;
-      if (!direct && !texThru) {
-        l += texL;
-        r += texR;
-      }
       // RUIN → DRIVE → bitcrusher → tape on everything together (Bus.h); the sub waits as long
+      const int tp = tapPos;
+      taps[0][(size_t)tp] = (float)(0.5 * (l + r));
       bus.process(l, r);
       l = bus.l;
       r = bus.r;
+      for (int k = 0; k < 10; k++) taps[(size_t)(1 + k)][(size_t)tp] = (float)bus.tap[k];
       {
         const int p = subWaitPos;
         subWait[p] = sub;
@@ -441,6 +414,7 @@ class Synth {
         l = ott.l;
         r = ott.r;
       }
+      taps[11][(size_t)tp] = (float)(0.5 * (l + r));
       if (!direct && texThru) {  // NOISE THRU: after RUIN's OTT, still into the effects
         l += texL;
         r += texR;
@@ -460,18 +434,17 @@ class Synth {
       }
       const double sMix = shifterMix;
       if (sMix > 1e-4) {
-        const double hl = hpL[3].process(l), hr = hpR[3].process(r);
-        shifter.process(hl, hr, out);
-        l += (out[0] - hl) * sMix;
-        r += (out[1] - hr) * sMix;
+        shifter.process(l, r, out);
+        l += (out[0] - l) * sMix;
+        r += (out[1] - r) * sMix;
       }
       const double rMix = reverbMix;
       if (rMix > 1e-4) {
         double vin;
         if (cur[P.reverbOct] < -0.5) {
           const double sh = verbOct.process(0.5 * (l + r));
-          vin = 0.5 * (hpL[4].process(sh) + hpR[4].process(sh));
-        } else vin = 0.5 * (hpL[4].process(l) + hpR[4].process(r));
+          vin = 0.5 * (hpL[3].process(sh) + hpR[3].process(sh));
+        } else vin = 0.5 * (hpL[3].process(l) + hpR[3].process(r));
         reverb.process(vin, cur[P.reverbType], cur[P.reverbDecay], cur[P.reverbPre], out);
         l += out[0] * rMix;
         r += out[1] * rMix;
@@ -528,22 +501,26 @@ class Synth {
       postDcYR = yr;
       outL[n] = (float)yl;
       outR[n] = (float)yr;
+      taps[12][(size_t)tp] = (float)(0.5 * (yl + yr));
+      tapPos = (tp + 1) & (TAP_LEN - 1);
       const double a = std::fabs(yl) > std::fabs(yr) ? std::fabs(yl) : std::fabs(yr);
       if (a > pk) pk = a;
       if (a > overPeak) overPeak = a;
-      const bool half = cur[P.halfSpeed] >= 0.5;
+      const bool half = repitchOn();
       if (half != hsOn) {
-        // Octave down switched (silent here: the bottom of the duck, or no note sounding).
+        // Repitch switched (silent here: the bottom of the duck, or no note sounding).
         if (half) {
           hsOn = true;
-          hsL.fill(0);
-          hsR.fill(0);
-          hsPhase = 0;
+          rpL.fill(0);
+          rpR.fill(0);
+          rpCount = 0;
+          rpTau = 0;
+          rpRatio = rpTarget;
           peak = pk;
           return n + 1;
         }
         // Off: play out what the limiter and the interpolator still hold first.
-        if (hsDrain < 0) hsDrain = latency() + HS_TAPS + 1;
+        if (hsDrain < 0) hsDrain = latency() + 2 * RP_TAPS + 2;
       }
     }
     peak = pk;
@@ -626,7 +603,7 @@ class Synth {
     const bool fresh = !v.active();
     assignChannel(v, channel);
     v.start(note, velocity, glide && !(legato && !overlapping), retrigger, ++order);
-    if (retrigger) onTrigger(velocity);
+    if (retrigger) onTrigger();
     if (fresh) {
       v.beatPos = beatPos;
       v.bps = tempo / 60;
@@ -634,9 +611,8 @@ class Synth {
     }
   }
 
-  void onTrigger(double velocity) {
+  void onTrigger() {
     const auto& P = PI_();
-    texture.trigger(velocity);
     bus.noteOn(rng);
     for (int l = 0; l < LFO_COUNT; l++) {
       if (cur[P.lfo[l].retrig] > 0.5) {
@@ -818,7 +794,6 @@ class Synth {
     Voice* lead = voices[0].get();
     leadIdx = 0;
     Voice* lowest = nullptr;
-    bool gateAny = false;
     for (int i = 0; i < MAX_VOICES; i++) {
       Voice& v = *voices[i];
       if (v.order > lead->order) {
@@ -826,7 +801,6 @@ class Synth {
         leadIdx = i;
       }
       if (v.gate) {
-        gateAny = true;
         if (!lowest || v.note < lowest->note) lowest = &v;
       }
       if (v.active() || v.gate) {
@@ -835,7 +809,6 @@ class Synth {
         v.control(src.data(), bend, xdst.data());
       }
     }
-    anyGate = gateAny;
     liveCutoff = lead->active() ? lead->fcNow : 0;
     for (int i = 0; i < 8; i++) {
       const auto& st = bus.grind.stages[i];
@@ -906,43 +879,9 @@ class Synth {
       }
     }
 
-    const double tex = clampd(cur[P.texLevel] + dst[D_TEXTURE] + ((int)cur[P.texType] == TEX_BREATH ? dst[D_BREATH] : 0), 0, 1);
-    texGain = tex * tex * TEXTURE_GAIN;
-    texType = (int)cur[P.texType];
-    texTone = clampd(cur[P.texTone], 0, 1);
-    texDensity = clampd(cur[P.texDensity], 0, 1);
-    const double texOct = jsRound(cur[P.texOct]) + (cur[P.texKey] > 0.5 ? (lead->pitch + 12 * cur[P.octave] + 2 * bend - 60) / 12 : 0) + 6 * dst[D_NOISE_PITCH];
-    texRate = std::pow(2.0, clampd(texOct, -6, 2));
-    texAtk = 1 - std::exp(-1 / (std::fmax(0.03, cur[P.amp[0]] / 3000) * fs));
-    texRel = std::exp(-4.6 / ((cur[P.texTail] / 1000) * fs));
-    texture.puffLen = cur[P.texTail] / 1000;
-    {
-      const SlotKind sk = auxSlot(cur[P.texFType]);
-      double hz = cur[P.texFCut];
-      if (cur[P.texFKey] > 0.5) hz *= std::pow(2.0, (lead->pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12);
-      texF.set(sk.kind, sk.p24, hz, fs);
-    }
-    const bool routeN = cur[P.routeN] > 0.5 && cur[P.texDirect] < 0.5;
-    if (routeN && !texRouteN) {
-      texNL.reset();
-      texNR.reset();
-    }
-    texRouteN = routeN;
-    if (routeN) {
-      texNG = std::tan((PI * std::fmin(lead->fcNow, fs * 0.45)) / fs);
-      texNK = 2 - 1.85 * lead->resNow;
-      const int t = (int)jsRound(cur[P.fType]);
-      texNMode = t == FILTER_BP || t == 2 ? 1 : t == FILTER_NOTCH ? 2 : 0;
-    }
-    const double pan = cur[P.texPan];
-    texPanOn = pan != 0;
-    if (texPanOn) {
-      const double a = ((pan + 1) * PI) / 4;
-      texPanL = std::cos(a) * SQRT2;
-      texPanR = std::sin(a) * SQRT2;
-    }
+    // The Noise box plays per note (Voice.h); here only where its Direct out / NOISE THRU part joins.
     texDirect = cur[P.texDirect] > 0.5;
-    texThru = cur[P.grindNoiseThru] > 0.5;  // RUIN's NOISE THRU: the bed skips the chain and its OTT
+    texThru = cur[P.grindNoiseThru] > 0.5;
     bus.control(cur.data(), lead->dst.data(), beatPos, tempo / 60, (lead->pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12, fs, CONTROL_BLOCK, rng);
     ott.set(cur[P.grindOn] > 0.5 ? cur[P.grindOtt] * cur[P.grindMix] : 0, cur[P.grindLowcut], fs);
 
@@ -953,8 +892,11 @@ class Synth {
     reverbMix = clampd(cur[P.reverbMix] + dst[D_REVERB_MIX], 0, 1);
 
     chorusDepth = clampd(cur[P.chorusDepth] + dst[D_CHORUS_DEPTH], 0, 1);
-    shifterMix = clampd(cur[P.shifterMix], 0, 1);
-    shifter.set(12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
+    const double shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
+    const bool repitch = cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5;
+    shifterMix = repitch || cur[P.shifterMode] >= 0.5 ? 0 : clampd(cur[P.shifterMix], 0, 1);
+    rpTarget = clampd((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? std::pow(2, clampd(shSt, -36, 12) / 12) : 1), RP_MIN, RP_MAX);
+    shifter.set(shSt, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
     widthTarget = clampd(1 + dst[D_WIDTH], 0, 2);
     widthStep = (widthTarget - width) / CONTROL_BLOCK;
     for (int k = 0; k < 2; k++) {
@@ -963,7 +905,7 @@ class Synth {
       panStep[2 * k + 1] = (SQRT2 * std::sin(pa) - panG[2 * k + 1]) / CONTROL_BLOCK;
     }
 
-    for (int k = 0; k < 5; k++) {
+    for (int k = 0; k < 4; k++) {
       const double lowcut = cur[P.fxLowcut[k]];
       if (lowcut != lastLowcut[k]) {
         hpL[k].setHighpass(lowcut, SQRT1_2, fs);
@@ -1014,18 +956,30 @@ class Synth {
  public:
   // for the page: [0] how many dials are moved, then index x 4096 + position (as synth.ts)
   std::array<double, 1 + LIVE_DIALS> liveDials{};
+  /**
+   * The RUIN page's taps (display only, nothing on the audio thread reads them), as synth.ts: (L + R) / 2 at
+   * 0 the chain's input, 1-2 the input again, 3-10 after boxes 1-8, 11 after RUIN's OTT, 12 the output;
+   * a ring of the newest TAP_LEN samples each, `tapPos` the next write.
+   */
+  static constexpr int TAP_LEN = 1024;
+  std::array<std::array<float, TAP_LEN>, 13> taps{};
+  int tapPos = 0;
  private:
   int monSolo = 0, monMute = 0;
   double smoothCoef = 0, duckGain = 1, duckStep = 0;
   int duckDir = 0, duckHold = 0;
 
-  // Octave down (half speed).
-  static constexpr int HS_TAPS = 12;
-  std::array<double, HS_TAPS> hsCoef{};
-  std::array<double, 2 * HS_TAPS> hsL{}, hsR{};
+  // Repitch (Oct down, the shifter's REPITCH mode): the engine's recent output, the read position in engine samples, the
+  // speed ratio (gliding to its target), the kernel table, the one-sample engine output, the real-rate safety stages.
+  static constexpr int RP_TAPS = 12, RP_RES = 128, RP_RING = 256;
+  static constexpr double RP_MIN = 1.0 / 16, RP_MAX = 2, RP_GLIDE = 1.0 / 256;
+  std::array<double, RP_TAPS * RP_RES + 2> rpTab{};
+  std::array<double, RP_RING> rpL{}, rpR{};
+  int64_t rpCount = 0;
+  double rpTau = 0, rpRatio = 1, rpTarget = 1;
   float hsOne = 0, hsOneR = 0;
   Biquad hsDcL[2], hsDcR[2];
-  int hsPhase = 0, hsDrain = -1;
+  int hsDrain = -1;
   bool hsOn = false;
 
   // Voices and notes.
@@ -1064,21 +1018,7 @@ class Synth {
   Ott ott;
 
   // Texture bed.
-  Texture texture;
-  SlotFilter<2> texF;
-  Svf texNL, texNR;
-  bool texRouteN = false;
-  double texNG = 0.1, texNK = 1.4;
-  int texNMode = 0;
-  bool texPanOn = false;
-  double texPanL = 1, texPanR = 1;
   bool texDirect = false;
-  double texEnv = 0, texGain = 0;
-  int texType = 0;
-  double texTone = 0.4, texDensity = 0.5, texRate = 1, texPos = 1;
-  double texPrev[2] = {}, texCur[2] = {};
-  double texAtk = 0.001, texRel = 0.999;
-  bool anyGate = false;
 
   // FX + output.
   Chorus chorus;
@@ -1094,8 +1034,8 @@ class Synth {
   bool highcutOn = false;
   std::array<bool, 4> eqOn{};
   std::array<double, 16> eqLast{};
-  Biquad hpL[5], hpR[5];
-  std::array<double, 5> lastLowcut{};
+  Biquad hpL[4], hpR[4];
+  std::array<double, 4> lastLowcut{};
   Biquad eqL[4], eqR[4], dcL[2], dcR[2];
   double overPeak = 0;
   double outGain = 1, outGainStep = 0, outTarget = 1, lastOutDb = NAN;

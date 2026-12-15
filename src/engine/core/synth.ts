@@ -13,7 +13,6 @@
 // Signal path (fixed order):
 //   up to 8 voices (see voice.ts: oscillators → drive → filter → distortion
 //   → bitcrusher → tape → amp), summed
-//   + texture bed
 //   → chorus → flanger → phaser (each only above its own low cut) → OTT
 //   → EQ → high cut
 //   + the clean mono sub (its own path: only the Sub box touches it)
@@ -23,18 +22,17 @@
 //
 // voice.polyphony = 1 is monophonic (note stack, legato, glide: the bass
 // default); 2-8 plays chords, stealing the oldest note when all are busy.
-// LFOs, drift sources, the texture bed and the FX are shared by all voices;
+// LFOs, drift sources and the FX are shared by all voices;
 // the mod matrix runs per voice, and FX targets follow the newest voice.
 
 import { PARAM_COUNT, params } from '../../schema';
-import { AUX_SLOT, Biquad, clamp, Rng, SlotFilter, Svf, TWO_PI } from './dsp';
+import { Biquad, clamp, Rng, Svf, TWO_PI } from './dsp';
 import { Chorus, HyperDim, OctaveDown, PitchShifter, Reverb } from './fx';
 import { DirtBus } from './bus';
 import { Ott } from './grind';
 import { OVERSAMPLE_LATENCY } from './oversample';
 import * as K from './params';
 import { Voice } from './voice';
-import { Texture } from './voicefx';
 import { getWavetable } from './wavetable';
 import { WobUnit } from './wobunit';
 
@@ -50,20 +48,19 @@ const BLOCK = K.CONTROL_BLOCK;
 const N_PARAMS = PARAM_COUNT;
 const LFO_COUNT = K.LFO_COUNT, SRC_COUNT = K.SRC_COUNT;
 const SYNC_BEATS = K.SYNC_BEATS, LFO_RATE_DEST = K.LFO_RATE_DEST;
-// Octave down: 2x windowed-sinc interpolator (Blackman), HS_TAPS taps a side, normalised to unity gain.
-const HS_TAPS = 12;
-const HS_COEF = (() => {
-  const c = new Float64Array(HS_TAPS);
-  let sum = 0;
-  for (let j = 0; j < HS_TAPS; j++) {
-    const t = j + 0.5, x = t / HS_TAPS;
-    c[j] = (Math.sin(Math.PI * t) / (Math.PI * t)) * (0.42 + 0.5 * Math.cos(Math.PI * x) + 0.08 * Math.cos(2 * Math.PI * x));
-    sum += 2 * c[j];
+// Repitch (Oct down and the pitch shifter's REPITCH mode): the engine runs at a speed ratio and is read back through a
+// variable-rate windowed-sinc resampler (Blackman, RP_TAPS taps a side, widened by the ratio when it is above 1 so it
+// also low-passes). The kernel is a table (RP_RES steps per tap); every output is normalised by its own weights.
+const RP_TAPS = 12, RP_RES = 128, RP_RING = 256, RP_MIN = 1 / 16, RP_MAX = 2, RP_GLIDE = 1 / 256;
+const RP_TAB = (() => {
+  const t = new Float64Array(RP_TAPS * RP_RES + 2);
+  for (let i = 0; i < t.length - 1; i++) {
+    const u = i / RP_RES, x = u / RP_TAPS;
+    t[i] = x >= 1 ? 0 : (u === 0 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u)) * (0.42 + 0.5 * Math.cos(Math.PI * x) + 0.08 * Math.cos(2 * Math.PI * x));
   }
-  for (let j = 0; j < HS_TAPS; j++) c[j] /= sum;
-  return c;
+  return t;
 })();
-const SUBSONIC_Q = K.SUBSONIC_Q, TEXTURE_GAIN = K.TEXTURE_GAIN;
+const SUBSONIC_Q = K.SUBSONIC_Q;
 
 const TAP_LEN = 1024;
 
@@ -156,7 +153,6 @@ export class Synth {
   private readonly trSeg = new Float64Array(LFO_COUNT).fill(1);
   private readonly gsrc = new Float64Array(SRC_COUNT);
   private readonly rng = new Rng(0x1234567);
-  /** The texture bed's own GRIND chain (the bed is shared, so it follows the newest note), when not on Direct out. */
   /** RUIN → DRIVE → bitcrusher → tape, once on all the voices together (and the bed): bus.ts. */
   private readonly bus: DirtBus;
   /** The clean sub waits as long as the bus's oversampling takes, so it stays in phase with the rest. */
@@ -179,35 +175,10 @@ export class Synth {
   readonly liveLfoPhase = new Float64Array(LFO_COUNT);
   readonly liveLfoValue = new Float64Array(LFO_COUNT);
 
-  // Texture bed: follows the notes with its own tail; added after the voices so it can outlast them.
-  private readonly texture = new Texture();
-  // The bed's own filter, its copy of the main filter (N), pan and direct out.
-  private readonly texF = new SlotFilter(2);
-  private readonly texNL = new Svf();
-  private readonly texNR = new Svf();
-  private texRouteN = false;
-  private texNG = 0.1;
-  private texNK = 1.4;
-  private texNMode = 0; // 0 low, 1 band, 2 notch
-  private texPanOn = false;
-  private texPanL = 1;
-  private texPanR = 1;
+  // The Noise box plays per note (voice.ts); its part on Direct out joins the clean sub after every effect.
   private texDirect = false;
-  /** RUIN's NOISE THRU: the bed skips the chain and its OTT. */
+  /** RUIN's NOISE THRU: the noise skips the chain and its OTT. */
   private texThru = false;
-  private texEnv = 0;
-  private texGain = 0;
-  private texType = 0;
-  private texTone = 0.4;
-  private texDensity = 0.5;
-  /** The bed's playback rate (2^octave, like tape run slower or faster) and its resampler: the last two frames and the position between them. */
-  private texRate = 1;
-  private texPos = 1;
-  private readonly texPrev = new Float64Array(2);
-  private readonly texCur = new Float64Array(2);
-  private texAtk = 0.001;
-  private texRel = 0.999;
-  private anyGate = false;
   /** The newest sounding voice's filter, for the UI's moving filter print: cutoff in Hz (0 = no voice sounding), resonance. */
   liveCutoff = 0;
   /** Each GRIND stage's filter frequency right now (Hz, the newest voice's), -1 when off or silent. */
@@ -243,9 +214,9 @@ export class Synth {
   /** Each EQ band's settings as last set (type, freq, gain × scale, q), to skip unchanged ones. */
   private readonly eqLast = new Float64Array(16).fill(NaN);
   // Each modulation / space effect's own low cut (chorus, flanger, phaser, delay, reverb).
-  private readonly hpL = [new Biquad(), new Biquad(), new Biquad(), new Biquad(), new Biquad()];
-  private readonly hpR = [new Biquad(), new Biquad(), new Biquad(), new Biquad(), new Biquad()];
-  private readonly lastLowcut = new Float64Array(5);
+  private readonly hpL = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
+  private readonly hpR = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
+  private readonly lastLowcut = new Float64Array(4);
   private readonly chorus: Chorus;
   private readonly reverb: Reverb;
   /** The reverb's -1 octave: its input shifted down before its Lo cut. */
@@ -268,17 +239,21 @@ export class Synth {
   private lastOutDb = NaN;
   private readonly lastFx = new Float64Array(8); // (unused), eqLow, eqMid, eqMidFreq, eqHigh, crossover, highcut
   private readonly tmp = new Float64Array(2);
-  private readonly vout = new Float64Array(3);
+  private readonly vout = new Float64Array(5);
   private ctrlCount = 0;
 
-  // Octave down (half speed): interpolator history, the one-sample engine output, the real-rate safety stages.
-  private readonly hsL = new Float64Array(2 * HS_TAPS);
-  private readonly hsR = new Float64Array(2 * HS_TAPS);
+  // Repitch (Oct down, the shifter's REPITCH mode): the engine's recent output, the read position in engine samples, the
+  // speed ratio (gliding to its target), the one-sample engine output, the real-rate safety stages.
+  private readonly rpL = new Float64Array(RP_RING);
+  private readonly rpR = new Float64Array(RP_RING);
+  private rpCount = 0;
+  private rpTau = 0;
+  private rpRatio = 1;
+  private rpTarget = 1;
   private readonly hsOne = new Float32Array(1);
   private readonly hsOneR = new Float32Array(1);
   private readonly hsDcL = [new Biquad(), new Biquad()];
   private readonly hsDcR = [new Biquad(), new Biquad()];
-  private hsPhase = 0;
   private hsOn = false;
   private hsDrain = -1;
 
@@ -374,14 +349,20 @@ export class Synth {
     this.resolve();
   }
 
+  /** Oct down, or the pitch shifter on in REPITCH mode: the engine renders at a speed ratio (see renderRepitch). */
+  private repitchOn(): boolean {
+    const c = this.cur;
+    return c[P.halfSpeed] >= 0.5 || (c[P.shifterOn] >= 0.5 && c[P.shifterMode] >= 0.5);
+  }
+
   setTempo(bpm: number): void {
     this.tempo = clamp(bpm, 20, 400);
   }
 
   /** Align the internal beat clock to a song position in beats. */
   syncBeat(beat: number): void {
-    // At half speed the engine's clock runs at half the host's: it free-runs (as a pitched-down render would).
-    if (this.cur[P.halfSpeed] >= 0.5) return;
+    // Repitched, the engine's clock runs at another speed than the host's: it free-runs (as a pitched render would).
+    if (this.repitchOn()) return;
     this.beatPos = beat - 4 * Math.floor(beat / 4);
     this.songBeat = beat;
   }
@@ -519,7 +500,7 @@ export class Synth {
     if (!pick) return;
     const fresh = !pick.active;
     pick.start(note, velocity, false, true, ++this.order);
-    this.onTrigger(velocity);
+    this.onTrigger();
     if (fresh) {
       pick.beatPos = this.beatPos;
       pick.bps = this.tempo / 60;
@@ -550,7 +531,7 @@ export class Synth {
     const retrigger = !(legato && overlapping);
     const fresh = !v.active;
     v.start(note, velocity, glide && !(legato && !overlapping), retrigger, ++this.order);
-    if (retrigger) this.onTrigger(velocity);
+    if (retrigger) this.onTrigger();
     // A voice waking from silence gets its coefficients now, not at the next block.
     if (fresh) {
       v.beatPos = this.beatPos;
@@ -560,8 +541,7 @@ export class Synth {
   }
 
   /** A note (re)started its envelopes: retrigger LFOs that ask for it (fade-ins are per voice, see Voice). */
-  private onTrigger(velocity = 1): void {
-    this.texture.trigger(velocity);
+  private onTrigger(): void {
     this.bus.noteOn(this.rng);
     for (let l = 0; l < LFO_COUNT; l++) {
       if (this.cur[P.lfo[l].retrig] > 0.5) {
@@ -585,7 +565,7 @@ export class Synth {
       this.eqL[i].reset();
       this.eqR[i].reset();
     }
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 4; k++) {
       this.hpL[k].reset();
       this.hpR[k].reset();
     }
@@ -600,8 +580,6 @@ export class Synth {
       this.dcL[i].reset();
       this.dcR[i].reset();
     }
-    this.texture.reset();
-    this.texEnv = 0;
     this.wobGate = this.wobGateTarget = 1;
     this.hcL.reset();
     this.hcR.reset();
@@ -801,7 +779,6 @@ export class Synth {
     let lead = this.voices[0];
     this.leadIdx = 0;
     let lowest: Voice | null = null;
-    let anyGate = false;
     for (let i = 0; i < MAX_VOICES; i++) {
       const v = this.voices[i];
       if (v.order > lead.order) {
@@ -809,7 +786,6 @@ export class Synth {
         this.leadIdx = i;
       }
       if (v.gate) {
-        anyGate = true;
         if (!lowest || v.note < lowest.note) lowest = v;
       }
       if (v.active || v.gate) {
@@ -818,7 +794,6 @@ export class Synth {
         v.control(src, this.bend, this.xdst);
       }
     }
-    this.anyGate = anyGate;
     this.liveCutoff = lead.active ? lead.fcNow : 0;
     for (let i = 0; i < 8; i++) {
       const st = this.bus.grind.stages[i];
@@ -894,53 +869,8 @@ export class Synth {
       }
     }
 
-    // Texture bed.
-    // (breath is one of the bed's types; the matrix's Breath destination moves it like Texture)
-    const tex = clamp(cur[P.texLevel] + dst[K.D_TEXTURE] + (cur[P.texType] === K.TEX_BREATH ? dst[K.D_BREATH] : 0), 0, 1);
-    this.texGain = tex * tex * TEXTURE_GAIN;
-    this.texType = cur[P.texType];
-    this.texTone = clamp(cur[P.texTone], 0, 1);
-    this.texDensity = clamp(cur[P.texDensity], 0, 1);
-    // Its speed (octaves): OCT, plus with KEY on the newest note's glided pitch and the bend from
-    // middle C, as a sample played across the keyboard, plus the matrix's Noise pitch (±6 octaves
-    // at full amount: Env 3 for a tape stop on every note, an LFO for a roar-to-fizz swing); always within -6..+2.
-    const texOct = Math.round(cur[P.texOct]) + (cur[P.texKey] > 0.5 ? (lead.pitch + 12 * cur[P.octave] + 2 * this.bend - 60) / 12 : 0) + 6 * dst[K.D_NOISE_PITCH];
-    this.texRate = Math.pow(2, clamp(texOct, -6, 2));
-    // The bed swells in with the note: never faster than ~a third of the amp attack.
-    this.texAtk = 1 - Math.exp(-1 / (Math.max(0.03, cur[P.amp[0]] / 3000) * fs));
-    this.texRel = Math.exp(-4.6 / ((cur[P.texTail] / 1000) * fs));
-    // breath is a puff per note: Tail is how long it lasts
-    this.texture.puffLen = cur[P.texTail] / 1000;
-    {
-      const [kind, p24] = AUX_SLOT[cur[P.texFType]] ?? AUX_SLOT[0];
-      let hz = cur[P.texFCut];
-      if (cur[P.texFKey] > 0.5) hz *= Math.pow(2, (lead.pitch + 12 * cur[P.octave] - K.KEYTRACK_CENTER) / 12);
-      this.texF.set(kind, p24, hz, fs);
-    }
-    // Direct out wins: a bed on its own clean path never goes through the filter copy.
-    const routeN = cur[P.routeN] > 0.5 && cur[P.texDirect] < 0.5;
-    if (routeN && !this.texRouteN) {
-      this.texNL.reset();
-      this.texNR.reset();
-    }
-    this.texRouteN = routeN;
-    if (routeN) {
-      // A copy of the main filter that follows the newest note (the bed is shared by all voices).
-      this.texNG = Math.tan((Math.PI * Math.min(lead.fcNow, fs * 0.45)) / fs);
-      this.texNK = 2 - 1.85 * lead.resNow;
-      const t = Math.round(cur[P.fType]);
-      this.texNMode = t === K.FILTER_BP || t === 2 ? 1 : t === K.FILTER_NOTCH ? 2 : 0;
-    }
-    const pan = cur[P.texPan];
-    this.texPanOn = pan !== 0;
-    if (this.texPanOn) {
-      const a = ((pan + 1) * Math.PI) / 4;
-      this.texPanL = Math.cos(a) * Math.SQRT2;
-      this.texPanR = Math.sin(a) * Math.SQRT2;
-    }
+    // The Noise box plays per note (voice.ts); here only where its Direct out / NOISE THRU part joins.
     this.texDirect = cur[P.texDirect] > 0.5;
-    // the bed goes through the bus (RUIN and the rest) with the voices, unless it is on its own clean path
-    // or RUIN lets it through (NOISE THRU: it joins after RUIN's OTT)
     this.texThru = cur[P.grindNoiseThru] > 0.5;
     this.bus.control(cur, lead.dst, this.beatPos, this.tempo / 60, (lead.pitch + 12 * cur[P.octave] - K.KEYTRACK_CENTER) / 12, fs, BLOCK, this.rng);
     // RUIN's OTT is part of the chain: its Mix scales it too, so Mix 0 is the chain switched off
@@ -957,8 +887,11 @@ export class Synth {
     // Modulated FX amounts.
     this.chorusDepth = clamp(cur[P.chorusDepth] + dst[K.D_CHORUS_DEPTH], 0, 1);
     // The pitch shifter: Oct, Sem and Fine as one shift in semitones.
-    this.shifterMix = clamp(cur[P.shifterMix], 0, 1);
-    this.shifter.set(12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
+    const shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
+    const repitch = cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5;
+    this.shifterMix = repitch || cur[P.shifterMode] >= 0.5 ? 0 : clamp(cur[P.shifterMix], 0, 1);
+    this.rpTarget = clamp((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? Math.pow(2, clamp(shSt, -36, 12) / 12) : 1), RP_MIN, RP_MAX);
+    this.shifter.set(shSt, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
     this.widthTarget = clamp(1 + dst[K.D_WIDTH], 0, 2);
     this.widthStep = (this.widthTarget - this.width) / BLOCK;
     for (let k = 0; k < 2; k++) {
@@ -969,7 +902,7 @@ export class Synth {
 
     // FX filters: only recompute coefficients when values move.
     const lf = this.lastFx;
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 4; k++) {
       const lowcut = cur[P.fxLowcut[k]];
       if (lowcut !== this.lastLowcut[k]) {
         this.hpL[k].setHighpass(lowcut, Math.SQRT1_2, fs);
@@ -1018,43 +951,48 @@ export class Synth {
   render(outL: Float32Array, outR: Float32Array, offset: number, frames: number): void {
     const end = offset + frames;
     let n = offset;
-    while (n < end) n = this.hsOn ? this.renderHalf(outL, outR, n, end) : this.renderCore(outL, outR, n, end - n);
+    while (n < end) n = this.hsOn ? this.renderRepitch(outL, outR, n, end) : this.renderCore(outL, outR, n, end - n);
   }
 
-  // Octave down, live: the engine renders one sample for every two played (half speed, as a frozen
-  // render pitched down in Repitch mode: an octave lower, every time twice as long), read back at the
-  // real rate through a windowed-sinc 2x interpolator. The output's safety stages run again at the real
-  // rate (the engine's own sit an octave low now): the subsonic / DC filter.
+  // Repitch, live (Oct down; the shifter's REPITCH mode): as a frozen render pitched in Ableton's Repitch mode. The engine
+  // renders `ratio` samples for every one played (0.5 = an octave down, every time twice as long, 2 = an octave up),
+  // read back at the real rate through the windowed-sinc resampler. The output's safety stages run again at the real
+  // rate (the engine's own sit at the engine's rate): the subsonic / DC filter.
   // The mode changes where the parameter lands: at the bottom of the engine's duck, so it never clicks.
-  private renderHalf(outL: Float32Array, outR: Float32Array, n: number, end: number): number {
-    const hL = this.hsL, hR = this.hsR, c = HS_COEF, M = HS_TAPS;
+  private renderRepitch(outL: Float32Array, outR: Float32Array, n: number, end: number): number {
+    const rl = this.rpL, rr = this.rpR, tab = RP_TAB, M = RP_TAPS, mask = RP_RING - 1, lim = RP_TAPS * RP_RES;
     let peak = this.peak;
     while (n < end) {
-      let l: number, r: number;
-      if (this.hsPhase === 0) {
+      const ratio = (this.rpRatio += (this.rpTarget - this.rpRatio) * RP_GLIDE);
+      const cut = ratio > 1 ? 1 / ratio : 1;
+      const L = ratio > 1 ? Math.ceil(M * ratio) : M;
+      const k0 = Math.floor(this.rpTau);
+      while (this.rpCount <= k0 + L) {
         this.renderCore(this.hsOne, this.hsOneR, 0, 1);
-        for (let k = 2 * M - 1; k > 0; k--) {
-          hL[k] = hL[k - 1];
-          hR[k] = hR[k - 1];
-        }
-        hL[0] = this.hsOne[0];
-        hR[0] = this.hsOneR[0];
+        rl[this.rpCount & mask] = this.hsOne[0];
+        rr[this.rpCount & mask] = this.hsOneR[0];
+        this.rpCount++;
         if (this.hsDrain > 0 && --this.hsDrain === 0) {
           this.hsDrain = -1;
           this.hsOn = false;
         }
-        l = hL[M];
-        r = hR[M];
-        this.hsPhase = 1;
-      } else {
-        l = 0;
-        r = 0;
-        for (let j = 0; j < M; j++) {
-          l += c[j] * (hL[M - 1 - j] + hL[M + j]);
-          r += c[j] * (hR[M - 1 - j] + hR[M + j]);
-        }
-        this.hsPhase = 0;
       }
+      let l = 0, r = 0, sw = 0;
+      const sc = cut * RP_RES;
+      for (let k = k0 - L + 1; k <= k0 + L; k++) {
+        const u = Math.abs(k - this.rpTau) * sc;
+        const i = u | 0;
+        if (i >= lim) continue;
+        const w = tab[i] + (tab[i + 1] - tab[i]) * (u - i);
+        l += w * rl[k & mask];
+        r += w * rr[k & mask];
+        sw += w;
+      }
+      if (sw > 1e-9) {
+        l /= sw;
+        r /= sw;
+      }
+      this.rpTau += ratio;
       l = this.hsDcL[1].process(this.hsDcL[0].process(l));
       r = this.hsDcR[1].process(this.hsDcR[0].process(r));
       outL[n] = l;
@@ -1091,11 +1029,11 @@ export class Synth {
         this.duckGain -= this.duckStep;
         if (this.duckGain <= 0) {
           this.duckGain = 0;
-          const hs = cur[P.halfSpeed];
+          const hs = this.repitchOn();
           this.copyDiscrete();
           this.duckDir = 1;
           // Octave down switching: stay silent until what was in the limiter and the interpolator is out.
-          this.duckHold = cur[P.halfSpeed] !== hs ? this.latency + HS_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
+          this.duckHold = this.repitchOn() !== hs ? this.latency + 2 * RP_TAPS + 8 : 3 * OVERSAMPLE_LATENCY + 8;
         }
       } else if (this.duckHold > 0) {
         this.duckHold--;
@@ -1112,65 +1050,27 @@ export class Synth {
       // The sub's own path: only what's in the Sub box touches it (no dynamics, effects or EQ).
       let sub = 0;
       this.outGain += this.outGainStep;
-      for (let i = 0; i < MAX_VOICES; i++) {
-        const v = voices[i];
-        if (v.ampEnv.stage !== 0 || v.tail > 0) {
-          v.render(this.duckGain, vout);
-          l += vout[0];
-          r += vout[1];
-          sub += vout[2];
-        }
-      }
-
       if (this.texMon !== this.texMonTarget) {
         const k = 1 / (0.005 * this.sampleRate);
         this.texMon += Math.max(-k, Math.min(k, this.texMonTarget - this.texMon));
       }
+      // the Noise box's part on Direct out / NOISE THRU (each voice's, after its amp)
       let texL = 0, texR = 0;
-      // Texture bed (swells in with the notes, lingers for its tail, silent otherwise).
-      if (this.texGain > 0 && (this.anyGate || this.texEnv > 1e-5)) {
-        this.texEnv = this.anyGate ? this.texEnv + (1 - this.texEnv) * this.texAtk : this.texEnv * this.texRel;
-        // Octave: run the bed at 2^oct of the sample rate (its filters and pulses scale with it, as on
-        // tape) and read it back with linear interpolation (slower also loses a little top: darker).
-        this.texPos += this.texRate;
-        while (this.texPos >= 1) {
-          this.texPos -= 1;
-          this.texture.process(this.texType, this.texTone, this.texDensity, this.sampleRate, out);
-          this.texPrev[0] = this.texCur[0];
-          this.texPrev[1] = this.texCur[1];
-          this.texCur[0] = out[0];
-          this.texCur[1] = out[1];
+      for (let i = 0; i < MAX_VOICES; i++) {
+        const v = voices[i];
+        if (v.ampEnv.stage !== 0 || v.tail > 0) {
+          v.texMon = this.texMon;
+          v.render(this.duckGain, vout);
+          l += vout[0];
+          r += vout[1];
+          sub += vout[2];
+          texL += vout[3];
+          texR += vout[4];
         }
-        const tf = this.texPos;
-        let tl = this.texPrev[0] + (this.texCur[0] - this.texPrev[0]) * tf, tr = this.texPrev[1] + (this.texCur[1] - this.texPrev[1]) * tf;
-        if (this.texF.active) {
-          tl = this.texF.process(tl, 0);
-          tr = this.texF.process(tr, 1);
-        }
-        if (this.texRouteN) {
-          const g = this.texNG, k = this.texNK;
-          this.texNL.process(tl, g, k);
-          this.texNR.process(tr, g, k);
-          const m = this.texNMode;
-          tl = m === 1 ? this.texNL.bp : m === 2 ? this.texNL.lp + this.texNL.hp : this.texNL.lp;
-          tr = m === 1 ? this.texNR.bp : m === 2 ? this.texNR.lp + this.texNR.hp : this.texNR.lp;
-        }
-        if (this.texPanOn) {
-          tl *= this.texPanL;
-          tr *= this.texPanR;
-        }
-        const tg = this.texGain * this.texEnv * this.duckGain * this.texMon;
-        texL = tl * tg;
-        texR = tr * tg;
-      } else if (!this.anyGate) {
-        this.texEnv = 0;
       }
-      // Direct out: the bed joins the clean sub after every effect.
+
+      // Direct out: the noise joins the clean sub after every effect.
       const texDirect = this.texDirect;
-      if (!texDirect && !this.texThru) {
-        l += texL;
-        r += texR;
-      }
       // RUIN → DRIVE → bitcrusher → tape on everything together (bus.ts); the sub waits as long
       const tp = this.tapPos, taps = this.taps;
       taps[0][tp] = 0.5 * (l + r);
@@ -1220,13 +1120,13 @@ export class Synth {
         l = out[0];
         r = out[1];
       }
-      // the PITCH SHIFTER: above its low cut, the dry crossfaded to the shifted by Mix (below stays dry)
+      // the PITCH SHIFTER (grain mode): the dry crossfaded to the shifted by Mix (repitch mode runs the whole engine
+      // at another speed instead: see renderRepitch)
       const sMix = this.shifterMix;
       if (sMix > 1e-4) {
-        const hl = hpL[3].process(l), hr = hpR[3].process(r);
-        this.shifter.process(hl, hr, out);
-        l += (out[0] - hl) * sMix;
-        r += (out[1] - hr) * sMix;
+        this.shifter.process(l, r, out);
+        l += (out[0] - l) * sMix;
+        r += (out[1] - r) * sMix;
       }
       const rMix = this.reverbMix;
       if (rMix > 1e-4) {
@@ -1234,8 +1134,8 @@ export class Synth {
         if (cur[P.reverbOct] < -0.5) {
           // an octave down first, then the Lo cut, so the deeper cloud still stays off the low end
           const sh = this.verbOct.process(0.5 * (l + r));
-          vin = 0.5 * (hpL[4].process(sh) + hpR[4].process(sh));
-        } else vin = 0.5 * (hpL[4].process(l) + hpR[4].process(r));
+          vin = 0.5 * (hpL[3].process(sh) + hpR[3].process(sh));
+        } else vin = 0.5 * (hpL[3].process(l) + hpR[3].process(r));
         this.reverb.process(vin, cur[P.reverbType], cur[P.reverbDecay], cur[P.reverbPre], out);
         l += out[0] * rMix;
         r += out[1] * rMix;
@@ -1307,20 +1207,22 @@ export class Synth {
       const a = Math.abs(yl) > Math.abs(yr) ? Math.abs(yl) : Math.abs(yr);
       if (a > peak) peak = a;
       if (a > this.overPeak) this.overPeak = a;
-      const half = cur[P.halfSpeed] >= 0.5;
+      const half = this.repitchOn();
       if (half !== this.hsOn) {
-        // Octave down switched (silent here: the bottom of the duck, or no note sounding).
+        // Repitch switched (silent here: the bottom of the duck, or no note sounding).
         if (half) {
           this.hsOn = true;
-          this.hsL.fill(0);
-          this.hsR.fill(0);
-          this.hsPhase = 0;
+          this.rpL.fill(0);
+          this.rpR.fill(0);
+          this.rpCount = 0;
+          this.rpTau = 0;
+          this.rpRatio = this.rpTarget;
           this.peak = peak;
           return n + 1;
         }
         // Off: the interpolator still holds the last moments before the duck's bottom; play them out
         // first (the engine is silent meanwhile), then go back to the real rate.
-        if (this.hsDrain < 0) this.hsDrain = this.latency + HS_TAPS + 1;
+        if (this.hsDrain < 0) this.hsDrain = this.latency + 2 * RP_TAPS + 2;
       }
     }
     this.peak = peak;

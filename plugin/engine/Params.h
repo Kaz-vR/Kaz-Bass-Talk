@@ -167,7 +167,7 @@ struct ParamIndex {
   struct Slot { int src, dst, amt, on; };
   struct Eq { int type, freq, gain, q; };
   struct Bell { int type, freq, gain, q, range, dir, vrange; };
-  struct GrindStage { int on, filter, freq, range, rate, clock, width, depth, dtype, drive, mix, filterOn, driveOn, dFreq, dWidth, dTone, dDyn, fLevel, dLevel, eqOn, eqLevel, eqScale, eqCount; Eq eq[4]; Bell bells[4]; int bellLink, bellCount, phOn, phLevel, phNotches, phCenter, phSpread, phAmount, phRate, phClock, phFeedback, phStereo; };
+  struct GrindStage { int on, filter, freq, range, rate, clock, width, depth, dtype, drive, mix, filterOn, driveOn, dFreq, dWidth, dTone, dDyn, fLevel, dLevel, eqOn, eqLevel, eqScale, eqCount; Eq eq[4]; Bell bells[4]; int bellLink, bellCount, dAuto, phOn, phLevel, phNotches, phCenter, phSpread, phAmount, phRate, phClock, phFeedback, phStereo; };
   int legato, glide, octave, velocity, analog;
   Osc osc[2];
   int strTone, strDecay, accent, ampBend[3], modBend[3], chorusMode;
@@ -177,9 +177,9 @@ struct ParamIndex {
   int texType, texLevel, texTone, texDensity, texOct, texKey, texTail;
   int fType, cutoff, res, keytrack, envAmt, modEnvOn, vowel;
   int dType, dDrive, dMix, dTone, dSplit, dBandHz, dBandOct, dDyn, crushMix, crushBits, crushRate, crushLowcut, tapeLowcut, tapeWow, dOut;
-  int osc2Sync;
+  int osc2Sync, fmAmt;
   int driveOn, filterOn, distOn, crushOn, tapeOn, vibOn, lfoOn[6], modOn, eqOn, chorusOn, flangerOn,
-      phaserOn, shifterOn, reverbOn;
+      phaserOn, shifterOn, shifterMode, reverbOn;
   int wheelMove, wheelPreset;
   // the four custom LFOs: 'wobble.*' and 'wobble2.*' .. 'wobble4.*'
   struct Wob { int on, rate, free, hz, shape, pts, phase, smooth, oneShot, master, dests[4], amts[4], offs[4], x[32], y[32], s[32]; };
@@ -190,7 +190,7 @@ struct ParamIndex {
   int amp[4], mod[4], vibDepth, vibRate, vibDelay, vibFade;
   Lfo lfo[6];
   Slot slots[SLOT_COUNT];
-  int chorusMix, chorusDepth, phaserMix, phaserRate, reverbMix, fxLowcut[5], ottOn, ottDepth, ottLowcut;
+  int chorusMix, chorusDepth, phaserMix, phaserRate, reverbMix, fxLowcut[4], ottOn, ottDepth, ottLowcut;
   Eq eq[4];
   int eqScale, outGain, poly;
   int grindOn, grindMix, grindLowcut, grindKey, grindOneShot, grindOneShotUp, grindNoiseThru, grindOtt, grindOttBox, grindOttDrives, grindOttFilters, grindOut;
@@ -226,12 +226,12 @@ struct ParamIndex {
     dType = ix("dist.type"); dDrive = ix("dist.drive"); dMix = ix("dist.mix"); dTone = ix("dist.post_tone"); dSplit = ix("dist.clean_below"); dBandHz = ix("dist.band_freq"); dBandOct = ix("dist.band_width"); dDyn = ix("dist.dyn"); dOut = ix("dist.output");
     crushMix = ix("crush.mix"); crushBits = ix("crush.bits"); crushRate = ix("crush.rate"); crushLowcut = ix("crush.lowcut"); tapeLowcut = ix("tape.lowcut");
     tapeWow = ix("tape.wow");
-    osc2Sync = ix("osc2.sync");
+    osc2Sync = ix("osc2.sync"); fmAmt = ix("fm.amount");
     driveOn = ix("drive.on"); filterOn = ix("filter.on"); distOn = ix("dist.on"); crushOn = ix("crush.on");
     tapeOn = ix("tape.on"); vibOn = ix("vibrato.on");
     for (int n = 0; n < 6; n++) lfoOn[n] = ix("lfo" + std::to_string(n + 1) + ".on");
     modOn = ix("mod.on"); eqOn = ix("eq.on"); chorusOn = ix("chorus.on"); flangerOn = ix("flanger.on");
-    phaserOn = ix("phaser.on"); shifterOn = ix("shifter.on"); reverbOn = ix("reverb.on");
+    phaserOn = ix("phaser.on"); shifterOn = ix("shifter.on"); shifterMode = ix("shifter.mode"); reverbOn = ix("reverb.on");
     wheelMove = ix("wheel.move"); wheelPreset = ix("wheel.preset");
     for (int n = 0; n < 4; n++) {
       const std::string w = n == 0 ? "wobble." : "wobble" + std::to_string(n + 1) + ".";
@@ -274,8 +274,8 @@ struct ParamIndex {
     chorusMix = ix("chorus.mix"); chorusDepth = ix("chorus.depth"); phaserMix = ix("phaser.mix"); phaserRate = ix("phaser.rate");
     reverbMix = ix("reverb.mix");
     ottOn = ix("ott.on"); ottDepth = ix("ott.depth"); ottLowcut = ix("ott.lowcut");
-    const char* fx[5] = {"chorus", "flanger", "phaser", "shifter", "reverb"};
-    for (int k = 0; k < 5; k++) fxLowcut[k] = ix(std::string(fx[k]) + ".lowcut");
+    const char* fx[4] = {"chorus", "flanger", "phaser", "reverb"};
+    for (int k = 0; k < 4; k++) fxLowcut[k] = ix(std::string(fx[k]) + ".lowcut");
     for (int b = 0; b < 4; b++) {
       const std::string e = "eq.b" + std::to_string(b + 1) + "_";
       eq[b] = {ix(e + "type"), ix(e + "freq"), ix(e + "gain"), ix(e + "q")};
@@ -295,6 +295,7 @@ struct ParamIndex {
         const std::string bl = g + "bell" + std::to_string(b + 1) + "_";
         grind[n].bellLink = ix(g + "bell_link");
         grind[n].bellCount = ix(g + "bell_count");
+        grind[n].dAuto = ix(g + "drive_auto");
         grind[n].phOn = ix(g + "phaser_on");
         grind[n].phLevel = ix(g + "phaser_level");
         grind[n].phNotches = ix(g + "ph_notches");

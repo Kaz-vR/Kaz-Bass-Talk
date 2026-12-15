@@ -629,6 +629,7 @@ html.in-plugin, html.in-plugin body { overflow-x: hidden; }
 @font-face { font-family: 'LT Inter'; font-weight: 300; src: url('./fonts/inter-300.woff2') format('woff2'); }
 @font-face { font-family: 'LT Inter'; font-weight: 400; src: url('./fonts/inter-400.woff2') format('woff2'); }
 @font-face { font-family: 'LT Inter'; font-weight: 500; src: url('./fonts/inter-500.woff2') format('woff2'); }
+@font-face { font-family: 'LT Inter'; font-weight: 600; src: url('./fonts/inter-600.woff2') format('woff2'); }
 
 html, body, .v2-wrap { background: #070708; }
 .v2 {
@@ -675,7 +676,7 @@ html, body, .v2-wrap { background: #070708; }
    change here moves all of them. Tied: LFO 1-6 = red, orange, green, blue, purple, sand; RUIN: every drive red, every
    filter blue (the EQ keeps its own); FX: drive red, crush orange, tape sand, chorus green, flanger purple, reverb blue
    (phaser and EQ their own). Never give those boxes their own hex again: use these names. */
-.v2 { --c-red: #f20000; --c-orange: #f23005; --c-green: #129b82; --c-blue: #5f64c8; --c-purple: #6c3a9c; --c-sand: #c09b6d; --c-phaser: #aa418e; --knob-body: #232324; }
+.v2 { --c-red: #f20000; --c-orange: #f23005; --c-green: #129b82; --c-blue: #5f64c8; --c-purple: #8349bc; --c-sand: #c09b6d; --c-phaser: #aa418e; --knob-body: #292929; }
 .v2 .box-osca { --knob-accent: var(--c-red); }
 .v2 .box-oscb { --knob-accent: var(--c-orange); }
 .v2 .box-amp { --knob-accent: var(--c-green); }
@@ -1082,6 +1083,7 @@ html, body, .v2-wrap { background: #070708; }
 /* ==== The look (owner's pick, "Gallery"): flat graphite panels with hairline edges, minimal
    flat dials, barely any dust, more air between boxes, and one type system. ==== */
 .v2 { --knob-style: flat; }
+.v2 .osc-page { --knob-style: morph; --knob-morph: 0.444; }
 .v2, .v2 * { font-family: 'LT Inter', Inter, sans-serif; }
 /* panels */
 .v2 .osc-page > .c, .v2 .mod-page2 > .c, .v2 .preset-page .pp-col {
@@ -1525,6 +1527,7 @@ html, body, .v2-wrap { background: #070708; }
 .v2 .gr-weird { width: 80px !important; }
 .v2 .gr-lamps { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-left: auto; }
 .v2 .gr-lamps .led { height: 16px !important; font-size: 8.5px !important; }
+.v2 .gr-auto-lamp { margin-left: 6px; align-self: center; }
 .v2 .gr-strip .gr-knobs { margin-left: 6px; }
 .v2 .gr-strip .gr-lamps-row + .gr-knobs { margin-left: auto; }
 .v2 .gr-stage .gr-fdials { gap: 3px; }
@@ -1532,9 +1535,13 @@ html, body, .v2-wrap { background: #070708; }
 
 /* the wooden side panels (owner's images): outside the 1200 px page, full height, casting a little shadow onto it */
 /* the wooden cheeks sit 12 px from the boxes: twice the 6 px between boxes, so the boxes read as one panel held by the wood (owner's call) */
-.v2 .wood { position: absolute; top: 0; height: 100%; width: 67px; object-fit: cover; z-index: 90; pointer-events: none; user-select: none; }
-.v2 .wood-l { left: -79px; box-shadow: 6px 0 12px rgba(0,0,0,0.55); }
-.v2 .wood-r { right: -79px; box-shadow: -6px 0 12px rgba(0,0,0,0.55); }
+.v2 .wood { position: absolute; top: 0; height: 100%; width: 67px; object-fit: cover; z-index: 0; pointer-events: none; user-select: none; }
+/* the cheeks are the page's first children at z-index 0, so they paint first, under everything, on the page's own layer.
+   At z-index 90 each cheek was painted over the knobs' canvases and got a GPU layer of its own, and on some graphics
+   cards that layer came up white (owner's bug since 27 Nov) */
+/* no shadow: it only fell on the black gap, and it reached into the page and pulled the cheeks onto a layer of their own */
+.v2 .wood-l { left: -79px; }
+.v2 .wood-r { right: -79px; }
 
 /* UNI as a stepper beside Detune: label over number, sitting on the dials' row */
 .v2 .ob-dials .uni-dial { width: 30px !important; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: center; }
@@ -1780,7 +1787,10 @@ html, body, .v2-wrap, .v2.v2, .v2.v2 .v2-top, .v2.v2 .v2-main { background: #000
 .v2.v2 .scope-glass::after { display: none !important; }
 /* the wooden cheeks a really dark brown (owner's reference): the same wood at half its brightness, colour kept
    (measured: rgb ~34 / 15.5 / 10.5, every channel 49% of the original) */
-.v2 .wood { filter: brightness(.5) saturate(.6); }
+.v2 .wood { outline: 0; border: 0; }
+/* the darkening is an overlay, not a CSS filter: a filter on these full-height, scaled layers sometimes rasterised
+   white or with a light edge (owner's bug, 4 Dec) */
+.v2 .wood::after { content: ''; position: absolute; inset: 0; background: rgba(25, 9, 5, .75); pointer-events: none; }
 
 /* The LFO page (owner's pick, option 1, 24 Nov): the custom LFO across the top with its TARGET box, LFO 1-4 below */
 .v2 .mod-page2.lfo-all { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: minmax(0, 1fr) 160px !important; height: 452px; }
@@ -1915,3 +1925,10 @@ html, body, .v2-wrap, .v2.v2, .v2.v2 .v2-top, .v2.v2 .v2-main { background: #000
 
 /* in the plugin the window's corner sets the size (owner's call, 28 Nov): no zoom button */
 html.in-plugin .v2 .zoom { display: none; }
+
+/* OSC A / B have four dials now (Lo cut removed, owner's call): a little more air between them so the labels do not touch */
+.v2 .box-osca .ob-dials, .v2 .box-oscb .ob-dials { gap: 16px; }
+
+/* FM knob on the play strip: the label beside the dial, not under it */
+.v2-bottom .k.k-fm { flex-direction: row; align-items: center; gap: 7px; width: auto; }
+.v2-bottom .k.k-fm canvas { margin: 0; }

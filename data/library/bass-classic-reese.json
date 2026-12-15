@@ -46,7 +46,7 @@
   "osc1.unison_detune": 18,
   "osc1.unison_spread": 0.9,
   "osc1.level": 0.75,
-  "osc1.highpass": 60,
+  "osc1.highpass": 20,
   "osc1.filter_type": "high 24",
   "osc1.filter_key": false,
   "osc2.wave": "saw",
