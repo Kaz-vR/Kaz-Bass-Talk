@@ -616,7 +616,7 @@ export class OscGrid {
       const T0 = 1.5 * u, ROW1_BASE = 2.5 * u, GRID_BOTTOM = 17.5 * u, RIGHT = 25.5 * u;
       const colX = (c: number): number => (1.5 + 5 * c) * u;
       // --- the scope: no header, no padding, the picture fills the box
-      if (k === 'scope') { const g = q('.scope-glass', p); px(g, cl, ct, 27 * u - 2 * cl, 19 * u - 2 * ct); /* the scope has no padding: the screen fills the box inside its border */ const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } continue; }
+      if (k === 'scope') { const g = q('.scope-glass', p); pos(g, 0.75, 0.75, 25.5, 17.5); /* the scope has no padding: the screen fills the box with the thin border it had before */ const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } continue; }
       // --- row 1: power, title, divider, dropdown + arrow
       const head = q('.ob-head', p);
       const pw = qo('.ob-head > .power, .ob-head > .ob-bar', p);
