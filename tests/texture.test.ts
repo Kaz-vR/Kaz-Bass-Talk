@@ -1,6 +1,6 @@
-// Texture bed: the six beds (crackle … static) and their six hits. Follows the notes with its own
-// tail, stays silent between notes, keeps off the sub, and leaves the rest of
-// the patch untouched.
+// The Noise box: the beds (crackle … static, white) and their hits, played per note like the
+// oscillators (through each note's amp envelope), keeping off the sub and leaving the rest of the
+// patch untouched.
 import { describe, expect, it } from 'vitest';
 import { renderPatch } from '../src/engine/core/render';
 import { bandPower, powerSpectrum } from '../src/analysis/spectrum';
@@ -32,13 +32,32 @@ describe('texture bed', () => {
     expect(rms(x.left, 0.1 * FS, 0.45 * FS)).toBeGreaterThan(1e-3);
   });
 
-  it.each(TYPES)('%s lingers for its tail, then goes silent', (type) => {
-    // Note: 0.5 s held, released; the loop then rests (heldNote(…, 1) is 1 beat on, 1 off at 120 BPM).
-    // (crackle denser here: a handful of sparse pops is too few to measure a tail on)
+  it.each(TYPES)('%s plays per note: it ends with the note\'s release, not after it', (type) => {
+    // Note: 0.5 s held, released over 30 ms; the noise goes with the amp envelope (Tail only times the hits).
+    // (crackle denser here: a handful of sparse pops is too few to measure on)
     const x = bed({ ...base, 'texture.type': type, 'texture.tail': 400, 'texture.density': type === 'crackle' ? 0.9 : 0.5 }, 0.95);
     const during = rms(x.left, 0.2 * FS, 0.45 * FS);
-    expect(rms(x.left, 0.52 * FS, 0.7 * FS)).toBeGreaterThan(during * 0.05);
-    expect(rms(x.left, 0.88 * FS, 0.95 * FS)).toBeLessThan(during * 0.05);
+    expect(during).toBeGreaterThan(1e-3);
+    expect(rms(x.left, 0.62 * FS, 0.95 * FS)).toBeLessThan(during * 0.01);
+  });
+
+  it('more notes, more noise: a chord plays a noise per note', () => {
+    const chord = { id: 'c', name: 'c', bpm: 120, length_beats: 4, notes: [45, 52, 57, 60].map((note) => ({ start: 0, dur: 1, note, vel: 1 })) };
+    const p = { ...base, 'osc1.level': 0, 'sub.level': 0, 'voice.polyphony': 4, 'texture.type': 'white noise', 'filter.cutoff': 20000 };
+    const one = renderPatch(p, heldNote(45, 1), { seconds: 0.45 });
+    const four = renderPatch(p, chord, { seconds: 0.45 });
+    // four uncorrelated noises: about twice the RMS of one (+6 dB)
+    const ratio = rms(four.left, 0.1 * FS, 0.4 * FS) / rms(one.left, 0.1 * FS, 0.4 * FS);
+    expect(ratio).toBeGreaterThan(1.6);
+    expect(ratio).toBeLessThan(2.5);
+  });
+
+  it('the old hidden white noise loads in the Noise box at the same loudness', () => {
+    const p = { meta: { name: 'n' }, 'osc1.level': 0, 'sub.level': 0, 'amp_env.sustain': 1, 'noise.level': 0.1 };
+    const v = validatePatch(p).patch;
+    expect(v['noise.level']).toBe(0);
+    expect(v['texture.type']).toBe('white noise');
+    expect(v['filter.route_n']).toBe(true);
   });
 
   it('leaves the rest of the patch untouched when off', () => {

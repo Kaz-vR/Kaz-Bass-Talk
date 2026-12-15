@@ -104,6 +104,7 @@ class Voice {
       : fs(fs_), cur(cur_), table(table_), rng(seed), dstMask(dstMask_),
         combL((int)std::ceil((fs_ * OS) / 20)), combR((int)std::ceil((fs_ * OS) / 20)),
         strings{KarplusString((int)std::ceil(fs_ / 15)), KarplusString((int)std::ceil(fs_ / 15))}, subClip(fs_), midClip(fs_) {
+    tex = Texture(seed);
     subRamp = 1 / (0.01 * fs);
     voiceDcL.setHighpass(VOICE_DC_HZ, SQRT1_2, fs);
     voiceDcR.setHighpass(VOICE_DC_HZ, SQRT1_2, fs);
@@ -152,7 +153,13 @@ class Voice {
     tail = 40;
     if (!retrigger) return;
     velocity = clampd(vel, 0, 1);
+    // the hits burst on each new note (harder notes bigger)
+    tex.trigger(vel);
     if (!sounding) {
+      tex.reset();
+      texF.reset();
+      texPos = 1;
+      texPrev[0] = texPrev[1] = texCur[0] = texCur[1] = 0;
       for (auto& o : osc)
         for (int j = 0; j < MAX_UNISON; j++)
           o.phase[j] = j == 0 ? 0 : 0.5 * (rng.next() + 1);
@@ -474,7 +481,34 @@ class Voice {
     while (sInc > 0.45) sInc *= 0.5;
     subInc = sInc;
     subLevel = clampd(cur[P.subLevel] + dst[D_SUB], 0, 1) * SUB_GAIN;
-    noiseLevel = clampd(cur[P.noise] + dst[D_NOISE], 0, 1) * 0.5;
+
+    // The Noise box (Noise Level in the matrix; the mod wheel's noise moves; Breath on the air hit).
+    const double tx = clampd(cur[P.texLevel] + dst[D_TEXTURE] + dst[D_NOISE] + ((int)cur[P.texType] == TEX_BREATH ? dst[D_BREATH] : 0), 0, 1);
+    texGain = tx * tx * TEXTURE_GAIN;
+    if (texGain > 0) {
+      texType = (int)cur[P.texType];
+      texTone = clampd(cur[P.texTone], 0, 1);
+      texDensity = clampd(cur[P.texDensity], 0, 1);
+      const double played = pitch + 12 * cur[P.octave] + 2 * bend;
+      const double texOct = jsRound(cur[P.texOct]) + (cur[P.texKey] > 0.5 ? (played - 60) / 12 : 0) + 6 * dst[D_NOISE_PITCH];
+      texRate = std::pow(2.0, clampd(texOct, -6, 2));
+      tex.puffLen = cur[P.texTail] / 1000;
+      {
+        const SlotKind sk = auxSlot(cur[P.texFType]);
+        double hz = cur[P.texFCut];
+        if (cur[P.texFKey] > 0.5) hz *= std::pow(2.0, (pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12);
+        texF.set(sk.kind, sk.p24, hz, fs);
+      }
+      texSep = cur[P.texDirect] > 0.5 || cur[P.grindNoiseThru] > 0.5;
+      texRouteN = cur[P.routeN] > 0.5 && !texSep;
+      const double pan = cur[P.texPan];
+      texPanOn = pan != 0;
+      if (texPanOn) {
+        const double a = ((pan + 1) * PI) / 4;
+        texPanL = std::cos(a) * SQRT2;
+        texPanR = std::sin(a) * SQRT2;
+      }
+    }
 
     const double drive = clampd(cur[P.drive] + dst[D_DRIVE], 0, 1);
     driveMix = std::fmin(1, drive * 4);
@@ -549,9 +583,11 @@ class Voice {
 
   // ------------------------------------------------------------ audio rate
 
-  /** One stereo sample of this voice (out[0], out[1]) and its clean sub (out[2]). */
+  /** Solo / mute of the noise (the synth's listening aid), set per sample by the synth. */
+  double texMon = 1;
+  /** One stereo sample of this voice (out[0], out[1]), its clean sub (out[2]) and its noise on Direct out / NOISE THRU (out[3], out[4]). */
   void render(double duck, double* out) {
-    double l = 0, r = 0;
+    double l = 0, r = 0, texL = 0, texR = 0;
     ampMod += ampModStep;
     double* os = osOut;
     OscState& o1 = osc[0];
@@ -676,11 +712,42 @@ class Voice {
         byR = r;
         l = r = 0;
       }
-      if (noiseLevel > 0) {
-        double nz = rng.next() * noiseLevel;
-        if (lfN.on) nz = lfN.process(nz, 0);
-        l += nz;
-        r += nz;
+      // The Noise box (OCT: its generator at 2^oct of the sample rate, read back interpolated).
+      double tl = 0, tr = 0;
+      if (texGain > 0) {
+        texPos += texRate;
+        while (texPos >= 1) {
+          texPos -= 1;
+          tex.process(texType, texTone, texDensity, fs, texOut);
+          texPrev[0] = texCur[0];
+          texPrev[1] = texCur[1];
+          texCur[0] = texOut[0];
+          texCur[1] = texOut[1];
+        }
+        const double tf = texPos;
+        tl = texPrev[0] + (texCur[0] - texPrev[0]) * tf;
+        tr = texPrev[1] + (texCur[1] - texPrev[1]) * tf;
+        if (texF.active) {
+          tl = texF.process(tl, 0);
+          tr = texF.process(tr, 1);
+        }
+        if (lfN.on) {
+          tl = lfN.process(tl, 0);
+          tr = lfN.process(tr, 1);
+        }
+        if (texPanOn) {
+          tl *= texPanL;
+          tr *= texPanR;
+        }
+        const double g = texGain * texMon;
+        tl *= g;
+        tr *= g;
+        // N: into this note's drive and filter, at the level it has on its own
+        if (texRouteN) {
+          l += tl * SUB_ROUTE_GAIN;
+          r += tr * SUB_ROUTE_GAIN;
+          tl = tr = 0;
+        }
       }
       const double amp = env * velGain * duck;
       double sub = 0;
@@ -750,11 +817,22 @@ class Voice {
       const double va = amp * ampMod * VOICE_GAIN;
       l *= va;
       r *= va;
+      // The noise off N skips the drive and filter, not the amp envelope.
+      const double ta = amp * ampMod;
+      tl *= ta;
+      tr *= ta;
 
       if (midClip.knee > 0) {
         midClip.process(l, r, MID_CLIP_REF * ampMod * VOICE_GAIN * velGain, clipOut);
         l = clipOut[0];
         r = clipOut[1];
+      }
+      if (texSep) {
+        texL = tl;
+        texR = tr;
+      } else {
+        l += tl;
+        r += tr;
       }
       if (lfAll.on) {
         l = lfAll.process(l, 0);
@@ -780,6 +858,8 @@ class Voice {
       out[1] = r + sub;
       out[2] = 0;
     }
+    out[3] = texL;
+    out[4] = texR;
   }
 
  private:
@@ -973,7 +1053,8 @@ class Voice {
   std::array<double, LFO_COUNT> vibSm{};
   std::array<double, SRC_COUNT> srcMax{};
   Svf12<2> lfAll, lfA, lfB;
-  Svf12<1> lfAllSub, lfS, lfN;
+  Svf12<1> lfAllSub, lfS;
+  Svf12<2> lfN;
 
   OscState osc[2];
   Comb combL, combR;
@@ -994,7 +1075,15 @@ class Voice {
   SlotFilter<2> postCut;
   bool routeA = true, routeB = true, routeS = false, subDirect = true, bypassOn = false;
   Upsampler2x upBL, upBR;
-  double fMix = 1, noiseLevel = 0;
+  double fMix = 1;
+  // The Noise box, per note like the oscillators (voice.ts).
+  Texture tex;
+  SlotFilter<2> texF;
+  double texOut[2] = {}, texPrev[2] = {}, texCur[2] = {};
+  double texPos = 1, texRate = 1, texGain = 0, texTone = 0.4, texDensity = 0.5;
+  int texType = 0;
+  bool texRouteN = true, texSep = false, texPanOn = false;
+  double texPanL = 1, texPanR = 1;
   /** Input level into the 12 dB low-pass, band-pass and high-pass: 1 / (1 + 4 res) (fIn in voice.ts). */
   double fIn = 1;
 

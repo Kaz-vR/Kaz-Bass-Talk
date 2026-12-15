@@ -125,7 +125,7 @@ export const texIsHit = (type: number): boolean => type === TEX_AIR_HIT || (type
 const TEX_BED = [TEX_CRACKLE, TEX_DUST, TEX_RUMBLE, TEX_AIR, TEX_AIR, TEX_TAPE, TEX_STATIC, TEX_CRACKLE, TEX_DUST, TEX_STATIC, TEX_TAPE, TEX_RUMBLE, TEX_WHITE, TEX_WHITE];
 
 /**
- * Texture bed. Grains: crackle (vinyl pops, nothing else), dust (fine grit),
+ * The Noise box's generator (one per voice: the noise plays per note). Grains: crackle (vinyl pops, nothing else), dust (fine grit),
  * static (grainy radio fizz with crackles). Noise: tape hiss, air (a broad
  * breathy band), breath (mouth-like, a puff at each note), wind (gusts),
  * rumble (low and dark, kept above the sub). No pitch and no rhythm in any of
@@ -137,9 +137,16 @@ const TEX_BED = [TEX_CRACKLE, TEX_DUST, TEX_RUMBLE, TEX_AIR, TEX_AIR, TEX_TAPE, 
  * generators, so switching it on doesn't change anything else in the patch.
  */
 export class Texture {
-  private readonly rngL = new Rng(0x7e47c0);
-  private readonly rngR = new Rng(0x51de55);
-  private readonly rngW = new Rng(0x3a11ee);
+  private readonly rngL: InstanceType<typeof Rng_>;
+  private readonly rngR: InstanceType<typeof Rng_>;
+  private readonly rngW: InstanceType<typeof Rng_>;
+
+  /** Each voice has its own (seeded from the voice's), so the notes' noises never play the same samples. */
+  constructor(seed = 0) {
+    this.rngL = new Rng((0x7e47c0 ^ seed) >>> 0 || 1);
+    this.rngR = new Rng((0x51de55 ^ seed) >>> 0 || 1);
+    this.rngW = new Rng((0x3a11ee ^ seed) >>> 0 || 1);
+  }
   private readonly svfL = new Svf();
   private readonly svfR = new Svf();
   private readonly svf2 = new Svf();
@@ -258,14 +265,14 @@ export class Texture {
         break;
       }
       case TEX_WHITE: {
-        // Plain white noise, straight up: the full range at Tone's top; lower Tone darkens it with a
-        // gentle one-pole low-pass (20 kHz down to ~600 Hz). density: narrow (nearly mono) .. wide.
+        // Plain white noise, straight up (no level wander): the full range at Tone's top; lower Tone darkens
+        // it with a gentle one-pole low-pass (20 kHz down to ~600 Hz). density: narrow (mono) .. wide.
         const a = tone >= 0.999 ? 1 : 1 - Math.exp((-2 * Math.PI * Math.min(600 * Math.pow(34, tone), fs * 0.45)) / fs);
         const nl = this.rngL.next(), nr = this.rngR.next(), sp = Math.min(1, density * 1.4);
         this.whiteL += ((nl + (1 - sp) * nr) / (2 - sp) - this.whiteL) * a;
         this.whiteR += ((nr + (1 - sp) * nl) / (2 - sp) - this.whiteR) * a;
-        l = 0.5 * this.whiteL * w;
-        r = 0.5 * this.whiteR * w;
+        l = 0.5 * this.whiteL;
+        r = 0.5 * this.whiteR;
         break;
       }
       case TEX_STATIC: {

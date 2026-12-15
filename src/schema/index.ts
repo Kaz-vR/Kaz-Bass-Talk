@@ -124,6 +124,28 @@ function migratePitchEnv(src: Record<string, unknown>): Record<string, unknown> 
 }
 
 /**
+ * The hidden white noise (`noise.level`, a dial only under "All controls", into each note's filter) became the
+ * Noise box's plain white noise (owner's call, 15 Dec: one noise, per note, on the OSC page, as in Serum): mono
+ * (Density 0), full range (Tone 1), through the note's filter (N), at the same loudness. A patch that already
+ * uses the Noise box keeps whichever of the two is louder (the box plays one type; every type is trimmed to the
+ * same loudness, so the levels compare directly).
+ */
+const NOISE_TO_BOX = 0.5 / Math.sqrt(3) / (0.5 * Math.sqrt(1 / 6) * Math.pow(10, 1.6 / 20) * 0.5 / (0.55 * 0.5 * 1.6));
+function migrateNoise(src: Record<string, unknown>): Record<string, unknown> {
+  const v = Number(src['noise.level']);
+  if (!(v > 0)) return src;
+  const out: Record<string, unknown> = { ...src, 'noise.level': 0 };
+  const level = Math.min(1, Math.sqrt(Math.min(1, v) * NOISE_TO_BOX));
+  if (Number(src['texture.level'] ?? 0) >= level) return out;
+  Object.assign(out, {
+    'texture.type': 'white noise', 'texture.level': level, 'texture.tone': 1, 'texture.density': 0,
+    'texture.octave': 0, 'texture.key': false, 'texture.pan': 0, 'texture.direct': false, 'texture.filter_type': 'off',
+    'filter.route_n': true, 'grind.noise_thru': false,
+  });
+  return out;
+}
+
+/**
  * Older patches gave breath its own dials (chiff, decay, tone, level) and played it inside each
  * voice; now it is one of the Noise strip's beds with the strip's own dials (Level, Tone, Tail).
  */
@@ -364,7 +386,7 @@ function migrateWobOffsets(src: Record<string, unknown>): Record<string, unknown
  */
 export function validatePatch(input: unknown): ValidationResult {
   const issues: ValidationIssue[] = [];
-  const src = migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>))))))))))))));
+  const src = migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>)))))))))))))));
   const rawMeta = src.meta && typeof src.meta === 'object' ? (src.meta as PatchMeta) : undefined;
   const meta: PatchMeta = { ...(rawMeta ?? {}), name: typeof rawMeta?.name === 'string' ? rawMeta.name : 'Untitled' };
   if (!rawMeta) issues.push({ param: 'meta', message: 'missing meta' });

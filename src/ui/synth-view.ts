@@ -2619,9 +2619,8 @@ export class SynthView {
   }
 
   /**
-   * Noise: a texture bed (crackle, dust, rumble, air) or breath (per-note breath noise, its
-   * chiff and a sustained level). The dials follow the type: tone, tail, lo cut and level for a
-   * bed; chiff, decay, tone and level for breath.
+   * Noise: the Noise box's types (beds and hits), played per note like the oscillators, through each
+   * note's amp envelope (and with N its drive and filter).
    */
   private noiseStrip(): HTMLElement {
     // The same four dials and Direct out for every noise type, breath included (owner's call).
@@ -2728,7 +2727,7 @@ export class SynthView {
       this.exclusive('filter.route_s', 'sub.direct', 'S', 'route route-s'),
       this.exclusive('filter.route_n', 'texture.direct', 'N', 'route route-n'),
     );
-    routes.title = 'What goes through the filter, in the order of the sources: oscillator A, oscillator B, sub, noise (a texture bed or breath)';
+    routes.title = 'What goes through the filter, in the order of the sources: oscillator A, oscillator B, sub, noise';
     const drive = this.knob('drive.amount', 'Drive', 'lg', { disabled: () => !this.get('drive.on'), deps: ['drive.on'] });
     // Turning the drive up switches the drive stage on.
     drive.addEventListener('pointerdown', () => { if (!this.get('drive.on')) this.set('drive.on', true); }, true);

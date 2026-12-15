@@ -208,7 +208,7 @@ class Synth {
     const bool fresh = !pick->active();
     assignChannel(*pick, channel);
     pick->start(note, velocity, false, true, ++order);
-    onTrigger(velocity);
+    onTrigger();
     if (fresh) {
       pick->beatPos = beatPos;
       pick->bps = tempo / 60;
@@ -252,8 +252,6 @@ class Synth {
       dcL[i].reset();
       dcR[i].reset();
     }
-    texture.reset();
-    texEnv = 0;
     wobGate = wobGateTarget = 1;
     hcL.reset();
     hcR.reset();
@@ -346,7 +344,7 @@ class Synth {
     const auto& P = PI_();
     const int end = offset + frames;
     double pk = peak;
-    double out[2], vout[3];
+    double out[2], vout[5];
     for (int n = offset; n < end; n++) {
       if (ctrlCount == 0) {
         control();
@@ -376,61 +374,26 @@ class Synth {
 
       double l = 0, r = 0, sub = 0;
       outGain += outGainStep;
-      for (int i = 0; i < MAX_VOICES; i++) {
-        Voice& v = *voices[i];
-        if (v.ampEnv.stage != 0 || v.tail > 0) {
-          v.render(duckGain, vout);
-          l += vout[0];
-          r += vout[1];
-          sub += vout[2];
-        }
-      }
-
       if (texMon != texMonTarget) {
         const double k = 1 / (0.005 * sampleRate);
         texMon += std::fmax(-k, std::fmin(k, texMonTarget - texMon));
       }
+      // the Noise box's part on Direct out / NOISE THRU (each voice's, after its amp)
       double texL = 0, texR = 0;
-      if (texGain > 0 && (anyGate || texEnv > 1e-5)) {
-        texEnv = anyGate ? texEnv + (1 - texEnv) * texAtk : texEnv * texRel;
-        texPos += texRate;
-        while (texPos >= 1) {
-          texPos -= 1;
-          texture.process(texType, texTone, texDensity, sampleRate, out);
-          texPrev[0] = texCur[0];
-          texPrev[1] = texCur[1];
-          texCur[0] = out[0];
-          texCur[1] = out[1];
+      for (int i = 0; i < MAX_VOICES; i++) {
+        Voice& v = *voices[i];
+        if (v.ampEnv.stage != 0 || v.tail > 0) {
+          v.texMon = texMon;
+          v.render(duckGain, vout);
+          l += vout[0];
+          r += vout[1];
+          sub += vout[2];
+          texL += vout[3];
+          texR += vout[4];
         }
-        const double tf = texPos;
-        double tl = texPrev[0] + (texCur[0] - texPrev[0]) * tf, tr = texPrev[1] + (texCur[1] - texPrev[1]) * tf;
-        if (texF.active) {
-          tl = texF.process(tl, 0);
-          tr = texF.process(tr, 1);
-        }
-        if (texRouteN) {
-          const double g = texNG, k = texNK;
-          texNL.process(tl, g, k);
-          texNR.process(tr, g, k);
-          const int m = texNMode;
-          tl = m == 1 ? texNL.bp : m == 2 ? texNL.lp + texNL.hp : texNL.lp;
-          tr = m == 1 ? texNR.bp : m == 2 ? texNR.lp + texNR.hp : texNR.lp;
-        }
-        if (texPanOn) {
-          tl *= texPanL;
-          tr *= texPanR;
-        }
-        const double tg = texGain * texEnv * duckGain * texMon;
-        texL = tl * tg;
-        texR = tr * tg;
-      } else if (!anyGate) {
-        texEnv = 0;
       }
+
       const bool direct = texDirect;
-      if (!direct && !texThru) {
-        l += texL;
-        r += texR;
-      }
       // RUIN → DRIVE → bitcrusher → tape on everything together (Bus.h); the sub waits as long
       const int tp = tapPos;
       taps[0][(size_t)tp] = (float)(0.5 * (l + r));
@@ -640,7 +603,7 @@ class Synth {
     const bool fresh = !v.active();
     assignChannel(v, channel);
     v.start(note, velocity, glide && !(legato && !overlapping), retrigger, ++order);
-    if (retrigger) onTrigger(velocity);
+    if (retrigger) onTrigger();
     if (fresh) {
       v.beatPos = beatPos;
       v.bps = tempo / 60;
@@ -648,9 +611,8 @@ class Synth {
     }
   }
 
-  void onTrigger(double velocity) {
+  void onTrigger() {
     const auto& P = PI_();
-    texture.trigger(velocity);
     bus.noteOn(rng);
     for (int l = 0; l < LFO_COUNT; l++) {
       if (cur[P.lfo[l].retrig] > 0.5) {
@@ -832,7 +794,6 @@ class Synth {
     Voice* lead = voices[0].get();
     leadIdx = 0;
     Voice* lowest = nullptr;
-    bool gateAny = false;
     for (int i = 0; i < MAX_VOICES; i++) {
       Voice& v = *voices[i];
       if (v.order > lead->order) {
@@ -840,7 +801,6 @@ class Synth {
         leadIdx = i;
       }
       if (v.gate) {
-        gateAny = true;
         if (!lowest || v.note < lowest->note) lowest = &v;
       }
       if (v.active() || v.gate) {
@@ -849,7 +809,6 @@ class Synth {
         v.control(src.data(), bend, xdst.data());
       }
     }
-    anyGate = gateAny;
     liveCutoff = lead->active() ? lead->fcNow : 0;
     for (int i = 0; i < 8; i++) {
       const auto& st = bus.grind.stages[i];
@@ -920,43 +879,9 @@ class Synth {
       }
     }
 
-    const double tex = clampd(cur[P.texLevel] + dst[D_TEXTURE] + ((int)cur[P.texType] == TEX_BREATH ? dst[D_BREATH] : 0), 0, 1);
-    texGain = tex * tex * TEXTURE_GAIN;
-    texType = (int)cur[P.texType];
-    texTone = clampd(cur[P.texTone], 0, 1);
-    texDensity = clampd(cur[P.texDensity], 0, 1);
-    const double texOct = jsRound(cur[P.texOct]) + (cur[P.texKey] > 0.5 ? (lead->pitch + 12 * cur[P.octave] + 2 * bend - 60) / 12 : 0) + 6 * dst[D_NOISE_PITCH];
-    texRate = std::pow(2.0, clampd(texOct, -6, 2));
-    texAtk = 1 - std::exp(-1 / (std::fmax(0.03, cur[P.amp[0]] / 3000) * fs));
-    texRel = std::exp(-4.6 / ((cur[P.texTail] / 1000) * fs));
-    texture.puffLen = cur[P.texTail] / 1000;
-    {
-      const SlotKind sk = auxSlot(cur[P.texFType]);
-      double hz = cur[P.texFCut];
-      if (cur[P.texFKey] > 0.5) hz *= std::pow(2.0, (lead->pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12);
-      texF.set(sk.kind, sk.p24, hz, fs);
-    }
-    const bool routeN = cur[P.routeN] > 0.5 && cur[P.texDirect] < 0.5;
-    if (routeN && !texRouteN) {
-      texNL.reset();
-      texNR.reset();
-    }
-    texRouteN = routeN;
-    if (routeN) {
-      texNG = std::tan((PI * std::fmin(lead->fcNow, fs * 0.45)) / fs);
-      texNK = 2 - 1.85 * lead->resNow;
-      const int t = (int)jsRound(cur[P.fType]);
-      texNMode = t == FILTER_BP || t == 2 ? 1 : t == FILTER_NOTCH ? 2 : 0;
-    }
-    const double pan = cur[P.texPan];
-    texPanOn = pan != 0;
-    if (texPanOn) {
-      const double a = ((pan + 1) * PI) / 4;
-      texPanL = std::cos(a) * SQRT2;
-      texPanR = std::sin(a) * SQRT2;
-    }
+    // The Noise box plays per note (Voice.h); here only where its Direct out / NOISE THRU part joins.
     texDirect = cur[P.texDirect] > 0.5;
-    texThru = cur[P.grindNoiseThru] > 0.5;  // RUIN's NOISE THRU: the bed skips the chain and its OTT
+    texThru = cur[P.grindNoiseThru] > 0.5;
     bus.control(cur.data(), lead->dst.data(), beatPos, tempo / 60, (lead->pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12, fs, CONTROL_BLOCK, rng);
     ott.set(cur[P.grindOn] > 0.5 ? cur[P.grindOtt] * cur[P.grindMix] : 0, cur[P.grindLowcut], fs);
 
@@ -1093,21 +1018,7 @@ class Synth {
   Ott ott;
 
   // Texture bed.
-  Texture texture;
-  SlotFilter<2> texF;
-  Svf texNL, texNR;
-  bool texRouteN = false;
-  double texNG = 0.1, texNK = 1.4;
-  int texNMode = 0;
-  bool texPanOn = false;
-  double texPanL = 1, texPanR = 1;
   bool texDirect = false;
-  double texEnv = 0, texGain = 0;
-  int texType = 0;
-  double texTone = 0.4, texDensity = 0.5, texRate = 1, texPos = 1;
-  double texPrev[2] = {}, texCur[2] = {};
-  double texAtk = 0.001, texRel = 0.999;
-  bool anyGate = false;
 
   // FX + output.
   Chorus chorus;

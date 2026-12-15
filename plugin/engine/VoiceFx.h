@@ -129,7 +129,8 @@ inline double texTrim(int type, double tone) {
 class Texture {
  public:
   double puffLen = 0.7;
-  Texture() : rngL(0x7e47c0), rngR(0x51de55), rngW(0x3a11ee) {}
+  // one per voice, seeded from the voice's, so the notes' noises never play the same samples
+  explicit Texture(uint32_t seed = 0) : rngL(0x7e47c0u ^ seed), rngR(0x51de55u ^ seed), rngW(0x3a11eeu ^ seed) {}
   void trigger(double velocity = 1) {
     puffIn = 0;
     puffOut = 1;
@@ -206,8 +207,8 @@ class Texture {
         const double nl = rngL.next(), nr = rngR.next(), sp = std::fmin(1, density * 1.4);
         whiteL += ((nl + (1 - sp) * nr) / (2 - sp) - whiteL) * a;
         whiteR += ((nr + (1 - sp) * nl) / (2 - sp) - whiteR) * a;
-        l = 0.5 * whiteL * w;
-        r = 0.5 * whiteR * w;
+        l = 0.5 * whiteL;  // plain: no level wander
+        r = 0.5 * whiteR;
         break;
       }
       case TEX_STATIC: {

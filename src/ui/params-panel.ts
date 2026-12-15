@@ -57,7 +57,7 @@ const SECTIONS: { id: string; title: string; hint: string; groups: string[] }[] 
   { id: 'tone', title: 'Tone and dirt', hint: 'The fixed chain, left to right: drive → filter → distortion → bitcrusher → tape → mid clip.', groups: ['drive', 'filter', 'dist', 'crush', 'tape', 'clip'] },
   { id: 'shape', title: 'Shape over time', hint: 'Per-note envelopes: volume and the filter sweep (blooms and drops are LFO shapes).', groups: ['amp_env', 'mod_env'] },
   { id: 'movement', title: 'Movement', hint: 'What keeps it alive: six LFOs (wander, bloom, drop, per note and the classic shapes), the other sources and the matrix that routes them.', groups: ['wobble', 'lfo1', 'lfo2', 'lfo3', 'lfo4', 'lfo5', 'lfo6', 'other', 'mod'] },
-  { id: 'space', title: 'Space and finish', hint: 'After the voices, in order: the texture bed, effects (chorus → flanger → phaser → delay → reverb, each above its own low cut) and EQ.', groups: ['texture', 'fx', 'eq'] },
+  { id: 'space', title: 'Space and finish', hint: 'After the voices, in order: effects (chorus → flanger → phaser → delay → reverb, each above its own low cut) and EQ.', groups: ['texture', 'fx', 'eq'] },
   { id: 'out', title: 'Output', hint: 'Final level. The limiter and the mono low end are always on.', groups: ['output'] },
 ];
 const FOLD_KEY = 'lowtalk.folded-sections';
@@ -180,6 +180,8 @@ export class ParamsPanel {
     for (const p of params) {
       // No hidden octave: a sound's register shows on the oscillators and the sub.
       if (p.id === 'voice.octave') continue;
+      // The hidden white noise moved into the Noise box (validatePatch); its old dial does nothing.
+      if (p.id === 'noise.level') continue;
       if (!groups.has(p.group)) groups.set(p.group, []);
       groups.get(p.group)!.push(p);
     }
