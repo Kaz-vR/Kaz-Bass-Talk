@@ -27,14 +27,23 @@ const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
 const UNIT = 12;
 /** the text of the boxes (owner's font lab, 15 Dec): family, size in px, weight, letter-spacing in px */
 const INTER = "'LT Inter', Inter, sans-serif", SPACE = "'LT Space', sans-serif";
-const OSC_TEXT = {
-  title: { fam: INTER, size: 16.44, w: 700, ls: 0.3 },
-  sel: { fam: SPACE, size: 14, w: 700, ls: 0.3 },
-  cl: { fam: INTER, size: 9.9, w: 600, ls: 0.7 },
-  cv: { fam: INTER, size: 10.02, w: 600, ls: 0.7 },
-  kl: { fam: INTER, size: 9.2, w: 600, ls: 0.7 },
-  uni: { fam: INTER, size: 14, w: 600, ls: 0 },
+const OSC_TEXT: Record<'title' | 'sel' | 'cl' | 'cv' | 'kl' | 'uni', { fam: string; size: number; w: number; ls: number; col: string; coloff?: string }> = {
+  title: { fam: INTER, size: 16.44, w: 700, ls: 0.3, col: '#f20000' },
+  sel: { fam: SPACE, size: 14, w: 700, ls: 0.3, col: '#ffffff' },
+  cl: { fam: INTER, size: 9.9, w: 600, ls: 0.7, col: '#8a8a8a' },
+  cv: { fam: INTER, size: 10.02, w: 600, ls: 0.7, col: '#ffffff' },
+  kl: { fam: INTER, size: 9.2, w: 600, ls: 0.7, col: '#d8d8d8', coloff: '#848484' },
+  uni: { fam: INTER, size: 14, w: 600, ls: 0, col: '#ffffff' },
 };
+const OSC_TEXT_DEFAULT = JSON.parse(JSON.stringify(OSC_TEXT)) as typeof OSC_TEXT;
+/** dev hook for the prototype's font lab tuner: it hands over new values as an event, every box re-places its text */
+if (typeof window !== 'undefined') {
+  (window as unknown as { ruinOscText: unknown }).ruinOscText = { defaults: OSC_TEXT_DEFAULT, current: OSC_TEXT };
+  window.addEventListener('ruin:osc-text', (e) => {
+    const v = (e as CustomEvent<Partial<typeof OSC_TEXT>>).detail ?? {};
+    for (const k of Object.keys(OSC_TEXT) as (keyof typeof OSC_TEXT)[]) if (v[k]) Object.assign(OSC_TEXT[k], v[k]);
+  });
+}
 const U = UNIT * GRID_SCALE;
 const GUTTER = 0.5 * U;
 const BOX_W = 27 * U, BOX_H = 19 * U;
@@ -547,6 +556,18 @@ export class OscGrid {
       const a = t.getBoundingClientRect(), b = sp.getBoundingClientRect(), k = ruler.getBoundingClientRect().height / 100 || 1; t.remove(); ruler.remove();
       return Math.floor(Math.round(((boxH - a.height / k) / 2 + (b.bottom - a.top) / k) * 100) / 100);   // the select snaps it down to a whole pixel
     };
+    /** a colour from the font lab, only where it differs from the synth's own (the rest keeps its stylesheet, dim states included) */
+    const mine = new WeakSet<HTMLElement>();
+    const tint = (el: HTMLElement, c: string, def: string): void => {
+      if (c.toLowerCase() !== def.toLowerCase()) { imp0(el, 'color', c); mine.add(el); }
+      else if (mine.has(el)) { el.style.removeProperty('color'); mine.delete(el); }
+    };
+    const imp0 = (el: HTMLElement, k: string, v: string): void => el.style.setProperty(k, v, 'important');
+    const dimOf = new WeakMap<HTMLElement, boolean>();
+    const isDim = (el: HTMLElement): boolean => {
+      if (!mine.has(el)) { const m = /\d+/g, n = (getComputedStyle(el).color.match(m) ?? ['255']).map(Number); dimOf.set(el, Math.max(n[0], n[1], n[2]) < 175); }
+      return dimOf.get(el) ?? false;
+    };
     const textOf = (el: HTMLElement): string => {
       const t = el instanceof HTMLSelectElement ? el.selectedOptions[0]?.textContent ?? '' : el.textContent ?? '';
       return getComputedStyle(el).textTransform === 'uppercase' ? t.trim().toUpperCase() : t.trim();
@@ -604,13 +625,13 @@ export class OscGrid {
       let dvd: HTMLElement | null = null;
       if (sn) { dvd = document.createElement('div'); dvd.className = 'gk-dvd'; head.append(dvd); this.undo.push(() => dvd?.remove()); }
       const headFit = (): void => {
-        const T = OSC_TEXT, t = line(ttl, { fam: T.title.fam, w: T.title.w, fs: T.title.size, ls: T.title.ls, x: 3 * u, base: ROW1_BASE });
+        const T = OSC_TEXT, D0 = OSC_TEXT_DEFAULT; tint(ttl, T.title.col, D0.title.col); const t = line(ttl, { fam: T.title.fam, w: T.title.w, fs: T.title.size, ls: T.title.ls, x: 3 * u, base: ROW1_BASE });
         if (selWrap && sn && dvd) {
           const dx = t.inkR + 0.5 * u;
           Object.assign(dvd.style, { position: 'absolute', left: `${dx - cl}px`, top: `${T0 - ct}px`, width: '1px', height: `${u}px`, background: '#373737', pointerEvents: 'none' });
           imp(selWrap, 'overflow', 'visible'); imp(selWrap, 'border-radius', '0'); imp(selWrap, 'padding', '0');
           imp(sn, 'padding', '0'); imp(sn, 'text-indent', '0'); imp(sn, 'border-radius', '0'); imp(sn, 'overflow', 'visible'); imp(sn, 'text-overflow', 'clip'); imp(sn, 'height', `${u}px`); imp(sn, 'width', '100%'); imp(sn, 'text-align', 'left'); imp(sn, 'margin', '0');
-          const txt = line(sn, { fam: T.sel.fam, w: T.sel.w, fs: T.sel.size, ls: T.sel.ls, x: dx + 1 + 0.5 * u, base: ROW1_BASE });
+          tint(sn, T.sel.col, D0.sel.col); const txt = line(sn, { fam: T.sel.fam, w: T.sel.w, fs: T.sel.size, ls: T.sel.ls, x: dx + 1 + 0.5 * u, base: ROW1_BASE });
           // line() put the select itself; the wrapper takes its place and the arrow goes half a unit after the ink
           const left = parseFloat(sn.style.left) + cl, w = txt.inkR + 0.5 * u + 6.3 - left;
           const topY = parseFloat(sn.style.top) + ct;   // where line() put the select: its text baseline sits on the grid line
@@ -631,12 +652,13 @@ export class OscGrid {
         if (!cs.length) return;
         // the container is only an anchor on the box's corner; each chip is placed by the ink of its label
         for (const [k2, v2] of [['position', 'absolute'], ['left', `${-cl}px`], ['top', `${-ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none']]) imp(chips, k2, v2);
-        const T2 = OSC_TEXT, LS = T2.cl.ls, LFS = T2.cl.size, VFS = T2.cv.size, VLS = T2.cv.ls;
+        const T2 = OSC_TEXT, D2 = OSC_TEXT_DEFAULT, LS = T2.cl.ls, LFS = T2.cl.size, VFS = T2.cv.size, VLS = T2.cv.ls;
         const items = cs.map((c) => ({ c, l: q('.chip-label', c), v: q('.chip-val', c) }));
         for (const it of items) {
           imp(it.l, 'font-family', T2.cl.fam); imp(it.l, 'font-weight', String(T2.cl.w)); imp(it.l, 'font-size', `${LFS}px`); imp(it.l, 'letter-spacing', `${LS}px`); imp(it.l, 'line-height', '1'); imp(it.l, 'margin', '0'); imp(it.l, 'padding', '0');
           imp(it.v, 'font-family', T2.cv.fam); imp(it.v, 'font-weight', String(T2.cv.w)); imp(it.v, 'font-size', `${VFS}px`); imp(it.v, 'letter-spacing', `${VLS}px`); imp(it.v, 'line-height', '1'); imp(it.v, 'margin', '0'); imp(it.v, 'padding', '0');
         }
+        for (const it of items) { tint(it.l, T2.cl.col, D2.cl.col); tint(it.v, T2.cv.col, D2.cv.col); }
         const ms = items.map((it) => ({ l: measure(it.l, textOf(it.l), LFS, LS), v: measure(it.v, textOf(it.v), VFS, VLS) }));
         const capTop = baselineOf(p, T2.cl.fam, String(T2.cl.w), LFS, LS, LFS) - ms[0].l.cap;   // the cap top below the top of the label's line box
         // from the right: the last label's ink on the grid's right edge, the ink of each label one unit from the next
@@ -658,6 +680,8 @@ export class OscGrid {
       const kLabel = (lab: HTMLElement, col: number): void => {
         line(lab, { fam: OSC_TEXT.kl.fam, w: OSC_TEXT.kl.w, fs: OSC_TEXT.kl.size, ls: OSC_TEXT.kl.ls, x: 0, base: GRID_BOTTOM, center: [colX(col), colX(col) + 4 * u] });
         imp(lab, 'padding', '0');
+        const kc = isDim(lab) ? (OSC_TEXT.kl.coloff ?? OSC_TEXT.kl.col) : OSC_TEXT.kl.col, kd = isDim(lab) ? (OSC_TEXT_DEFAULT.kl.coloff ?? OSC_TEXT_DEFAULT.kl.col) : OSC_TEXT_DEFAULT.kl.col;
+        tint(lab, kc, kd);
       };
       const labFits: (() => void)[] = [];
       const knobCol = (kk: HTMLElement, col: number): void => {
@@ -676,6 +700,11 @@ export class OscGrid {
         if (host.matches('.envn, .uni-dial') && chip.matches('.envn-val, .chip-val')) { imp(chip, 'font-family', OSC_TEXT.uni.fam); imp(chip, 'font-size', `${OSC_TEXT.uni.size}px`); imp(chip, 'font-weight', String(OSC_TEXT.uni.w)); imp(chip, 'letter-spacing', `${OSC_TEXT.uni.ls}px`); }
         for (const [kk, vv] of [['display', 'flex'], ['align-items', 'center'], ['justify-content', 'center'], ['padding', '0'], ['margin', '0'], ['box-sizing', 'border-box']]) imp(chip, kk, vv);
         imp(chip, 'position', 'absolute'); imp(chip, 'left', '0px'); imp(chip, 'top', '0px'); imp(chip, 'width', `${4 * u}px`); imp(chip, 'height', `${4 * u}px`);
+        const numFit = (): void => {
+          const U2 = OSC_TEXT.uni;
+          for (const nv of new Set([...qa('.chip-val, .envn-val', host), chip])) { imp(nv, 'font-family', U2.fam); imp(nv, 'font-size', `${U2.size}px`); imp(nv, 'font-weight', String(U2.w)); imp(nv, 'letter-spacing', `${U2.ls}px`); tint(nv, U2.col, OSC_TEXT_DEFAULT.uni.col); }
+        };
+        labFits.push(numFit);
         // the label out of the block and onto the box itself, so its position is the box's
         const home = lab.parentElement, next = lab.nextSibling;
         p.appendChild(lab); this.undo.push(() => { home?.insertBefore(lab, next); });
@@ -724,6 +753,8 @@ export class OscGrid {
       fits.push(...[refit]);
       const sel2 = sn; if (sel2) { const mo = new MutationObserver(refit); mo.observe(sel2, { childList: true, subtree: true }); sel2.addEventListener('change', refit); this.undo.push(() => { mo.disconnect(); sel2.removeEventListener('change', refit); }); }
     }
+    const onText = (): void => { for (const f of fits) f(); };
+    window.addEventListener('ruin:osc-text', onText); this.undo.push(() => window.removeEventListener('ruin:osc-text', onText));
     void document.fonts?.ready.then(() => { if (this.active || true) for (const f of fits) f(); });
   }
 
