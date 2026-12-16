@@ -138,10 +138,11 @@ const NEW_LOOK = `
 /* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
    (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
 .v2.v2.v2.v2 .osc-page > .c, .v2.v2.v2.v2 .v2-bottom, .v2.v2.v2.v2 .kb-strip {
-  background: linear-gradient(180deg, #131313 0%, #111111 100%) !important;
+  background: linear-gradient(180deg, var(--t-panel-a, #131313) 0%, var(--t-panel-b, #111111) 100%) !important;
   border: 1px solid #1e1e1e !important; border-top-color: #1c1c1c !important;
   border-radius: 5px !important;
   box-shadow: 0 2px 2px -1px rgba(0,0,0,0.75) !important; }
+.v2.v2.v2.v2 .v2-bottom { background: linear-gradient(180deg, var(--t-strip-a, #131313) 0%, var(--t-strip-b, #111111) 100%) !important; } /* (the colour tuner's boxes and strips) */
 .v2.v2.v2.v2 .kb-strip { background: linear-gradient(180deg, rgba(0,0,0,0.42) 0, rgba(0,0,0,0.3) 4px, rgba(0,0,0,0.27) 9px, rgba(0,0,0,0.12) 14px, rgba(0,0,0,0) 19px), #141414 !important;
   border-top-color: #080808 !important; border-bottom-color: #181818 !important; border-right-color: #111111 !important; }
 /* the keys: black keys with a lit left bevel, a dark line and a faint bevel on the right, a shadow cast right and down */
