@@ -5861,6 +5861,13 @@ export class SynthView {
     });
     gcv.title = 'Drag the ball: sideways = where (a filter: Freq; a drive: its band), up / down = how wide (a filter: how far it moves, H Range; a drive: its band). Double-click: a filter stands still, a drive takes the whole sound.';
 
+    // off is grey (as every box): RUIN switched off greys its own boxes, the open part's box greys when that part is off
+    const offLook = () => {
+      const on = !!this.get('grind.on');
+      strip.classList.toggle('is-off', !on);
+      right.classList.toggle('is-off', !on);
+      graphBox.classList.toggle('is-off', !on || (slotOf(this.ruinSel) >= 0 && !partOn(this.ruinSel)));
+    };
     // select a node: its box lit, its controls shown
     this.ruinSelect = (k: number) => {
       // a part that isn't in the chain can't be open: the first one that is, or nothing (an empty chain)
@@ -5871,6 +5878,7 @@ export class SynthView {
       sets.forEach((el, j) => { el.style.display = j === k && inChain ? '' : 'none'; });
       emptyHint.style.display = inChain ? 'none' : '';
       page.style.setProperty('--knob-accent', COLVAR(k));
+      offLook();
       drawGraph();
     };
     this.ruinFrame = () => {
@@ -5880,6 +5888,7 @@ export class SynthView {
     };
     this.grindLiveDraws.push(drawGraph);
     this.watch(['grind.on', ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => GRIND_KEYS.map((key) => `grind${n}.${key}`))], () => {
+      offLook();
       drawGraph();
       for (const d of nodeDraws) d(this.ruinTaps);
     });

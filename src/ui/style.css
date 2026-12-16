@@ -1950,3 +1950,15 @@ html.in-plugin .v2 .zoom { display: none; }
 /* box text colours (owner, 16 Dec): what you click or read the value of is white, every label is the same grey, on or off */
 .v2.v2.v2.v2 [class*="box-"] .chip-val, .v2.v2.v2.v2 [class*="box-"] .envn-val { color: #fff !important; }
 .v2.v2.v2.v2.v2.v2.v2 [class*="box-"] .lbl, .v2.v2.v2.v2.v2.v2.v2 [class*="box-"] .led.route, .v2.v2.v2.v2.v2.v2.v2 [class*="box-"] .led.route.on { color: #a0a0a0 !important; }
+
+/* Off is grey, everywhere (owner's call, 16 Dec, from the FX tab): a switched-off box keeps its on/off button and its
+   (grey) title; everything else in it is dimmed and greyed. Dimmed at the box's top layer: its children, and inside
+   the grid's see-through (display: contents) wrappers their children, so nothing is dimmed twice. */
+.v2.v2.v2.v2 :is(.c.is-off, .gr-stage.chain-off, .gr-node.is-off) :is(.c.is-off > *, .gr-stage.chain-off > *, .gr-node.is-off > *, .gk-contents > *, .gr-set > *, .gr-print > *, .ob-head > *, .gr-node-head > *):not(.gk-contents, .gr-set, .gr-print, .ob-head, .gr-node-head, .gr-node-cv-wrap, .gr-node-name, .power, .gk-rpw, .ob-bar, .c-title, .rocker, .k-val, .ob-bloom) { opacity: 0.45; filter: grayscale(1); }
+/* its title grey (the box's own colour gone) */
+.v2.v2.v2.v2 :is(.c.is-off, .gr-stage.chain-off) .ob-head > .c-title, .v2.v2.v2.v2 .c.is-off > .c-head .c-title, .v2.v2.v2.v2 .gr-node.is-off .gr-node-name { color: #76767c !important; text-shadow: none !important; }
+/* the older per-page dimming inside a box gives way to it (else twice as dark) */
+.v2.v2.v2.v2 .lfo5-settings.is-off :is(.lfo5-knobs, .lfo5-shift, .lfo5-targets, .lfo5-bottom),
+.v2.v2.v2.v2 .lfo5-main.is-off .lfo5-rate,
+.v2.v2.v2.v2 .c.is-off :is(.st-knobs, .st-print, .gr-drive-row) { opacity: 1; filter: none; }
+.v2.v2.v2.v2 .gr-node.is-off .gr-node-cv { filter: grayscale(1); }
