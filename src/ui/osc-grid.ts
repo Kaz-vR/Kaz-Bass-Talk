@@ -48,7 +48,10 @@ if (typeof window !== 'undefined') {
 }
 const U = UNIT * GRID_SCALE;
 const GUTTER = 0.5 * U;
-const BOX_W = 27 * U, BOX_H = 19 * U;
+/** the padding inside every box, in units (the grid inside stays 24 x 16); a dev preview can try another */
+const PAD = ((): number => { try { const v = parseFloat(localStorage.getItem('ruin-osc-pad') ?? ''); return Number.isFinite(v) ? v : 1.5; } catch { return 1.5; } })();
+const PSH = PAD - 1.5;
+const BOX_W = (24 + 2 * PAD) * U, BOX_H = (16 + 2 * PAD) * U;
 const OLD_REGION_W = 1470 * F, OLD_ROWS_BOTTOM = 644 * F;
 const REGION_W = 4 * BOX_W + 3 * GUTTER;
 /** how much wider and taller the canvas got than the Grid Kid layout */
@@ -66,7 +69,7 @@ const grow = (r: Rect, dx: number, dy: number, dw: number, dh: number): Rect => 
 const BOX: Record<number, Rect> = {
   5: grow(gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 0, 0, 0, DH), 6: grow(gr(107, 0, 1470, 95), 0, 0, DW, 0), 9: grow(gr(1577 + WOOD_GAP, 0, WOOD_W, 907), DW, 0, 0, DH),
   11: cell(0, 0), 12: cell(1, 0), 13: cell(2, 0), 14: cell(3, 0),
-  15: cell(0, 1), 17: cell(1, 1), 37: cell(2, 1), 38: [cell(2, 1)[0] + 1.5 * U, cell(2, 1)[1] + 1.5 * U, 24 * U, 16 * U], 39: cell(3, 1),
+  15: cell(0, 1), 17: cell(1, 1), 37: cell(2, 1), 38: [cell(2, 1)[0] + PAD * U, cell(2, 1)[1] + PAD * U, 24 * U, 16 * U], 39: cell(3, 1),
   40: grow(gr(107, 652, 1470, 53), 0, DH, DW, 0), 42: grow(gr(107, 713, 1470, 194), 0, DH, DW, 0), 43: grow(gr(107, 713, 223, 194), 0, DH, 0, 0),
   44: grow(gr(340, 723, 1227, 174), 0, DH, DW, 0),
 };
@@ -582,18 +585,18 @@ export class OscGrid {
       const p = panels[k];
       for (const side of ['left', 'right', 'top', 'bottom']) imp(p, `border-${side}-width`, '1px');
       const [bx, by] = [BOX[PANELS[k]][0], BOX[PANELS[k]][1]];
-      Object.assign(p.style, { position: 'absolute', left: `${Math.round(d(bx))}px`, top: `${Math.round(d(by))}px`, width: `${27 * u}px`, height: `${19 * u}px`, boxSizing: 'border-box', overflow: 'visible' });
+      Object.assign(p.style, { position: 'absolute', left: `${Math.round(d(bx))}px`, top: `${Math.round(d(by))}px`, width: `${(24 + 2 * PAD) * u}px`, height: `${(16 + 2 * PAD) * u}px`, boxSizing: 'border-box', overflow: 'visible' });
       const cl = p.clientLeft, ct = p.clientTop;
       /** a box in units from the box's top-left corner (outer edge) */
       const pos = (el: HTMLElement, x: number, y: number, w: number | null, h: number | null): void => {
         imp(el, 'position', 'absolute'); imp(el, 'margin', '0'); imp(el, 'box-sizing', 'border-box'); imp(el, 'right', 'auto'); imp(el, 'bottom', 'auto');
-        imp(el, 'translate', 'none'); imp(el, 'transform', 'none'); imp(el, 'left', `${x * u - cl}px`); imp(el, 'top', `${y * u - ct}px`);
+        imp(el, 'translate', 'none'); imp(el, 'transform', 'none'); imp(el, 'left', `${(x + PSH) * u - cl}px`); imp(el, 'top', `${(y + PSH) * u - ct}px`);
         if (w != null) imp(el, 'width', `${w * u}px`);
         if (h != null) imp(el, 'height', `${h * u}px`);
       };
       const px = (el: HTMLElement, x: number, y: number, w: number | null, h: number | null): void => { // same, in px
         imp(el, 'position', 'absolute'); imp(el, 'margin', '0'); imp(el, 'box-sizing', 'border-box'); imp(el, 'right', 'auto'); imp(el, 'bottom', 'auto');
-        imp(el, 'translate', 'none'); imp(el, 'transform', 'none'); imp(el, 'left', `${x - cl}px`); imp(el, 'top', `${y - ct}px`);
+        imp(el, 'translate', 'none'); imp(el, 'transform', 'none'); imp(el, 'left', `${x + PSH * u - cl}px`); imp(el, 'top', `${y + PSH * u - ct}px`);
         if (w != null) imp(el, 'width', `${w}px`);
         if (h != null) imp(el, 'height', `${h}px`);
       };
@@ -615,14 +618,14 @@ export class OscGrid {
         const base = o.mid != null ? o.mid + m.cap / 2 : o.base;   // mid: the middle of the capitals on that line
         px(el, x, base - bl, null, u);
         // text snaps to whole layout pixels with left / top: the whole part there, the rest as a translate
-        { const X = x - cl, Y = base - bl - ct, X0 = Math.round(X), Y0 = Math.round(Y); imp(el, 'left', `${X0}px`); imp(el, 'top', `${Y0}px`); imp(el, 'translate', `${X - X0}px ${Y - Y0}px`); }
+        { const X = x + PSH * u - cl, Y = base - bl + PSH * u - ct, X0 = Math.round(X), Y0 = Math.round(Y); imp(el, 'left', `${X0}px`); imp(el, 'top', `${Y0}px`); imp(el, 'translate', `${X - X0}px ${Y - Y0}px`); }
         imp(el, 'display', 'block'); imp(el, 'white-space', 'nowrap'); imp(el, 'width', 'auto'); imp(el, 'padding', '0'); imp(el, 'text-align', 'left');
         return { inkL: x + m.lsb, inkR: x + m.lsb + inkW, fs };
       };
       const T0 = 1.5 * u, ROW1_BASE = 2.5 * u, GRID_BOTTOM = 17.5 * u, RIGHT = 25.5 * u;
       const colX = (c: number): number => (1.5 + 5 * c) * u;
       // --- the scope: no header, no padding, the picture fills the box
-      if (k === 'scope') { const g = q('.scope-glass', p); pos(g, 0.75, 0.75, 25.5, 17.5); /* the scope has no padding: the screen fills the box with the thin border it had before */ const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } continue; }
+      if (k === 'scope') { const g = q('.scope-glass', p); pos(g, 0.75 - PSH, 0.75 - PSH, 25.5 + 2 * PSH, 17.5 + 2 * PSH); /* the scope has no padding: the screen fills the box with the thin border it had before */ const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } continue; }
       // --- row 1: power, title, divider, dropdown + arrow
       const head = q('.ob-head', p);
       const pw = qo('.ob-head > .power, .ob-head > .ob-bar', p);
@@ -635,13 +638,13 @@ export class OscGrid {
         const T = OSC_TEXT, D0 = OSC_TEXT_DEFAULT; tint(ttl, T.title.col, D0.title.col); const t = line(ttl, { fam: T.title.fam, w: T.title.w, fs: T.title.size, ls: T.title.ls, x: 3 * u, base: ROW1_BASE, mid: T0 + u / 2 });
         if (selWrap && sn && dvd) {
           const dx = t.inkR + 0.5 * u;
-          Object.assign(dvd.style, { position: 'absolute', left: `${dx - cl}px`, top: `${T0 - ct}px`, width: '1px', height: `${u}px`, background: '#373737', pointerEvents: 'none' });
+          Object.assign(dvd.style, { position: 'absolute', left: `${dx + PSH * u - cl}px`, top: `${T0 + PSH * u - ct}px`, width: '1px', height: `${u}px`, background: '#373737', pointerEvents: 'none' });
           imp(selWrap, 'overflow', 'visible'); imp(selWrap, 'border-radius', '0'); imp(selWrap, 'padding', '0');
           imp(sn, 'padding', '0'); imp(sn, 'text-indent', '0'); imp(sn, 'border-radius', '0'); imp(sn, 'overflow', 'visible'); imp(sn, 'text-overflow', 'clip'); imp(sn, 'height', `${u}px`); imp(sn, 'width', '100%'); imp(sn, 'text-align', 'left'); imp(sn, 'margin', '0');
           tint(sn, T.sel.col, D0.sel.col); const txt = line(sn, { fam: T.sel.fam, w: T.sel.w, fs: T.sel.size, ls: T.sel.ls, x: dx + 1 + 0.5 * u, base: ROW1_BASE, mid: T0 + u / 2 });
           // line() put the select itself; the wrapper takes its place and the arrow goes half a unit after the ink
-          const left = parseFloat(sn.style.left) + cl, w = txt.inkR + 0.5 * u + 6.3 - left;
-          const topY = parseFloat(sn.style.top) + ct;   // where line() put the select: its text baseline sits on the grid line
+          const left = parseFloat(sn.style.left) + cl - PSH * u, w = txt.inkR + 0.5 * u + 6.3 - left;
+          const topY = parseFloat(sn.style.top) + ct - PSH * u;   // where line() put the select: its text baseline sits on the grid line
           px(selWrap, left, topY, w, u); imp(selWrap, 'display', 'block');
           imp(sn, 'left', '0px'); imp(sn, 'top', '0px'); imp(sn, 'position', 'absolute'); imp(sn, 'width', `${w}px`);
           // the text keeps the ink left on the grid: the select's own left is the wrapper's left
@@ -658,7 +661,7 @@ export class OscGrid {
         const cs = qa('.chip', chips);
         if (!cs.length) return;
         // the container is only an anchor on the box's corner; each chip is placed by the ink of its label
-        for (const [k2, v2] of [['position', 'absolute'], ['left', `${-cl}px`], ['top', `${-ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none']]) imp(chips, k2, v2);
+        for (const [k2, v2] of [['position', 'absolute'], ['left', `${PSH * u - cl}px`], ['top', `${PSH * u - ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none']]) imp(chips, k2, v2);
         const T2 = OSC_TEXT, D2 = OSC_TEXT_DEFAULT, LS = T2.cl.ls, LFS = T2.cl.size, VFS = T2.cv.size, VLS = T2.cv.ls;
         const items = cs.map((c) => ({ c, l: q('.chip-label', c), v: q('.chip-val', c) }));
         for (const it of items) {
@@ -745,7 +748,7 @@ export class OscGrid {
           this.ac(btn, 'gk-led');
           Object.assign(btn.style, { position: 'absolute', width: 'auto', height: 'auto', margin: '0', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', translate: 'none' });
           const w = btn.offsetWidth, h = btn.offsetHeight;
-          btn.style.left = `${(right ? cx - w : leftEdge ? cx : cx - w / 2) - cl}px`; btn.style.top = `${cy - h / 2 - ct}px`;
+          btn.style.left = `${(right ? cx - w : leftEdge ? cx : cx - w / 2) + PSH * u - cl}px`; btn.style.top = `${cy - h / 2 + PSH * u - ct}px`;
         };
         if (k === 'flt') {
           at(qo('.key-led', p), RIGHT, T0 + u / 2, true);
