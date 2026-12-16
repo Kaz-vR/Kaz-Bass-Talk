@@ -681,6 +681,14 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       g.beginPath();
       g.arc(cx, cy, br - 0.55, 0, 2 * Math.PI);
       g.stroke();
+      // the cap darkens towards its rim (owner's pick, 16 Dec: option 3), so the coloured ring reads against it
+      if (!small) {
+        const dkEdge = g.createRadialGradient(cx, cy, br * 0.55, cx, cy, br);
+        dkEdge.addColorStop(0, 'rgba(0,0,0,0)');
+        dkEdge.addColorStop(0.6, 'rgba(0,0,0,0.125)');
+        dkEdge.addColorStop(1, 'rgba(0,0,0,0.5)');
+        circle(br, dkEdge);
+      }
       // the pointer: a rim of the deep colour, then the tone
       g.lineCap = 'round';
       const p0 = br * (small ? 0.25 : 0.2), p1 = br * (small ? 0.85 : 0.93), ca = Math.cos(av), sa = Math.sin(av);
