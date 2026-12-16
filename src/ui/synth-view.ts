@@ -1713,15 +1713,27 @@ export class SynthView {
     requestAnimationFrame(draw);
   }
 
+  /** When the output last went over 0 dB (ms), for the red hold. */
+  private clipAt = -1e9;
+  private clipHot = 0;
+
   private drawMeter(level: number): void {
     const g = this.meterG;
     if (!g) return;
-    const H = 22, N = 14;
+    // 14 bars: 12 for -48 … 0 dB (4 dB each), the last two the red zone over 0 dB (owner's call, 16 Dec: over 0 the
+    // output distorts, so it shows red): > 0 dB and > +3 dB, held lit for a second so a short clip is still seen
+    const H = 22, N = 14, CLEAN = 12;
     g.clearRect(0, 0, N * 6, H);
     const d = 20 * Math.log10(level + 1e-6);
-    const lit = Math.round(Math.max(0, Math.min(1, (d + 48) / 48)) * N);
+    const now = performance.now();
+    if (d > 0) {
+      this.clipAt = now;
+      this.clipHot = Math.max(d > 3 ? 2 : 1, now - this.clipAt < 1000 ? this.clipHot : 0);
+    } else if (now - this.clipAt > 1000) this.clipHot = 0;
+    const lit = Math.round(Math.max(0, Math.min(1, (d + 48) / 48)) * CLEAN);
     for (let i = 0; i < N; i++) {
-      g.fillStyle = i < lit ? `rgba(236,236,240,${0.45 + i * 0.04})` : 'rgba(255,255,255,0.07)';
+      if (i < CLEAN) g.fillStyle = i < lit ? `rgba(236,236,240,${0.45 + i * 0.04})` : 'rgba(255,255,255,0.07)';
+      else g.fillStyle = i - CLEAN < this.clipHot ? '#ff2a14' : 'rgba(255,60,40,0.16)';
       g.fillRect(i * 6, 0, 3, H);
     }
   }

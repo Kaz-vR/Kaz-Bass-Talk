@@ -1028,7 +1028,9 @@ export class OscGrid {
       // RUIN-1 capitals to the baseline of SYNTHESIZER (Inter: caps start .137 em under the line box, baseline .864 em)
       const logo = q('.v2-logo', top), brand = q('.v2-brand', top), nm = q('.brand-name', brand), sb = q('.brand-sub', brand);
       brand.style.transform = 'none';
-      for (const e of [nm, sb]) e.style.setProperty('font-size', `${parseFloat(getComputedStyle(e).fontSize) * 0.88}px`, 'important');
+      // (x 1.0724, owner's call, 16 Dec: back to the size before the page moved to the unit grid, which drew it 7 % smaller;
+      // the logo follows, its height taken from the name and sub below)
+      for (const e of [nm, sb]) e.style.setProperty('font-size', `${parseFloat(getComputedStyle(e).fontSize) * 0.88 * 1.0724}px`, 'important');
       nat(brand, r6[0] + 200, cy - 7.8, org);
       const px = (el: HTMLElement, prop: string): number => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
       const visN = nm.getBoundingClientRect().width - px(nm, 'letter-spacing') * S;
