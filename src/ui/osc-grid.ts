@@ -32,7 +32,7 @@ const OSC_TEXT: Record<'title' | 'sel' | 'cl' | 'cv' | 'kl' | 'uni', { fam: stri
   sel: { fam: INTER, size: 12, w: 400, ls: 0.8, col: '#ffffff' },
   cl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#a0a0a0' },
   cv: { fam: INTER, size: 11, w: 600, ls: 0.5, col: '#ffffff' },
-  kl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#a0a0a0', coloff: '#5e5e5e' },
+  kl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#a0a0a0', coloff: '#a0a0a0' },
   uni: { fam: INTER, size: 14, w: 600, ls: 0, col: '#ffffff' },
 };
 const OSC_TEXT_DEFAULT = JSON.parse(JSON.stringify(OSC_TEXT)) as typeof OSC_TEXT;
