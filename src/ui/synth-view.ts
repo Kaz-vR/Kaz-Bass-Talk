@@ -4278,32 +4278,27 @@ export class SynthView {
   }
 
   /**
-   * HYPER / DIMENSION's print: Unison copies of the wave, pulled apart by Detune, their bend by Rate, as bright as Mix;
-   * DIMENSION a faint left / right pair spread by Size, as bright as its Mix.
+   * HYPER's print: Unison copies of the wave, pulled apart by Detune, their bend by Rate, as bright as Mix
+   * (DIMENSION is off the page, owner's call 16 Dec: its Size and Mix stay in the engine, at 0 in every sound).
    */
   private hyperPrint(): HTMLElement {
     const W = PRINT_W, H = PRINT_H, TAU = 2 * Math.PI;
     const [cv, g] = canvas(W, H, 'disp');
     const redraw = () => {
       paper(g, W, H);
-      const on = !!this.get('hyper.on'), m = this.num('hyper.mix'), dm = this.num('hyper.dim_mix');
-      const lit = on && (m > 0 || dm > 0), col = lit ? accentOf(cv) : '#4a4a50';
+      const on = !!this.get('hyper.on'), m = this.num('hyper.mix');
+      const lit = on && m > 0, col = lit ? accentOf(cv) : '#4a4a50';
       const u = Math.round(this.num('hyper.unison')), d = this.num('hyper.detune'), rate = this.num('hyper.rate');
       const bend = 0.04 * Math.log2(1 + rate);
       const wave = (off: number, amp = 1, dy = 0): [number, number][] =>
         Array.from({ length: W + 1 }, (_, x) => [x, H / 2 - 4 + dy - amp * 0.6 * (H / 2 - 10) * Math.sin(TAU * ((x / W) * 2.5 - off + bend * Math.sin(TAU * (x / W) * (0.5 + rate / 4))))]);
-      if (on && dm > 0) {
-        const sp = 3 + 9 * this.num('hyper.size');
-        silver(g, wave(0.02, 0.9, -sp), lit, shade(col, 0.15 + 0.4 * dm));
-        silver(g, wave(-0.02, 0.9, sp), lit, shade(col, 0.15 + 0.4 * dm));
-      }
       if (on && m > 0) for (let i = 0; i < u; i++) {
         const k = u > 1 ? i / (u - 1) - 0.5 : 0;
         silver(g, wave(k * (0.02 + 0.3 * d)), lit, shade(col, 0.3 + 0.55 * m));
       }
       silver(g, wave(0), lit);
     };
-    this.watch(['hyper.on', 'hyper.mix', 'hyper.dim_mix', 'hyper.unison', 'hyper.detune', 'hyper.rate', 'hyper.size'], redraw);
+    this.watch(['hyper.on', 'hyper.mix', 'hyper.unison', 'hyper.detune', 'hyper.rate'], redraw);
     return cv;
   }
 
@@ -4469,17 +4464,16 @@ export class SynthView {
       dials: [lg('chorus.mix', 'Mix'), lg('chorus.depth', 'Depth'), lowCut('chorus')],
     });
 
-    // HYPER / DIMENSION (owner's call, as Serum's): Rate, Detune, Retrig, Unison, Mix | Size, Mix
+    // HYPER (owner's call, as Serum's): Rate, Detune, Retrig, Unison, Mix (DIMENSION taken off the page, owner's call 16 Dec)
     const md = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'mid', opts);
     const hyperUni = h('div', 'hyper-uni',
       h('div', 'k uni-dial', this.chip('UNI', () => this.num('hyper.unison'), (v) => this.set('hyper.unison', v), 1, 7, ['hyper.unison'], 'Unison: how many copies are stacked (1-7)')),
       this.toggle('hyper.retrig', 'RETRIG', 'small'));
     const hyper = this.obox('HYPER', 'fx-box box-hyper', {
       power: (el) => this.boolPower('hyper.on', el),
-      head: [h('span', 'fx-kind hyper-dim', 'DIMENSION')],
       print: this.hyperPrint(),
       dials: [md('hyper.rate', 'Rate', { fmt: (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} Hz` }), md('hyper.detune', 'Detune', { fmt: pct }), hyperUni,
-        md('hyper.mix', 'Mix', { fmt: pct }), h('span', 'hyper-div'), md('hyper.size', 'Size', { fmt: pct }), md('hyper.dim_mix', 'Mix', { fmt: pct })],
+        md('hyper.mix', 'Mix', { fmt: pct })],
     });
 
     // PITCH SHIFTER (owner's call, 27 Nov, in the delay's place; the delay is in archive/fx-delay.md): OCT / SEM / FIN as
