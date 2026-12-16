@@ -88,6 +88,26 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: (No
 }
 
 /** A crisp canvas of a given CSS size. */
+/** RUIN's count boxes (BANDS, NOTCH) as OSC's UNI (owner's call, 16 Dec): the number in a box the knob's size, its
+ *  name under it as a knob label, so it lines up with the dials beside it. */
+function uniBox(chip: HTMLElement): HTMLElement {
+  const lab = chip.querySelector('.chip-label');
+  const name = lab?.textContent ?? '';
+  lab?.remove();
+  return h('div', 'k uni-dial gr-uni', chip, h('div', 'k-label', name));
+}
+
+/** RUIN's band-type box: the hidden menu over the whole box (so a click anywhere in it opens the menu) and the type's
+ *  picture centred in it, set inline so no page rule can shrink the menu into a corner or push the picture aside. */
+function typeBox(tsel: HTMLElement, icon: SVGElement): HTMLElement {
+  const box = h('div', 'gr-bell-type', tsel, icon);
+  for (const [k, v] of [['position', 'absolute'], ['inset', '0'], ['left', '0'], ['top', '0'], ['width', '100%'], ['height', '100%'], ['margin', '0'], ['padding', '0'], ['opacity', '0'], ['z-index', '2'], ['cursor', 'pointer'], ['min-width', '0'], ['max-width', 'none'], ['border', '0']]) tsel.style.setProperty(k, v, 'important');
+  const sel = tsel.querySelector('select');
+  if (sel) for (const [k, v] of [['position', 'absolute'], ['inset', '0'], ['width', '100%'], ['height', '100%'], ['opacity', '0'], ['cursor', 'pointer']]) sel.style.setProperty(k, v, 'important');
+  for (const [k, v] of [['position', 'absolute'], ['left', '50%'], ['top', '50%'], ['translate', '-50% -50%'], ['margin', '0']]) icon.style.setProperty(k, v, 'important');
+  return box;
+}
+
 function canvas(w: number, hgt: number, cls = ''): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = h('canvas', cls);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -5115,7 +5135,7 @@ export class SynthView {
     // the focus box (house style): the selected part's title row, its graph and level as the print, its dials
     const graphBox = h('div', 'c ob gr-focus', h('div', 'gr-print', gcv, lcv));
     const ctl = graphBox;
-    const emptyHint = h('div', 'gr-about', 'The chain is empty: add a filter or a drive to a box above, or pick a chain from CHAINS.');
+    const emptyHint = h('div', 'gr-about gr-empty-hint', 'The chain is empty: add a filter or a drive to a box above, or pick a chain from CHAINS.');
     ctl.append(emptyHint);
     const sets: HTMLElement[] = [];
     const eqBandViews: (() => void)[] = [];
@@ -5204,7 +5224,7 @@ export class SynthView {
           ipath.setAttribute('d', filterIconPath(String(this.get(`${bp}_type`))));
           tsel.title = `Band ${b} type: ${String(this.get(`${bp}_type`)).toUpperCase()}`;
         });
-        const tbox = h('div', 'gr-bell-type', tsel, icon);
+        const tbox = typeBox(tsel, icon);
         // its direction (owner's pick, three segments): left right (Freq moves), up down (Gain moves), cross (both)
         const dirs = getParam(`${bp}_dir`)!.options!;
         const seg = h('div', 'gr-dir-seg');
@@ -5228,7 +5248,7 @@ export class SynthView {
       bellViews[n - 1] = showBell;
       this.watch([`${pre}.filter`], showBell);
       // how many bands (owner's call: a box like OSC's UNI, left of the band's type), 1-4
-      const count = h('div', 'k uni-dial gr-bcount', this.chip('BANDS', () => this.num(`${pre}.bell_count`), (v) => {
+      const count = uniBox(this.chip('BANDS', () => this.num(`${pre}.bell_count`), (v) => {
         this.set(`${pre}.bell_count`, v);
         if (this.ruinBellSel[n - 1] >= v) { this.ruinBellSel[n - 1] = v - 1; showBell(); }
       }, 1, 4, [`${pre}.bell_count`], 'How many bands (1-4)'));
@@ -5246,7 +5266,7 @@ export class SynthView {
       sets[fk] = h('div', `gr-set gr-s${n}`, fhead, fdials);
       sets[dk] = h('div', `gr-set gr-s${n}`, dhead, ddials);
       // the EQ: the FX page's EQ (owner's call): Freq / Gain / Q of the selected ball, then Scale
-      const ehead = h('div', 'ob-head gr-row-head', partPower(ek), h('span', 'c-title', `EQ ${n}`), h('span', 'gr-eq-hint', 'click a ball · drag · scroll = Q · double-click = type'));
+      const ehead = h('div', 'ob-head gr-row-head', partPower(ek), h('span', 'c-title', `EQ ${n}`));
       const bandSets = [1, 2, 3, 4].map((b) => {
         const bp = `${pre}.eq_b${b}`;
         const passType = () => getParam(`${bp}_type`)!.options!.indexOf(String(this.get(`${bp}_type`))) === 1;
@@ -5263,7 +5283,7 @@ export class SynthView {
           ipath.setAttribute('d', eqIcon(String(this.get(`${bp}_type`))));
           tsel.title = `Band ${b} type: ${String(this.get(`${bp}_type`)).toUpperCase()}`;
         });
-        const tbox = h('div', 'gr-bell-type', tsel, icon);
+        const tbox = typeBox(tsel, icon);
         const el = h('span', 'eq-set', h('span', 'gr-band-n', `BAND ${b}:`), tbox, md(`${bp}_freq`, 'Freq'), md(`${bp}_gain`, 'Gain', { disabled: passType, deps: [`${bp}_type`] }), md(`${bp}_q`, 'Q'));
         return el;
       });
@@ -5271,7 +5291,7 @@ export class SynthView {
       eqBandViews[n - 1] = showBand;
       showBand();
       // how many bands (owner's call: as the filter's BANDS box), 1-4
-      const ecount = h('div', 'k uni-dial gr-bcount', this.chip('BANDS', () => this.num(`${pre}.eq_count`), (v) => {
+      const ecount = uniBox(this.chip('BANDS', () => this.num(`${pre}.eq_count`), (v) => {
         this.set(`${pre}.eq_count`, v);
         if (this.ruinEqSel[n - 1] >= v) { this.ruinEqSel[n - 1] = v - 1; showBand(); }
       }, 1, 4, [`${pre}.eq_count`], 'How many bands (1-4)'));
@@ -5293,7 +5313,7 @@ export class SynthView {
       });
       this.watch([`${pre}.ph_clock`], () => pclocks.forEach((b, j) => b.classList.toggle('on', ['hz', 'sync', 'random'][j] === this.get(`${pre}.ph_clock`))));
       const pRateFmt = (v: number) => (this.get(`${pre}.ph_clock`) === 'sync' ? GRIND_BEAT_NAMES[grindBeat(v)] : `${this.get(`${pre}.ph_clock`) === 'random' ? '~' : ''}${grindHz(v).toFixed(grindHz(v) < 1 ? 2 : 1)} Hz`);
-      const notch = h('div', 'k uni-dial', this.chip('NOTCH', () => this.num(`${pre}.ph_notches`), (v) => this.set(`${pre}.ph_notches`, v), 1, 12, [`${pre}.ph_notches`], 'How many notches (1-12)'));
+      const notch = uniBox(this.chip('NOTCH', () => this.num(`${pre}.ph_notches`), (v) => this.set(`${pre}.ph_notches`, v), 1, 12, [`${pre}.ph_notches`], 'How many notches (1-12)'));
       const oct = (v: number) => `${v.toFixed(1)} oct`;
       const pdials = h('div', 'ob-dials gr-pdials', notch,
         md(`${pre}.ph_center`, 'Center', { fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)} Hz`) }),
@@ -5499,7 +5519,6 @@ export class SynthView {
       }
       // what it adds: the spectrum before (dotted) and after (lit), the new part filled
       if (slotOf(k) < 0) {
-        !mini && gg.fillText('Empty chain: add a filter or a drive above.', 16, GH / 2);
       } else if (t && ruinSpecPts(t.spec[tk], t.binHz, GW, GH - bm, -100, 0).some(([, y]) => y < GH - bm - 1)) {
         // (only while there is sound: a spectrum resting on the floor would be a line along the bottom)
         const after = ruinSpecPts(t.spec[tk], t.binHz, GW, GH - bm, -100, 0);
@@ -5896,6 +5915,7 @@ export class SynthView {
       nodes.forEach((el, j) => el.classList.toggle('gr-cur', j === k));
       sets.forEach((el, j) => { el.style.display = j === k && inChain ? '' : 'none'; });
       emptyHint.style.display = inChain ? 'none' : '';
+      graphBox.classList.toggle('gr-empty', !inChain);
       page.style.setProperty('--knob-accent', COLVAR(k));
       offLook();
       drawGraph();

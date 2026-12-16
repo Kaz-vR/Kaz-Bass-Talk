@@ -1965,3 +1965,14 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2.v2.v2.v2 .c.is-off > .ob-head > .ob-bar { opacity: 0.45; filter: grayscale(1); }
 /* RUIN's lock at the right end of its title row (as the LFO page's) */
 .v2 .gr-left .ob-head .gr-page-lock { margin-left: auto !important; }
+/* RUIN, owner's calls (16 Dec): an empty chain shows only its sentence, in the middle of the focus box */
+.v2 .gr-focus.gr-empty > .gr-print { visibility: hidden; }
+.v2 .gr-focus { position: relative; }
+.v2.v2.v2.v2 .gr-focus .gr-about.gr-empty-hint { position: absolute !important; grid-row: auto !important; grid-column: auto !important; inset: 0 !important; height: auto !important; width: auto !important; max-width: none !important; display: flex; align-items: center; justify-content: center; margin: 0; z-index: 1; }
+/* BANDS / NOTCH as OSC's UNI: the number in a box the knob's size (a faint line above and below), the name a knob label */
+.v2.v2.v2.v2 .ob-dials .k.uni-dial.gr-uni { width: auto !important; margin: 0 !important; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; align-self: auto; }
+.v2.v2.v2.v2 .ob-dials .k.uni-dial.gr-uni .chip { width: 40px !important; height: 40px !important; flex: none; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0;
+  background: transparent !important; border: 0 !important; border-top: 1px solid #222 !important; border-bottom: 1px solid #222 !important; border-radius: 0 !important; box-shadow: none !important; }
+.v2.v2.v2.v2 .ob-dials .k.uni-dial.gr-uni .chip-val { font-size: 14px !important; font-weight: 400 !important; color: #f2f2f4 !important; line-height: 1 !important; }
+.v2.v2.v2.v2 .grind-page .gr-bell-type:hover { border-color: rgba(255,255,255,0.2) !important; }
+.v2.v2.v2.v2 .ob-dials .k.uni-dial.gr-uni .k-label { margin-top: 2px; }
