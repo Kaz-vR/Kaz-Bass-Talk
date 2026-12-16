@@ -48,8 +48,9 @@ if (typeof window !== 'undefined') {
 }
 const U = UNIT * GRID_SCALE;
 const GUTTER = 0.5 * U;
-/** the padding inside every box, in units (the grid inside stays 24 x 16); a dev preview can try another */
-const PAD = ((): number => { try { const v = parseFloat(localStorage.getItem('ruin-osc-pad') ?? ''); return Number.isFinite(v) ? v : 1.5; } catch { return 1.5; } })();
+/** the padding inside every box, in units (owner's pick, 16 Dec: 1.25u, was 1.5u; the grid inside stays 24 x 16) */
+const PAD = 1.25;
+/** how far everything inside a box moves from where it sat with the old 1.5u padding (its positions are written for that) */
 const PSH = PAD - 1.5;
 /** the boxes' padding in units, for the other tabs (tab-look.ts) */
 export const BOX_PAD = PAD;
