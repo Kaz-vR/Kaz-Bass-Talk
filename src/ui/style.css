@@ -1934,7 +1934,7 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2-bottom .k.k-fm canvas { margin: 0; }
 
 /* the owner's font lab tuner values (16 Dec): preset name, tabs, the strip under the boxes */
-.v2.v2.v2.v2.v2 .v2-name { font-family: 'LT Inter', Inter, sans-serif !important; font-size: 10px !important; font-weight: 400 !important; letter-spacing: 2px !important; }
+.v2.v2.v2.v2.v2 .v2-name { font-family: 'LT Inter', Inter, sans-serif !important; font-size: 9px !important; font-weight: 300 !important; letter-spacing: 1px !important; }
 .v2.v2.v2.v2.v2 .tab { font-family: 'LT Inter', Inter, sans-serif !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 1px !important; }
 .v2.v2.v2.v2.v2 .v2-bottom .seg,
 .v2.v2.v2.v2.v2 .v2-bottom .led,
