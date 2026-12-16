@@ -240,6 +240,8 @@ const CSS = `
 .v2.gk .box-flt .envn-val, .v2 .box-flt .envn-val { background: rgba(0,0,0,0.16) !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.043) !important; border-radius: 0 !important; box-sizing: border-box !important; }
 .gk-led { display: flex !important; align-items: center !important; padding: 0 !important; margin: 0 !important; gap: 0 !important; white-space: nowrap !important; }
 .gk-contents { display: contents !important; }
+/* a knob the synth hides (the oscillator's other Shape knob) stays hidden */
+.gk-contents[style*="display: none"] { display: none !important; }
 /* the wave / type dropdown as in the mock: the word, 6 px, a 9 x 6 chevron, all on one centre line */
 .gk-sel { background: transparent !important; border: 0 !important; }
 .gk-sel .sel-name { padding: 0 ${d(15)}px 0 0 !important; text-overflow: clip !important; font-weight: 600 !important; letter-spacing: 0.08em !important; }
@@ -715,7 +717,9 @@ export class OscGrid {
       if (k === 'osca' || k === 'oscb') {
         const uni = q('.k.uni-dial', p); const chip = q('.chip', uni);
         numberBlock(uni, chip, q('.chip-label', uni), 0);
-        ks.forEach((kk, i) => knobCol(kk, i + 1));
+        // the two Shape knobs (pulse width, wavetable position) share one column: the synth shows the one the wave needs
+        const all = qa('.ob-dials > .k.k-lg', p); let col = 0, lastShape = false;
+        for (const kk of all) { const isShape = qo('.k-label', kk)?.textContent?.trim().toLowerCase() === 'shape'; if (!(isShape && lastShape)) col++; lastShape = isShape; knobCol(kk, col); }
       } else if (k === 'amp' || k === 'fenv') {
         ks.forEach((kk, i) => knobCol(kk, i + 0.5));   // the four knobs in the middle of the box: one unit between them
       } else if (k === 'flt') {
