@@ -1028,9 +1028,9 @@ export class OscGrid {
       // RUIN-1 capitals to the baseline of SYNTHESIZER (Inter: caps start .137 em under the line box, baseline .864 em)
       const logo = q('.v2-logo', top), brand = q('.v2-brand', top), nm = q('.brand-name', brand), sb = q('.brand-sub', brand);
       brand.style.transform = 'none';
-      // (x 1.0724, owner's call, 16 Dec: back to the size before the page moved to the unit grid, which drew it 7 % smaller;
+      // (x 1.0724 x 1.137, owner's call, 16 Dec: back to its 10 Dec size, logo 37.8 px wide, name 136 px;
       // the logo follows, its height taken from the name and sub below)
-      for (const e of [nm, sb]) e.style.setProperty('font-size', `${parseFloat(getComputedStyle(e).fontSize) * 0.88 * 1.0724}px`, 'important');
+      for (const e of [nm, sb]) e.style.setProperty('font-size', `${parseFloat(getComputedStyle(e).fontSize) * 0.88 * 1.0724 * 1.137}px`, 'important');
       nat(brand, r6[0] + 200, cy - 7.8, org);
       const px = (el: HTMLElement, prop: string): number => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
       const visN = nm.getBoundingClientRect().width - px(nm, 'letter-spacing') * S;
@@ -1038,7 +1038,7 @@ export class OscGrid {
       sb.style.setProperty('letter-spacing', `${(visN - sw0) / 10 / S}px`, 'important');
       const nr = nm.getBoundingClientRect(), fs = px(nm, 'font-size') * S, fs2 = px(sb, 'font-size') * S;
       const capTop = nr.top + 0.137 * fs, base = sb.getBoundingClientRect().top + 0.864 * fs2;
-      logo.style.setProperty('--logo-h', `${d(base - capTop)}px`);
+      logo.style.setProperty('--logo-h', `${d(base - capTop) * 1.027}px`); // (x 1.027: the 10 Dec logo, 37.8 px wide)
       logo.style.margin = '0';
       // the triangle's left corner on the OSC A box's left edge (owner's call, 10 Dec)
       put(logo, [R(11)[0], capTop, null, null], org);
