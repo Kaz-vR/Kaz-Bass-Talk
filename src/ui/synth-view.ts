@@ -1128,6 +1128,8 @@ function filterIconPath(type: string): string {
 /** BELLS: a band's types, as EQ Eight's (grind<n>.bell<b>_type order). */
 const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band', 'comb', 'phaser'];
 /** A band type with no gain (the cuts and the notch). */
+/** The band types' menu (owner's call: EQ Eight's eight plus the old filters), in four columns; the filter's and the EQ's bands. */
+const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]];
 const bellNoGain = (t: string): boolean => t.includes('cut') || t === 'notch' || t === 'band' || t === 'phaser';
 /** A band type with no Q (the comb: its Gain is how hard it rings). */
 const bellNoQ = (t: string): boolean => t === 'comb';
@@ -5212,7 +5214,7 @@ export class SynthView {
       const bellSets = [1, 2, 3, 4].map((b) => {
         const bp = `${pre}.bell${b}`;
         // the band's type in a box on the left of its dials (owner's call), as EQ Eight's eight
-        const tsel = this.selector(`${bp}_type`, { groups: [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]], only: true });
+        const tsel = this.selector(`${bp}_type`, { groups: BAND_TYPE_GROUPS, only: true });
         for (const o of tsel.querySelectorAll('option')) o.dataset.icon = filterIconPath(o.value);
         // (owner's call: a small clean box with only the type's picture, "BAND n:" beside it on the left)
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -5269,10 +5271,12 @@ export class SynthView {
       const ehead = h('div', 'ob-head gr-row-head', partPower(ek), h('span', 'c-title', `EQ ${n}`));
       const bandSets = [1, 2, 3, 4].map((b) => {
         const bp = `${pre}.eq_b${b}`;
-        const passType = () => getParam(`${bp}_type`)!.options!.indexOf(String(this.get(`${bp}_type`))) === 1;
+        // (owner's call, 16 Dec: the moving filter's band types, in its menu's four columns)
+        const noGain = () => bellNoGain(String(this.get(`${bp}_type`)));
+        const noQ = () => bellNoQ(String(this.get(`${bp}_type`)));
         // (owner's call, as the filter's bands: "BAND n:" and a small box with the type's picture)
-        const tsel = this.selector(`${bp}_type`);
-        const eqIcon = (t: string) => filterIconPath(t === 'high pass' ? 'low cut 12' : t === 'low pass' ? 'high cut 12' : t);
+        const tsel = this.selector(`${bp}_type`, { groups: BAND_TYPE_GROUPS, only: true });
+        const eqIcon = (t: string) => filterIconPath(t);
         for (const o of tsel.querySelectorAll('option')) o.dataset.icon = eqIcon(o.value);
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         icon.setAttribute('viewBox', '0 0 22 12');
@@ -5284,7 +5288,7 @@ export class SynthView {
           tsel.title = `Band ${b} type: ${String(this.get(`${bp}_type`)).toUpperCase()}`;
         });
         const tbox = typeBox(tsel, icon);
-        const el = h('span', 'eq-set', h('span', 'gr-band-n', `BAND ${b}:`), tbox, md(`${bp}_freq`, 'Freq'), md(`${bp}_gain`, 'Gain', { disabled: passType, deps: [`${bp}_type`] }), md(`${bp}_q`, 'Q'));
+        const el = h('span', 'eq-set', h('span', 'gr-band-n', `BAND ${b}:`), tbox, md(`${bp}_freq`, 'Freq'), md(`${bp}_gain`, 'Gain', { disabled: noGain, deps: [`${bp}_type`] }), md(`${bp}_q`, 'Q', { disabled: noQ, deps: [`${bp}_type`] }));
         return el;
       });
       const showBand = () => bandSets.forEach((el, j) => { el.style.display = j === this.ruinEqSel[n - 1] ? '' : 'none'; });
@@ -5329,7 +5333,9 @@ export class SynthView {
     const edit = h('div', 'gr-edit', strip, graphBox, right);
 
     // the EQ parts: band b's pass type (high-pass / notch / low-pass), its ball on a graph, the curve's biquads
-    const eqPass = (n: number, b: number) => getParam(`grind${n}.eq_b${b + 1}_type`)!.options!.indexOf(String(this.get(`grind${n}.eq_b${b + 1}_type`))) === 1;
+    /** An EQ band's type, and whether its Gain does nothing (its ball then sits on the 0 dB line), as the filter's bands. */
+    const eqType = (n: number, b: number) => String(this.get(`grind${n}.eq_b${b + 1}_type`));
+    const eqPass = (n: number, b: number) => bellNoGain(eqType(n, b));
     // the gain scale (owner's bug, 27 Nov: the balls couldn't reach the bottom): +18 dB at the top, -18 dB just above
     // the frequency labels, so a ball goes the whole height; deeper cuts lie on the floor
     const dbPx = (GH: number) => (GH - 32) / 36;
@@ -5339,7 +5345,6 @@ export class SynthView {
       const bp = `grind${n}.eq_b${b + 1}`;
       return [freqX(this.num(`${bp}_freq`), W), eqPass(n, b) ? fY(1) : fY(Math.pow(10, (this.num(`${bp}_gain`) * this.num(`grind${n}.eq_scale`)) / 20))];
     };
-    const eqBq = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
     const eqCount = (n: number) => Math.max(1, Math.min(4, Math.round(this.num(`grind${n}.eq_count`))));
     // ---- BELLS: four bands, each a numbered dot (Freq / Gain) and a wing (where it moves: drag its round ends)
     const bellZone = (n: number, b: number) => ruinZone(this.num(`grind${n}.bell${b + 1}_freq`) * this.ruinKey(), this.num(`grind${n}.bell${b + 1}_range`));
@@ -5668,14 +5673,11 @@ export class SynthView {
       // an EQ: its curve on top in white and its four numbered balls, as the FX page's EQ
       if (isEq(k) && stageOn(n) && this.get(`grind${n}.eq_on`)) {
         const sc = this.num(`grind${n}.eq_scale`), selB = this.ruinEqSel[n - 1], eqN = eqCount(n);
-        for (let b = 0; b < 4; b++) {
-          if (b >= eqN) { eqBq[b].setPeak(1000, 0, 1, FS); continue; }
-          const bp = `grind${n}.eq_b${b + 1}`, hz = Math.min(this.num(`${bp}_freq`), FS * 0.45), db = this.num(`${bp}_gain`) * sc, q = this.num(`${bp}_q`), pass = eqPass(n, b);
-          const f = eqBq[b];
-          if (b === 0) pass ? f.setHighpass(hz, q, FS) : f.setLowShelf(hz, db, FS, q);
-          else if (b === 3) pass ? f.setLowpass(hz, q, FS) : f.setHighShelf(hz, db, FS, q);
-          else pass ? f.setNotch(hz, q, FS) : f.setPeak(hz, db, q, FS);
-        }
+        // the bands as the engine plays them (the moving filter's band maths, held still)
+        const eb = [0, 1, 2, 3].slice(0, eqN).map((b) => {
+          const bp = `grind${n}.eq_b${b + 1}`;
+          return { t: eqType(n, b), fc: Math.min(this.num(`${bp}_freq`), FS * 0.45), db: this.num(`${bp}_gain`) * sc, q: this.num(`${bp}_q`) };
+        });
         gg.save();
         gg.strokeStyle = 'rgba(255,255,255,0.12)';
         gg.setLineDash([1, 4]);
@@ -5687,7 +5689,7 @@ export class SynthView {
         const pts: [number, number][] = [];
         for (let x = 0; x <= GW; x += 2) {
           const f = 20 * Math.pow(1000, x / GW);
-          pts.push([x, fY(eqBq.reduce((a, bq) => a * biquadMag(bq, f), 1))]);
+          pts.push([x, fY(eb.reduce((a, q) => a * bellMag(q.t, q.db, q.q, f / q.fc), 1))]);
         }
         gg.strokeStyle = 'rgba(255,255,255,0.9)';
         gg.lineWidth = 1.4;
@@ -5892,8 +5894,9 @@ export class SynthView {
       } else if (isEq(this.ruinSel)) {
         const [x, y] = at(e), b = nearBall(n, x, y);
         if (b < 0) return;
+        // double-click a ball: the next type
         const id = `grind${n}.eq_b${b + 1}_type`, opts = getParam(id)!.options!;
-        this.set(id, opts[eqPass(n, b) ? 0 : 1]);
+        this.set(id, opts[(opts.indexOf(String(this.get(id))) + 1) % opts.length]);
       } else if (isDrive(this.ruinSel)) this.set(`grind${n}.drive_width`, 9);
       else this.set(`grind${n}.range`, 0);
     });

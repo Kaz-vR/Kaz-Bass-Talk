@@ -158,6 +158,119 @@ const TWO_PI = 2 * Math.PI;
  * The amp's speaker side on its own, for the FX page's distortion (`dist.type` amp): the tightened input
  * before the preamp, then the 4x12 cab through a close mic and a small room after it (as a RUIN stage's amp).
  */
+
+/**
+ * The EQ part's four bands (owner's call, 16 Dec): the same eleven types as the moving filter's bands (low cut 48 /
+ * 12, low shelf, bell, notch, high shelf, high cut 12 / 48, band, comb, phaser), worked out exactly as they are there,
+ * held still: no range, no direction, no clock. A band's coefficient glides over the control block, so a change
+ * never clicks; its comb has its own write position.
+ */
+export class EqBands {
+  readonly svf = Array.from({ length: 2 * 4 * 4 }, () => new Svf());
+  readonly t = new Int8Array(4).fill(-1);
+  readonly k4 = new Float64Array(16).fill(1);
+  readonly c = new Float64Array(16);
+  readonly on = new Uint8Array(4);
+  readonly comb = Array.from({ length: 8 }, () => new Float32Array(COMB_LEN));
+  readonly delay = new Float64Array(4).fill(100);
+  readonly delayStep = new Float64Array(4);
+  readonly fb = new Float64Array(4);
+  readonly ap = new Float64Array(2 * 4 * 5);
+  readonly g = new Float64Array(4).fill(0.05);
+  readonly gStep = new Float64Array(4);
+  readonly k = new Float64Array(4).fill(1);
+  pos = 0;
+
+  reset(): void {
+    for (const f of this.svf) f.reset();
+    for (const b of this.comb) b.fill(0);
+    this.ap.fill(0);
+    this.t.fill(-1);
+  }
+
+  /** Band b's type, frequency (Hz), gain (dB) and Q, gliding there over n samples at the rate fsOs. */
+  set(b: number, t: number, fc: number, gain: number, q: number, fsOs: number, n: number): void {
+    const k = 1 / q, A = Math.pow(10, gain / 40), c = this.c, o = 4 * b;
+    if (t !== this.t[b]) {
+      this.t[b] = t;
+      for (let j = 0; j < 8; j++) this.svf[(Math.floor(j / 4) * 4 + b) * 4 + (j % 4)].reset();
+      this.comb[b].fill(0);
+      this.comb[4 + b].fill(0);
+      for (let j = 0; j < 5; j++) this.ap[b * 5 + j] = this.ap[(4 + b) * 5 + j] = 0;
+      this.delay[b] = Math.min(fsOs / fc, COMB_LEN - 2);
+    }
+    if (t === BT_COMB) {
+      this.delayStep[b] = (Math.min(fsOs / fc, COMB_LEN - 2) - this.delay[b]) / n;
+      this.fb[b] = 0.92 * Math.max(-1, Math.min(1, gain / 18));
+    } else if (t === BT_PHASER) this.fb[b] = 0.85 * Math.min(1, Math.log2(1 + q) / Math.log2(19));
+    const gw = Math.tan((Math.PI * fc) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
+    this.gStep[b] = (gw - this.g[b]) / n;
+    this.k[b] = k;
+    c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
+    switch (t) {
+      case BT_LC12: c[o + 3] = 1; break;
+      case BT_HC12: c[o + 2] = 1; break;
+      case BT_NOTCH: c[o + 2] = 1; c[o + 3] = 1; break;
+      case BT_LS: c[o] = 1; c[o + 1] = k * (A - 1); c[o + 2] = A * A - 1; break;
+      case BT_HS: c[o] = A * A; c[o + 1] = k * (1 - A) * A; c[o + 2] = 1 - A * A; break;
+      case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
+      case BT_BAND: c[o + 1] = k; break;
+      case BT_COMB: case BT_PHASER: break;
+      default: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
+    }
+  }
+
+  /** One sample of one channel through the bands that are on. */
+  process(x: number, ch: number): number {
+    let v = x;
+    for (let b = 0; b < 4; b++) {
+      if (!this.on[b]) continue;
+      const o = (ch * 4 + b) * 4, t = this.t[b], g = this.g[b];
+      if (t === BT_COMB) {
+        const buf = this.comb[ch * 4 + b], fb = this.fb[b];
+        let rp = this.pos - this.delay[b];
+        if (rp < 0) rp += COMB_LEN;
+        const i = Math.floor(rp), fr = rp - i;
+        const dd = buf[i] + (buf[(i + 1) & (COMB_LEN - 1)] - buf[i]) * fr;
+        const y = v + fb * dd;
+        buf[this.pos] = y;
+        v = y * (1 - Math.abs(fb));
+      } else if (t === BT_PHASER) {
+        const s = this.ap, so = (ch * 4 + b) * 5, fb = this.fb[b], G = g / (1 + g);
+        let w = v + fb * s[so + 4];
+        for (let j = 0; j < 4; j++) {
+          const u = (w - s[so + j]) * G;
+          const lp = u + s[so + j];
+          s[so + j] = lp + u;
+          w = 2 * lp - w;
+        }
+        s[so + 4] = w;
+        v = ((1 - fb) / (2 - fb)) * (v + w);
+      } else if (t === BT_LC48 || t === BT_HC48) {
+        for (let j = 0; j < 4; j++) {
+          const f = this.svf[o + j];
+          f.process(v, g, this.k4[4 * b + j]);
+          v = t === BT_LC48 ? f.hp : f.lp;
+        }
+      } else {
+        const f = this.svf[o], c = this.c, q = 4 * b;
+        f.process(v, g, this.k[b]);
+        v = c[q] * v + c[q + 1] * f.bp + c[q + 2] * f.lp + c[q + 3] * f.hp;
+      }
+    }
+    return v;
+  }
+
+  /** After both channels: the coefficients glide on, the comb's write position moves on. */
+  step(): void {
+    for (let b = 0; b < 4; b++) {
+      this.g[b] += this.gStep[b];
+      if (this.t[b] === BT_COMB) this.delay[b] += this.delayStep[b];
+    }
+    this.pos = (this.pos + 1) & (COMB_LEN - 1);
+  }
+}
+
 export class AmpCab {
   private readonly tight = [new Biquad(), new Biquad()];
   private readonly cab = Array.from({ length: 10 }, () => new Biquad());
@@ -327,12 +440,9 @@ class Stage {
    * driving the top never loses the bottom. Per channel: low LP x2, low HP x2, high LP x2, high HP x2.
    */
   readonly bandX = Array.from({ length: 16 }, () => new Biquad());
-  /** The EQ part (owner's call): the FX page's four-band EQ, static; bands at 0 dB are skipped. */
+  /** The EQ part (owner's call): four still bands of the moving filter's eleven types; flat bands are skipped. */
   eqOn = false;
-  readonly eqL = Array.from({ length: 4 }, () => new Biquad());
-  readonly eqR = Array.from({ length: 4 }, () => new Biquad());
-  readonly eqBand = new Uint8Array(4);
-  readonly eqLast = new Float64Array(16).fill(NaN);
+  readonly eq = new EqBands();
   eqLvT = 1;
   eqLv = 1;
   bandOn = false;
@@ -766,8 +876,7 @@ export class Grind {
       s.autoGain = 1;
       for (const f of s.tight) f.reset();
       for (const f of s.bandX) f.reset();
-      for (const f of s.eqL) f.reset();
-      for (const f of s.eqR) f.reset();
+      s.eq.reset();
       s.toneLp.fill(0);
       for (const f of s.cab) f.reset();
       s.room[0].fill(0);
@@ -983,22 +1092,13 @@ export class Grind {
         }
       } else s.phLive = -1;
       if (s.eqOn) {
-        // the FX page's EQ: band 1 low shelf / high-pass, 2-3 bell / notch, 4 high shelf / low-pass, gains × Scale
+        // four still bands, the moving filter's types (owner's call, 16 Dec); gains × Scale; a flat bell or shelf is skipped
         for (let b = 0; b < 4; b++) {
-          const e = gp.eq[b], o = 4 * b, el = s.eqLast;
+          const e = gp.eq[b];
           const type = cur[e.type], hz = Math.min(cur[e.freq], fs * 0.45), db = cur[e.gain] * cur[gp.eqScale], q = cur[e.q];
-          // (only the first eq_count bands are used)
-          s.eqBand[b] = b < Math.round(cur[gp.eqCount]) && (type > 0.5 || Math.abs(db) > 0.01) ? 1 : 0;
-          if (!s.eqBand[b] || (el[o] === type && el[o + 1] === hz && el[o + 2] === db && el[o + 3] === q)) continue;
-          el[o] = type;
-          el[o + 1] = hz;
-          el[o + 2] = db;
-          el[o + 3] = q;
-          for (const f of [s.eqL[b], s.eqR[b]]) {
-            if (b === 0) type > 0.5 ? f.setHighpass(hz, q, fsOs) : f.setLowShelf(hz, db, fsOs, q);
-            else if (b === 3) type > 0.5 ? f.setLowpass(hz, q, fsOs) : f.setHighShelf(hz, db, fsOs, q);
-            else type > 0.5 ? f.setNotch(hz, q, fsOs) : f.setPeak(hz, db, q, fsOs);
-          }
+          const flat = (type === BT_BELL || type === BT_LS || type === BT_HS) && Math.abs(db) <= 0.01;
+          s.eq.on[b] = b < Math.round(cur[gp.eqCount]) && !flat ? 1 : 0;
+          if (s.eq.on[b]) s.eq.set(b, type, hz, db, q, fsOs, n);
         }
       }
       if (ftype !== GF_BELLS) s.resNow = res;
@@ -1113,12 +1213,9 @@ export class Grind {
             l *= s.phLv;
             r *= s.phLv;
           } else if (kind === 2) {
-            for (let b = 0; b < 4; b++) {
-              if (s.eqBand[b]) {
-                l = s.eqL[b].process(l);
-                r = s.eqR[b].process(r);
-              }
-            }
+            l = s.eq.process(l, 0);
+            r = s.eq.process(r, 1);
+            s.eq.step();
             s.eqLv += (s.eqLvT - s.eqLv) * LV_SMOOTH;
             l *= s.eqLv;
             r *= s.eqLv;

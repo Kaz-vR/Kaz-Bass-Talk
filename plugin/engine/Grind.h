@@ -224,6 +224,112 @@ struct AmpCab {
 inline double ampCurve(double u) { return fastTanh(AMP_GAIN * u + AMP_BIAS) - AMP_OFFSET; }
 inline double ampCurveIntegral(double u) { return tanhIntegral(AMP_GAIN * u + AMP_BIAS) / AMP_GAIN - AMP_OFFSET * u; }
 
+// The EQ part's four bands (owner's call, 16 Dec): the moving filter's eleven band types, held still (as grind.ts EqBands).
+struct EqBands {
+  Svf svf[2 * 4 * 4];
+  int t[4] = {-1, -1, -1, -1};
+  double k4[16] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, c[16] = {};
+  bool on[4] = {};
+  std::array<float, GRIND_COMB_LEN> comb[8] = {};
+  double delay[4] = {100, 100, 100, 100}, delayStep[4] = {}, fb[4] = {}, ap[2 * 4 * 5] = {};
+  double g[4] = {0.05, 0.05, 0.05, 0.05}, gStep[4] = {}, k[4] = {1, 1, 1, 1};
+  int pos = 0;
+
+  void reset() {
+    for (auto& f : svf) f.reset();
+    for (auto& b : comb) b.fill(0);
+    std::fill(std::begin(ap), std::end(ap), 0.0);
+    for (int& x : t) x = -1;
+  }
+
+  void set(int b, int tp, double fc, double gain, double q, double fsOs, int n) {
+    const double kk = 1 / q, A = std::pow(10.0, gain / 40);
+    const int o = 4 * b;
+    if (tp != t[b]) {
+      t[b] = tp;
+      for (int j = 0; j < 8; j++) svf[((j / 4) * 4 + b) * 4 + (j % 4)].reset();
+      comb[b].fill(0);
+      comb[4 + b].fill(0);
+      for (int j = 0; j < 5; j++) ap[b * 5 + j] = ap[(4 + b) * 5 + j] = 0;
+      delay[b] = std::fmin(fsOs / fc, GRIND_COMB_LEN - 2);
+    }
+    if (tp == BT_COMB) {
+      delayStep[b] = (std::fmin(fsOs / fc, GRIND_COMB_LEN - 2) - delay[b]) / n;
+      fb[b] = 0.92 * std::fmax(-1.0, std::fmin(1.0, gain / 18));
+    } else if (tp == BT_PHASER)
+      fb[b] = 0.85 * std::fmin(1.0, std::log2(1 + q) / std::log2(19.0));
+    const double gw = std::tan((PI * fc) / fsOs) * (tp == BT_LS ? 1 / std::sqrt(A) : tp == BT_HS ? std::sqrt(A) : 1.0);
+    gStep[b] = (gw - g[b]) / n;
+    k[b] = kk;
+    c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
+    switch (tp) {
+      case BT_LC12: c[o + 3] = 1; break;
+      case BT_HC12: c[o + 2] = 1; break;
+      case BT_NOTCH: c[o + 2] = 1; c[o + 3] = 1; break;
+      case BT_LS: c[o] = 1; c[o + 1] = kk * (A - 1); c[o + 2] = A * A - 1; break;
+      case BT_HS: c[o] = A * A; c[o + 1] = kk * (1 - A) * A; c[o + 2] = 1 - A * A; break;
+      case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * kk; break;
+      case BT_BAND: c[o + 1] = kk; break;
+      case BT_COMB: case BT_PHASER: break;
+      default: for (int j = 0; j < 4; j++) k4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
+    }
+  }
+
+  double process(double x, int ch) {
+    double v = x;
+    for (int b = 0; b < 4; b++) {
+      if (!on[b]) continue;
+      const int o = (ch * 4 + b) * 4, tp = t[b];
+      const double gb = g[b];
+      if (tp == BT_COMB) {
+        auto& buf = comb[ch * 4 + b];
+        const double f = fb[b];
+        double rp = pos - delay[b];
+        if (rp < 0) rp += GRIND_COMB_LEN;
+        const int i = (int)std::floor(rp);
+        const double fr = rp - i;
+        const double dd = buf[(size_t)i] + (buf[(size_t)((i + 1) & (GRIND_COMB_LEN - 1))] - buf[(size_t)i]) * fr;
+        const double y = v + f * dd;
+        buf[(size_t)pos] = (float)y;
+        v = y * (1 - std::fabs(f));
+      } else if (tp == BT_PHASER) {
+        double* s = ap;
+        const int so = (ch * 4 + b) * 5;
+        const double f = fb[b], G = gb / (1 + gb);
+        double w = v + f * s[so + 4];
+        for (int j = 0; j < 4; j++) {
+          const double u = (w - s[so + j]) * G;
+          const double lp = u + s[so + j];
+          s[so + j] = lp + u;
+          w = 2 * lp - w;
+        }
+        s[so + 4] = w;
+        v = ((1 - f) / (2 - f)) * (v + w);
+      } else if (tp == BT_LC48 || tp == BT_HC48) {
+        for (int j = 0; j < 4; j++) {
+          Svf& f = svf[o + j];
+          f.process(v, gb, k4[4 * b + j]);
+          v = tp == BT_LC48 ? f.hp : f.lp;
+        }
+      } else {
+        Svf& f = svf[o];
+        const int q = 4 * b;
+        f.process(v, gb, k[b]);
+        v = c[q] * v + c[q + 1] * f.bp + c[q + 2] * f.lp + c[q + 3] * f.hp;
+      }
+    }
+    return v;
+  }
+
+  void step() {
+    for (int b = 0; b < 4; b++) {
+      g[b] += gStep[b];
+      if (t[b] == BT_COMB) delay[b] += delayStep[b];
+    }
+    pos = (pos + 1) & (GRIND_COMB_LEN - 1);
+  }
+};
+
 struct GrindStage {
   Ott otts[4];
   Ott ottX[4];  // each box's second OTT by kind: OTT DRIVES on the drive, OTT FILTERS on filter / EQ / phaser  // OTT TYPE 1: each box's own, all set by grind.ott_box (as grind.ts)
@@ -282,9 +388,7 @@ struct GrindStage {
   Biquad bandX[16];
   // the EQ part: the FX page's four-band EQ, static; bands at 0 dB are skipped
   bool eqOn = false;
-  Biquad eqL[4], eqR[4];
-  bool eqBand[4] = {};
-  double eqLast[16] = {NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN, NAN};
+  EqBands eq;
   double eqLvT = 1, eqLv = 1;
   bool bandOn = false, bandLoOn = false, bandHiOn = false;
   double rest[2] = {};
@@ -648,8 +752,7 @@ class Grind {
       }
       for (auto& f : s.cab) f.reset();
       for (auto& f : s.bandX) f.reset();
-      for (auto& f : s.eqL) f.reset();
-      for (auto& f : s.eqR) f.reset();
+      s.eq.reset();
     }
     dcX[0] = dcX[1] = dcY[0] = dcY[1] = 0;
     for (auto& f : split) f.reset();
@@ -850,21 +953,14 @@ class Grind {
       } else
         s.phLive = -1;
       if (s.eqOn) {
+        // four still bands, the moving filter's types (as grind.ts); gains x Scale; a flat bell or shelf is skipped
         for (int b = 0; b < 4; b++) {
           const auto& e = gp.eq[b];
-          const int o = 4 * b;
-          const double type = cur[e.type], hz = std::fmin(cur[e.freq], fs * 0.45), db = cur[e.gain] * cur[gp.eqScale], q = cur[e.q];
-          s.eqBand[b] = b < (int)jsRound(cur[gp.eqCount]) && (type > 0.5 || std::fabs(db) > 0.01);
-          if (!s.eqBand[b] || (s.eqLast[o] == type && s.eqLast[o + 1] == hz && s.eqLast[o + 2] == db && s.eqLast[o + 3] == q)) continue;
-          s.eqLast[o] = type;
-          s.eqLast[o + 1] = hz;
-          s.eqLast[o + 2] = db;
-          s.eqLast[o + 3] = q;
-          for (Biquad* f : {&s.eqL[b], &s.eqR[b]}) {
-            if (b == 0) type > 0.5 ? f->setHighpass(hz, q, fsOs) : f->setLowShelf(hz, db, fsOs, q);
-            else if (b == 3) type > 0.5 ? f->setLowpass(hz, q, fsOs) : f->setHighShelf(hz, db, fsOs, q);
-            else type > 0.5 ? f->setNotch(hz, q, fsOs) : f->setPeak(hz, db, q, fsOs);
-          }
+          const int type = (int)cur[e.type];
+          const double hz = std::fmin(cur[e.freq], fs * 0.45), db = cur[e.gain] * cur[gp.eqScale], q = cur[e.q];
+          const bool flat = (type == BT_BELL || type == BT_LS || type == BT_HS) && std::fabs(db) <= 0.01;
+          s.eq.on[b] = b < (int)jsRound(cur[gp.eqCount]) && !flat;
+          if (s.eq.on[b]) s.eq.set(b, type, hz, db, q, fsOs, n);
         }
       }
       if (ftype != GF_BELLS) s.resNow = res;
@@ -932,12 +1028,9 @@ class Grind {
         L *= s.phLv;
         R *= s.phLv;
       } else if (kind == 2) {
-        for (int b = 0; b < 4; b++) {
-          if (s.eqBand[b]) {
-            L = s.eqL[b].process(L);
-            R = s.eqR[b].process(R);
-          }
-        }
+        L = s.eq.process(L, 0);
+        R = s.eq.process(R, 1);
+        s.eq.step();
         s.eqLv += (s.eqLvT - s.eqLv) * 0.002;
         L *= s.eqLv;
         R *= s.eqLv;

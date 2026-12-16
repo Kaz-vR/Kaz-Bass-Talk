@@ -137,6 +137,7 @@ tangents meet.
 
 - Custom LFOs: a row with no target no longer counts (with every target gone it does nothing). `wobble*.oneshot` is **RETRIGGER**: the cycle restarts from every note and keeps running (was: once, then holding); a legato note (mono, legato on, a key still held) doesn't restart it, as the other LFOs.
 - RUIN EQ: `grind<n>.eq_count` (1-4, default 4): only the first n bands are used.
+- RUIN EQ band types (owner's call, 16 Dec): `grind<n>.eq_b<b>_type` has the moving filter's eleven band types (`BT_*`), worked out by the same band maths held still (`EqBands` in `grind.ts` / `Grind.h`: an SVF mix per band, four sections for the 48 dB cuts, a comb with its own write position, the four-all-pass phaser); a bell or shelf at 0 dB is skipped; coefficients glide over the control block. Old `high pass` / `low pass` bands load as `low cut 12` / `high cut 12` (`migrateRuinEqTypes`).
 - RUIN filter bands on **cross**: the band's position t runs along a curve through all four corners (`crossX` = 0.5 - 0.5 cos 3πt for the frequency, `crossY` = 0.5 + 0.5 sin 2πt for the gain), so random wanders the whole square instead of one diagonal; band 1's live value carries t on up down and cross.
 
 ### Drive types (owner's call, 27 Nov: rebuilt; this replaces the type list in the GRIND paragraph above)

@@ -187,6 +187,17 @@ function migrateAttackCurve(src: Record<string, unknown>): Record<string, unknow
  * place, 0.5 still each type's classic sound).
  */
 /** The old three-knob EQ (low / mid at a frequency / high gains) as the four-band EQ: the same shelves and bell. */
+/** RUIN's EQ bands before they got the moving filter's types (16 Dec): a high-pass and a low-pass were 12 dB cuts. */
+function migrateRuinEqTypes(src: Record<string, unknown>): Record<string, unknown> {
+  let out = src;
+  for (const [k, v] of Object.entries(src)) {
+    if (!/^grind\d\.eq_b\d_type$/.test(k) || (v !== 'high pass' && v !== 'low pass')) continue;
+    if (out === src) out = { ...src };
+    out[k] = v === 'high pass' ? 'low cut 12' : 'high cut 12';
+  }
+  return out;
+}
+
 function migrateEq(src: Record<string, unknown>): Record<string, unknown> {
   const old = ['eq.low_gain', 'eq.mid_gain', 'eq.mid_freq', 'eq.high_gain'];
   if (!old.some((k) => k in src)) return src;
@@ -386,7 +397,7 @@ function migrateWobOffsets(src: Record<string, unknown>): Record<string, unknown
  */
 export function validatePatch(input: unknown): ValidationResult {
   const issues: ValidationIssue[] = [];
-  const src = migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>)))))))))))))));
+  const src = migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateRuinEqTypes(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>))))))))))))))));
   const rawMeta = src.meta && typeof src.meta === 'object' ? (src.meta as PatchMeta) : undefined;
   const meta: PatchMeta = { ...(rawMeta ?? {}), name: typeof rawMeta?.name === 'string' ? rawMeta.name : 'Untitled' };
   if (!rawMeta) issues.push({ param: 'meta', message: 'missing meta' });

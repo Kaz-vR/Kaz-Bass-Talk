@@ -50951,7 +50951,7 @@
       "grind1.ph_clock": "hz",
       "grind1.ph_feedback": 0.29,
       "grind1.ph_stereo": 90,
-      "grind1.eq_b1_type": "high pass",
+      "grind1.eq_b1_type": "low cut 12",
       "grind1.eq_b1_freq": 532,
       "grind1.eq_b1_gain": 4.1,
       "grind1.eq_b1_q": 0.71,

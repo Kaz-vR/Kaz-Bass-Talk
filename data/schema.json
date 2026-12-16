@@ -9490,12 +9490,21 @@
       "label": "Grind 1 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind1",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b1_freq",
@@ -9538,12 +9547,21 @@
       "label": "Grind 1 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b2_freq",
@@ -9586,12 +9604,21 @@
       "label": "Grind 1 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b3_freq",
@@ -9634,12 +9661,21 @@
       "label": "Grind 1 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind1",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b4_freq",
@@ -10411,12 +10447,21 @@
       "label": "Grind 2 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind2",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b1_freq",
@@ -10459,12 +10504,21 @@
       "label": "Grind 2 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b2_freq",
@@ -10507,12 +10561,21 @@
       "label": "Grind 2 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b3_freq",
@@ -10555,12 +10618,21 @@
       "label": "Grind 2 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind2",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b4_freq",
@@ -11332,12 +11404,21 @@
       "label": "Grind 3 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind3",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b1_freq",
@@ -11380,12 +11461,21 @@
       "label": "Grind 3 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b2_freq",
@@ -11428,12 +11518,21 @@
       "label": "Grind 3 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b3_freq",
@@ -11476,12 +11575,21 @@
       "label": "Grind 3 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind3",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b4_freq",
@@ -12253,12 +12361,21 @@
       "label": "Grind 4 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind4",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b1_freq",
@@ -12301,12 +12418,21 @@
       "label": "Grind 4 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b2_freq",
@@ -12349,12 +12475,21 @@
       "label": "Grind 4 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b3_freq",
@@ -12397,12 +12532,21 @@
       "label": "Grind 4 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind4",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b4_freq",
@@ -27618,12 +27762,21 @@
       "label": "Grind 5 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind5",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b1_freq",
@@ -27666,12 +27819,21 @@
       "label": "Grind 5 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b2_freq",
@@ -27714,12 +27876,21 @@
       "label": "Grind 5 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b3_freq",
@@ -27762,12 +27933,21 @@
       "label": "Grind 5 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind5",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b4_freq",
@@ -28603,12 +28783,21 @@
       "label": "Grind 6 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind6",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b1_freq",
@@ -28651,12 +28840,21 @@
       "label": "Grind 6 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b2_freq",
@@ -28699,12 +28897,21 @@
       "label": "Grind 6 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b3_freq",
@@ -28747,12 +28954,21 @@
       "label": "Grind 6 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind6",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b4_freq",
@@ -29588,12 +29804,21 @@
       "label": "Grind 7 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind7",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b1_freq",
@@ -29636,12 +29861,21 @@
       "label": "Grind 7 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b2_freq",
@@ -29684,12 +29918,21 @@
       "label": "Grind 7 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b3_freq",
@@ -29732,12 +29975,21 @@
       "label": "Grind 7 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind7",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b4_freq",
@@ -30573,12 +30825,21 @@
       "label": "Grind 8 EQ 1 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
         "low shelf",
-        "high pass"
+        "bell",
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "low shelf",
       "group": "grind8",
-      "describes": "Band 1: a low shelf (double-click its ball for a high-pass)."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b1_freq",
@@ -30621,12 +30882,21 @@
       "label": "Grind 8 EQ 2 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Band 2: a bell (double-click its ball for a notch)."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b2_freq",
@@ -30669,12 +30939,21 @@
       "label": "Grind 8 EQ 3 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
         "bell",
-        "notch"
+        "notch",
+        "high shelf",
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Band 3: a bell (double-click its ball for a notch)."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b3_freq",
@@ -30717,12 +30996,21 @@
       "label": "Grind 8 EQ 4 type",
       "type": "enum",
       "options": [
+        "low cut 48",
+        "low cut 12",
+        "low shelf",
+        "bell",
+        "notch",
         "high shelf",
-        "low pass"
+        "high cut 12",
+        "high cut 48",
+        "band",
+        "comb",
+        "phaser"
       ],
       "default": "high shelf",
       "group": "grind8",
-      "describes": "Band 4: a high shelf (double-click its ball for a low-pass)."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band keeps only a band round Freq (Q = how narrow); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b4_freq",
