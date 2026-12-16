@@ -51,6 +51,8 @@ const GUTTER = 0.5 * U;
 /** the padding inside every box, in units (the grid inside stays 24 x 16); a dev preview can try another */
 const PAD = ((): number => { try { const v = parseFloat(localStorage.getItem('ruin-osc-pad') ?? ''); return Number.isFinite(v) ? v : 1.5; } catch { return 1.5; } })();
 const PSH = PAD - 1.5;
+/** the boxes' padding in units, for the other tabs (tab-look.ts) */
+export const BOX_PAD = PAD;
 const BOX_W = (24 + 2 * PAD) * U, BOX_H = (16 + 2 * PAD) * U;
 const OLD_REGION_W = 1470 * F, OLD_ROWS_BOTTOM = 644 * F;
 const REGION_W = 4 * BOX_W + 3 * GUTTER;

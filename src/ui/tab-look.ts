@@ -5,16 +5,18 @@
  * own layout and spacing.
  */
 
+import { BOX_PAD } from './osc-grid';
+
 /** sizes in the tab's own pixels: the tab is scaled by --k, so a size divided by it lands at the OSC page's size */
 export const TAB_LOOK_CSS = `
 .osc-page.tp-hide { visibility: hidden !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg { min-height: 0 !important; max-height: none !important; }
 /* the LFO page on the OSC page's unit grid (owner's call, 16 Dec): four 27u columns with 0.5u gutters (the OSC
-   boxes' own), the CUSTOM LFO and TARGET boxes 24u tall with the OSC boxes' 1.5u padding all round, the four small
-   LFOs 14u tall with 1.5u at the sides and 1u at the top and bottom; every power switch the OSC page's 1u square */
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all { grid-template-columns: repeat(4, calc(var(--u) * 27)) !important; grid-template-rows: calc(var(--u) * 24) calc(var(--u) * 14) !important; gap: calc(var(--u) * 0.5) !important; padding: 0 !important; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > :is(.lfo5-main, .lfo5-settings) { padding: calc(var(--u) * 1.5) !important; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb { padding: var(--u) calc(var(--u) * 1.5) !important; grid-template-rows: var(--u) minmax(0, 1fr) auto !important; row-gap: calc(var(--u) * 0.5) !important; align-content: stretch !important; }
+   boxes' own width), the four small LFOs 14u tall and CUSTOM LFO and TARGET the rest, every box with the OSC boxes'
+   padding all round; every power switch the OSC page's 1u square */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all { grid-template-columns: repeat(4, calc(var(--u) * (24 + 2 * var(--pad)))) !important; grid-template-rows: calc(var(--u) * (32 + 4 * var(--pad) + 0.5 - 0.5 - 14)) calc(var(--u) * 14) !important; gap: calc(var(--u) * 0.5) !important; padding: 0 !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > :is(.lfo5-main, .lfo5-settings) { padding: calc(var(--u) * var(--pad)) !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb { padding: calc(var(--u) * var(--pad)) !important; grid-template-rows: var(--u) minmax(0, 1fr) auto !important; row-gap: calc(var(--u) * 0.5) !important; align-content: stretch !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .c > .ob-head { height: var(--u) !important; min-height: 0 !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all .ob-head > :is(.power, .ob-bar) { width: var(--u) !important; min-width: var(--u) !important; height: var(--u) !important; }
 
@@ -83,7 +85,7 @@ export function placeTab(osc: HTMLElement, el: HTMLElement, fill: boolean): void
   const par = (el.offsetParent as HTMLElement | null) ?? el.parentElement!;
   const pr = par.getBoundingClientRect(), s = pr.width / Math.max(1, par.offsetWidth);
   const ar = a.getBoundingClientRect(), zr = z.getBoundingClientRect();
-  const L = (ar.left - pr.left) / s, T = (ar.top - pr.top) / s, W = (zr.right - ar.left) / s, H = (zr.bottom - ar.top) / s, u = ar.height / 19 / s;
+  const L = (ar.left - pr.left) / s, T = (ar.top - pr.top) / s, W = (zr.right - ar.left) / s, H = (zr.bottom - ar.top) / s, u = ar.height / (16 + 2 * BOX_PAD) / s;
   const k = fill ? W / natW : Math.min(W / natW, H / natH);
   el.style.setProperty('width', `${W / k}px`, 'important');
   el.style.setProperty('height', `${H / k}px`, 'important'); // (the old pages' height is an important 452px)
@@ -92,6 +94,7 @@ export function placeTab(osc: HTMLElement, el: HTMLElement, fill: boolean): void
   el.classList.add('tpg');
   el.style.setProperty('--u', `${u / k}px`);
   el.style.setProperty('--k', String(k));
+  el.style.setProperty('--pad', String(BOX_PAD));
   watch(el);
 }
 
