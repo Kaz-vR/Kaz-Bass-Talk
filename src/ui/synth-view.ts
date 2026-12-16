@@ -4421,7 +4421,8 @@ export class SynthView {
     };
     let seed = 5;
     const noise = Array.from({ length: 400 }, () => ((seed = (seed * 16807) % 2147483647) / 2147483647));
-    const md6 = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'mid', opts);
+    // (every FX dial the OSC page's size, owner's call, 16 Dec)
+    const md6 = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
     const distLow = md6('dist.clean_below', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     distLow.title = 'Keeps everything below this frequency clean (the distortion only works on the part above it). Fully left = off.';
     // DRIVE: RUIN's drive on the FX page (Ableton's Overdrive layout): the band you drag, then the type,
@@ -4465,7 +4466,7 @@ export class SynthView {
     });
 
     // HYPER (owner's call, as Serum's): Rate, Detune, Retrig, Unison, Mix (DIMENSION taken off the page, owner's call 16 Dec)
-    const md = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'mid', opts);
+    const md = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
     const hyperUni = h('div', 'hyper-uni',
       h('div', 'k uni-dial', this.chip('UNI', () => this.num('hyper.unison'), (v) => this.set('hyper.unison', v), 1, 7, ['hyper.unison'], 'Unison: how many copies are stacked (1-7)')),
       this.toggle('hyper.retrig', 'RETRIG', 'small'));
@@ -6074,7 +6075,9 @@ export class SynthView {
   private placeTab(): void {
     const el = ({ LFO: this.modPage, RUIN: this.grindPage, FX: this.fxPage, PRESETS: this.presetPage } as Record<string, HTMLElement | null | undefined>)[this.curTab];
     if (!el || !this.grid.active) return;
-    placeTab(this.oscPage!, el, this.curTab === 'PRESETS');
+    // FX, RUIN and PRESETS at the OSC page's own scale (owner's call, 16 Dec); FX laid out by the OSC page's own layout
+    if (this.curTab === 'FX') { placeTab(this.oscPage!, el, 'unit', 'tpo'); this.grid.layFx(el); }
+    else placeTab(this.oscPage!, el, this.curTab === 'LFO' ? 'fit' : 'unit');
     requestAnimationFrame(() => window.dispatchEvent(new Event('ruin:repaint')));
   }
 

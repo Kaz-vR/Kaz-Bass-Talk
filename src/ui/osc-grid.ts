@@ -426,14 +426,14 @@ export class OscGrid {
    * the picture's own resolution with the browser's Gaussian blur (smooth, no blocks), only when the picture drew,
    * and kept inside its box. Where the browser has no canvas filter the pictures keep their own glow only.
    */
-  private bloom(): void {
+  private bloom(root: HTMLElement = this.osc): void {
     const PASSES: [number, number][] = [[2.0, 1.0], [8.8, 0.8]];
     const M = Math.ceil(8.8 * 3);
     const dirty = new Set<() => void>();
     let raf = 0;
     const flush = (): void => { raf = 0; for (const f of dirty) f(); dirty.clear(); };
     const mark = (f: () => void): void => { dirty.add(f); if (!raf) raf = requestAnimationFrame(flush); };
-    for (const pr of qa('.ob-print', this.osc)) {
+    for (const pr of qa('.ob-print', root)) {
       const src = qo('canvas.disp', pr) as HTMLCanvasElement | null;
       const sg = src?.getContext('2d');
       if (!src || !sg) continue;
@@ -483,6 +483,26 @@ export class OscGrid {
     this.undo.push(() => { if (raf) cancelAnimationFrame(raf); raf = 0; });
   }
 
+  private layBox: ((p: HTMLElement, k: string, at?: [number, number]) => void) | null = null;
+  private bloomed = new WeakSet<HTMLElement>();
+  /**
+   * The FX page in the OSC page's place (owner's call, 16 Dec: "the FX page in the style of the OSC page"): its eight
+   * boxes on the OSC boxes' eight spots, each laid out exactly as an OSC box (the same unit grid, padding, power square,
+   * title, dropdown, OCT / SEM / FIN, picture, 4-unit knobs and labels) and its pictures with the same glow. The page
+   * must be at the OSC page's scale (12 px to the unit) with its top-left on OSC A's.
+   */
+  layFx(page: HTMLElement): boolean {
+    if (!this.active || !this.layBox) return false;
+    if (this.bloomed.has(page)) return true;   // laid out once per layout pass (its own fits follow the font lab and the dropdowns)
+    const o = BOX[PANELS.osca], spots = Object.values(PANELS);
+    qa(':scope > .c.ob', page).forEach((b, i) => {
+      const r = BOX[spots[i]];
+      if (r) this.layBox?.(b, b.classList.contains('box-hyper') ? 'fx-hyper' : 'fx', [Math.round(d(r[0])) - Math.round(d(o[0])), Math.round(d(r[1])) - Math.round(d(o[1]))]);
+    });
+    this.bloomed.add(page); this.bloom(page);
+    return true;
+  }
+
   private scope(): HTMLElement[] {
     const roots = [this.osc, ...['.v2-top', '.v2-bottom', '.kb-strip'].map((s) => q(s, this.page)), ...qa('.wood', this.page)];
     return [...roots, ...roots.flatMap((r) => qa('*', r))];
@@ -491,6 +511,8 @@ export class OscGrid {
   private restore(): void {
     for (const u of this.undo.reverse()) u();
     this.undo = [];
+    this.layBox = null;
+    this.bloomed = new WeakSet();
     for (const [el, c] of this.added) el.classList.remove(c);
     this.added = [];
     for (const [el, st] of this.saved) {
@@ -584,11 +606,17 @@ export class OscGrid {
       const t = el instanceof HTMLSelectElement ? el.selectedOptions[0]?.textContent ?? '' : el.textContent ?? '';
       return getComputedStyle(el).textTransform === 'uppercase' ? t.trim().toUpperCase() : t.trim();
     };
-    for (const k of Object.keys(PANELS) as PanelKey[]) {
-      const p = panels[k];
+    /** one box on the unit grid: an OSC box (k its key) or, with `at`, an FX box (k 'fx' or 'fx-hyper') placed at that spot */
+    const layPanel = (p: HTMLElement, k: string, at?: [number, number]): void => {
       for (const side of ['left', 'right', 'top', 'bottom']) imp(p, `border-${side}-width`, '1px');
-      const [bx, by] = [BOX[PANELS[k]][0], BOX[PANELS[k]][1]];
-      Object.assign(p.style, { position: 'absolute', left: `${Math.round(d(bx))}px`, top: `${Math.round(d(by))}px`, width: `${(24 + 2 * PAD) * u}px`, height: `${(16 + 2 * PAD) * u}px`, boxSizing: 'border-box', overflow: 'visible' });
+      const [bx, by] = at ?? [Math.round(d(BOX[PANELS[k as PanelKey]][0])), Math.round(d(BOX[PANELS[k as PanelKey]][1]))];
+      Object.assign(p.style, { position: 'absolute', left: `${bx}px`, top: `${by}px`, width: `${(24 + 2 * PAD) * u}px`, height: `${(16 + 2 * PAD) * u}px`, boxSizing: 'border-box', overflow: 'visible' });
+      if (at) {
+        // the classes the OSC boxes get from the old layout pass: the header's parts in the box, the power square, the dropdown
+        const hd = qo('.ob-head', p); if (hd) this.ac(hd, 'gk-contents');
+        const pw0 = qo(':scope > .ob-head > .power', p); if (pw0) this.ac(pw0, 'gk-rpw');
+        const s0 = qo(':scope > .ob-head > .sel', p); if (s0) this.ac(s0, 'gk-sel');
+      }
       const cl = p.clientLeft, ct = p.clientTop;
       /** a box in units from the box's top-left corner (outer edge) */
       const pos = (el: HTMLElement, x: number, y: number, w: number | null, h: number | null): void => {
@@ -628,7 +656,7 @@ export class OscGrid {
       const T0 = 1.5 * u, ROW1_BASE = 2.5 * u, GRID_BOTTOM = 17.5 * u, RIGHT = 25.5 * u;
       const colX = (c: number): number => (1.5 + 5 * c) * u;
       // --- the scope: no header, no padding, the picture fills the box
-      if (k === 'scope') { const g = q('.scope-glass', p); pos(g, 0.75 - PSH, 0.75 - PSH, 25.5 + 2 * PSH, 17.5 + 2 * PSH); /* the scope has no padding: the screen fills the box with the thin border it had before */ const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } continue; }
+      if (k === 'scope') { const g = q('.scope-glass', p); pos(g, 0.75 - PSH, 0.75 - PSH, 25.5 + 2 * PSH, 17.5 + 2 * PSH); /* the scope has no padding: the screen fills the box with the thin border it had before */ const c = qo('canvas', g); if (c) { Object.assign(c.style, { width: '100%', height: '100%', transform: 'none' }); } return; }
       // --- row 1: power, title, divider, dropdown + arrow
       const head = q('.ob-head', p);
       const pw = qo('.ob-head > .power, .ob-head > .ob-bar', p);
@@ -742,6 +770,21 @@ export class OscGrid {
         ks.forEach((kk, i) => knobCol(kk, 1.5 + i));   // CLIP and LEVEL in the middle of the box, one unit between them
       } else if (k === 'noise') {
         ks.forEach((kk, i) => knobCol(kk, i));   // density, tail, lo cut, level; KEY and DI after them
+      } else if (k === 'fx-hyper') {
+        // HYPER as OSC A / B: UNI's number in the first column, Rate, Detune and Mix after it, RETRIG's light after them
+        const hu = qo('.hyper-uni', p); if (hu) this.ac(hu, 'gk-contents');
+        const uni = q('.k.uni-dial', p); numberBlock(uni, q('.chip', uni), q('.chip-label', uni), 0);
+        qa('.ob-dials > .k:not(.uni-dial)', p).forEach((kk, i) => knobCol(kk, i + 1));
+      } else if (k === 'fx') {
+        // the knobs centred in the five columns (one unit between them), as AMP's four and SUB's two; the EQ's three
+        // band knobs share their columns (one band shows at a time) and SCALE comes after them
+        const slots: HTMLElement[][] = [];
+        for (const c of qa(':scope > *', dials ?? p)) {
+          if (c.matches('.k') && qo('canvas.knob', c)) slots.push([c]);
+          else if (c.matches('.eq-set')) qa(':scope > .k', c).forEach((kk, i) => { (slots[i] ??= []).push(kk); });
+        }
+        const shown = slots.length, c0 = (5 - shown) / 2;
+        slots.forEach((grp, i) => grp.forEach((kk) => knobCol(kk, c0 + i)));
       }
       const refit = (): void => { headFit(); chipFit(); labFits.forEach((f) => f()); ledFit(); };
       // --- lights: positioned by their centre on the unit grid
@@ -758,6 +801,7 @@ export class OscGrid {
           ['route-a', 'route-b', 'route-s', 'route-n'].forEach((c, i) => at(q('.' + c, p), colX(0) + (1 + 2 * (i % 2)) * u, (14.25 + 1.5 * ((i / 2) | 0)) * u));   // the middle of the pair on the middle of the knob and its label
         }
         if (k === 'sub') at(qo('.direct-out', p), 19 * u, 15 * u, false, true);   // DI to the right of the two knobs
+        if (k === 'fx-hyper') at(qo('.hyper-uni > .led', p), RIGHT, 14.5 * u, true);   // RETRIG after Mix, against the grid's right edge, on the knobs' middle
         if (k === 'noise') {
           const kbtn = qo('.ob-corner button', p);
           if (kbtn && kbtn.parentElement !== p) { const home = kbtn.parentElement, next = kbtn.nextSibling; p.appendChild(kbtn); this.undo.push(() => { home?.insertBefore(kbtn, next); }); }
@@ -767,7 +811,11 @@ export class OscGrid {
       refit();
       fits.push(...[refit]);
       const sel2 = sn; if (sel2) { const mo = new MutationObserver(refit); mo.observe(sel2, { childList: true, subtree: true }); sel2.addEventListener('change', refit); this.undo.push(() => { mo.disconnect(); sel2.removeEventListener('change', refit); }); }
-    }
+      // the chips' values change (OCT -1 to 0): their row is placed by its ink again
+      const ch2 = chips; if (ch2) { const mo = new MutationObserver(() => chipFit()); mo.observe(ch2, { childList: true, subtree: true, characterData: true }); this.undo.push(() => mo.disconnect()); }
+    };
+    this.layBox = layPanel;
+    for (const k of Object.keys(PANELS) as PanelKey[]) layPanel(panels[k], k);
     const onText = (): void => { for (const f of fits) f(); };
     window.addEventListener('ruin:osc-text', onText); this.undo.push(() => window.removeEventListener('ruin:osc-text', onText));
     void document.fonts?.ready.then(() => { if (this.active || true) for (const f of fits) f(); });
