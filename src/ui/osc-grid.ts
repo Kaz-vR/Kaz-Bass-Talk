@@ -151,7 +151,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
 /* the preset name in a dark pill with a faint edge */
-.v2.v2.v2.v2 .v2-top .pre-sel::before { content: ''; position: absolute; z-index: -1; left: 49px; top: -3px; width: 341px; height: 33px; box-sizing: border-box;
+.v2.v2.v2.v2 .v2-top .pre-sel::before { content: ''; position: absolute; z-index: -1; left: var(--pill-l, 49px); top: -3px; width: var(--pill-w, 341px); height: 33px; box-sizing: border-box;
   background: #151515; border: 1px solid #181818; border-radius: 5px; pointer-events: none; }
 /* titles: larger, tighter, a light tint of the box colour */
 .v2.v2.v2.v2 .osc-page .c.ob:not(.is-off) .c-title { color: var(--knob-accent) !important; text-shadow: 0 0 1px color-mix(in srgb, var(--deep, #000) 40%, #000), 0 0 2px color-mix(in srgb, var(--deep, #000) 25%, #000) !important; }
@@ -1063,6 +1063,22 @@ export class OscGrid {
       const hist = qo('.pre-hist', top);
       to(ht, hist, 930);
       [963, 999, 1036].forEach((x, i) => { const bt = hist ? (qa('button', hist)[i] ?? null) : null; to(ht, bt, x, bt ? qo('svg', bt) : null, true); });
+      // the preset selector in the middle of the page (owner's pick, option 2): its box centred on the gutter between the 2nd and 3rd
+      // box, the name centred in it, the two steps at its two ends, undo / redo / save after it
+      if (nm && steps[0] && steps[1] && hist) {
+        const rc = (e: Element): DOMRect => e.getBoundingClientRect();
+        const kk = rc(nm).width / nm.offsetWidth || 1;           // screen px per local px
+        const MID = (rc(panels.oscb).right + rc(panels.amp).left) / 2, pillW = 341 * kk;   // the box keeps the width it had
+        const shift = (el: HTMLElement, dx: number): void => { const cur = parseFloat(el.dataset.dx ?? '0'); el.dataset.dx = String(cur + dx / kk); el.style.setProperty('translate', `${cur + dx / kk}px 0`, 'important'); };
+        for (const [pn, v] of [['width', `${pillW / kk}px`], ['padding', '0 45px'], ['justify-content', 'center'], ['box-sizing', 'border-box']]) nm.style.setProperty(pn, v, 'important');
+        for (const e of [nm, ...steps, hist]) { e.dataset.dx = '0'; e.style.removeProperty('translate'); }
+        const L = MID - pillW / 2, R = MID + pillW / 2;
+        shift(nm, L - rc(nm).left);
+        ps.style.setProperty('--pill-l', `${(L - rc(ps).left) / kk}px`); ps.style.setProperty('--pill-w', `${pillW / kk}px`);
+        shift(steps[0], L + 11 * kk - rc(steps[0]).left);
+        shift(steps[1], R - 11 * kk - rc(steps[1]).width - rc(steps[1]).left);
+        shift(hist, R + 18 * kk - rc(hist).left);
+      }
     }
     {
       const ks = q('.kb-strip', page), r42 = R(42);
