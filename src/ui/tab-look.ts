@@ -9,6 +9,15 @@
 export const TAB_LOOK_CSS = `
 .osc-page.tp-hide { visibility: hidden !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg { min-height: 0 !important; max-height: none !important; }
+/* the LFO page on the OSC page's unit grid (owner's call, 16 Dec): four 27u columns with 0.5u gutters (the OSC
+   boxes' own), the CUSTOM LFO and TARGET boxes 24u tall with the OSC boxes' 1.5u padding all round, the four small
+   LFOs 14u tall with 1.5u at the sides and 1u at the top and bottom; every power switch the OSC page's 1u square */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all { grid-template-columns: repeat(4, calc(var(--u) * 27)) !important; grid-template-rows: calc(var(--u) * 24) calc(var(--u) * 14) !important; gap: calc(var(--u) * 0.5) !important; padding: 0 !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > :is(.lfo5-main, .lfo5-settings) { padding: calc(var(--u) * 1.5) !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb { padding: var(--u) calc(var(--u) * 1.5) !important; grid-template-rows: var(--u) minmax(0, 1fr) auto !important; row-gap: calc(var(--u) * 0.5) !important; align-content: stretch !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .c > .ob-head { height: var(--u) !important; min-height: 0 !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all .ob-head > :is(.power, .ob-bar) { width: var(--u) !important; min-width: var(--u) !important; height: var(--u) !important; }
+
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page { grid-template-rows: minmax(0, 1fr) !important; overflow: hidden; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page > .pp-col { min-height: 0 !important; height: auto !important; }
 
