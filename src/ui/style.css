@@ -1946,3 +1946,7 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .v2-bottom .k-val,
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .glide-val,
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .ro-val { font-family: 'LT Inter', Inter, sans-serif !important; font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0.5px !important; }
+
+/* box text colours (owner, 16 Dec): what you click or read the value of is white, every label is the same grey, on or off */
+.v2.v2.v2.v2 [class*="box-"] .chip-val, .v2.v2.v2.v2 [class*="box-"] .envn-val { color: #fff !important; }
+.v2.v2.v2.v2.v2.v2.v2 [class*="box-"] .lbl, .v2.v2.v2.v2.v2.v2.v2 [class*="box-"] .led.route, .v2.v2.v2.v2.v2.v2.v2 [class*="box-"] .led.route.on { color: #a0a0a0 !important; }
