@@ -15,6 +15,7 @@ import { BELL_ARCHETYPES, type BellArchetype, rollBells } from './bells-roll';
 import { BANK, bankKey } from '../engine/core/wavetable';
 import { WOB_MAX_POINTS, WOB_RANDOM_STEPS, WOB_TABLE, WOB_TEMPLATES, wobPointsAt, wobSmoothRadius, wobSmoothTable, wobTableAt, type WobPoint } from '../engine/core/wobshape';
 import { toHex } from './color';
+import { placeTab, TAB_LOOK_CSS, unplaceTab } from './tab-look';
 import { GRID_H, GRID_SCALE, GRID_W, OscGrid } from './osc-grid';
 
 type OnChange = (id: string, value: ParamValue) => void;
@@ -1523,7 +1524,7 @@ export class SynthView {
       }
       fit();
     };
-    this.grid.onChange = fit;
+    this.grid.onChange = () => { fit(); this.placeTab(); };
     new ResizeObserver(fit).observe(root);
     new ResizeObserver(fit).observe(this.page);
     // the OSC page is the first tab: lay it out once the page is up and the fonts are in (again when they arrive)
@@ -6038,15 +6039,28 @@ export class SynthView {
       this.pageShelf = this.presets?.current().shelf || this.pageShelf || (this.presets?.shelves()[0]?.id ?? '');
       this.renderPresetPage();
     }
-    // leaving the OSC page: put its elements back first, so the display:none below is not undone by the restore
-    if (t !== 'OSC') this.grid.leave();
+    // every tab keeps the OSC page's frame (owner's pick, 16 Dec): the OSC page stays laid out, its boxes hidden, and
+    // the tab's own page sits over the boxes' region in the OSC look (tab-look.ts)
+    this.curTab = t;
     for (const [name, el] of pages) {
-      // The browser keeps the synth page's height; LFO and FX take what they need.
-      if (name === 'PRESETS' && this.pageHeight) el.style.height = `${this.pageHeight}px`;
+      if (name === 'OSC') { el.style.display = ''; el.classList.toggle('tp-hide', t !== 'OSC'); continue; }
+      if (name !== t) unplaceTab(el);
       el.style.display = name === t ? '' : 'none';
     }
-    // the OSC page is on the Grid Kid layout; every other tab keeps the old look
-    if (t === 'OSC') this.grid.enter();
+    if (!this.tabLookEl) { this.tabLookEl = document.createElement('style'); this.tabLookEl.textContent = TAB_LOOK_CSS; document.head.append(this.tabLookEl); }
+    if (!this.grid.active) this.grid.enter();
+    else this.placeTab();
+  }
+
+  private curTab = 'OSC';
+  private tabLookEl: HTMLStyleElement | null = null;
+
+  /** the open tab's page over the OSC boxes' region (again after the OSC layout changes) */
+  private placeTab(): void {
+    const el = ({ LFO: this.modPage, RUIN: this.grindPage, FX: this.fxPage, PRESETS: this.presetPage } as Record<string, HTMLElement | null | undefined>)[this.curTab];
+    if (!el || !this.grid.active) return;
+    placeTab(this.oscPage!, el, this.curTab === 'PRESETS');
+    requestAnimationFrame(() => window.dispatchEvent(new Event('ruin:repaint')));
   }
 
   /** Three columns: the shelves, the presets on the chosen shelf, the selected preset up close. */
