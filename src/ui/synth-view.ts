@@ -499,7 +499,7 @@ function mainFilterIconPath(type: string): string {
 function readBevel(cs: CSSStyleDeclaration) {
   const c = (n: string, d: string) => { const v = cs.getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : d; };
   const a = (n: string, d: number) => { const v = parseFloat(cs.getPropertyValue(n)); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
-  return { lc: c('--kb-light-c', '#ffffff'), la: a('--kb-light-a', 0.23), dc: c('--kb-dark-c', '#000000'), da: a('--kb-dark-a', 0.6), sc: c('--kb-shadow-c', '#000000'), sa: a('--kb-shadow-a', 1), ta: a('--kb-tint-a', 1) };
+  return { lc: c('--kb-light-c', '#ffffff'), la: a('--kb-light-a', 0.23), dc: c('--kb-dark-c', '#000000'), da: a('--kb-dark-a', 0.6), sc: c('--kb-shadow-c', '#000000'), sa: a('--kb-shadow-a', 1), ta: a('--kb-tint-a', 0.05) };
 }
 function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number; deep?: string; bevel?: { lc: string; la: number; dc: string; da: number; sc: string; sa: number; ta: number } }): void {
   const { cx, cy, r, av, zero, a0, a1, accent, off } = k;
@@ -664,7 +664,7 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       // (a small dial, the bar's FM: a lighter shadow and a thinner, paler pointer in a dark rim)
       const small = r < 18;
       // the bevel's three tones and the box-colour edge (owner's pick, 16 Dec): the colour tuner moves each one's colour and strength
-      const bv = k.bevel ?? { lc: '#ffffff', la: 0.23, dc: '#000000', da: 0.6, sc: '#000000', sa: 1, ta: 1 };
+      const bv = k.bevel ?? { lc: '#ffffff', la: 0.23, dc: '#000000', da: 0.6, sc: '#000000', sa: 1, ta: 0.05 };
       const rgba = (hex: string, a: number) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
       g.shadowColor = small ? 'rgba(0,0,0,0.4)' : rgba(bv.sc, bv.sa);
       g.shadowBlur = small ? 3 : 6;
