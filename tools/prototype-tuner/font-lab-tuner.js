@@ -44,7 +44,7 @@
   .fl-r label{color:#9b958f;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
   .fl-r input[type=range]{width:100%;accent-color:#f25d07;margin:0}
   .fl-r input[type=number],.fl-r select{width:100%;box-sizing:border-box;height:24px;background:#000;border:1px solid #4a4542;color:#ece8e4;font:500 11px ui-monospace,monospace;padding:0 4px}
-  .fl-r select,.fl-r .famc{grid-column:2 / 4;font-family:system-ui}.fl-r .famc{width:100%;box-sizing:border-box;height:24px;background:#000;border:1px solid #4a4542;color:#ece8e4;font:500 11px system-ui;padding:0 6px}.fl-r input[type=color]{width:52px;height:24px;padding:0;border:1px solid #4a4542;background:#000}
+  .fl-r .fpick{grid-column:2 / 4;height:24px;text-align:left;text-transform:none;letter-spacing:0;font-size:12px;padding:0 8px}.fl-r select,.fl-r .famc{grid-column:2 / 4;font-family:system-ui}.fl-r .famc{width:100%;box-sizing:border-box;height:24px;background:#000;border:1px solid #4a4542;color:#ece8e4;font:500 11px system-ui;padding:0 6px}.fl-r input[type=color]{width:52px;height:24px;padding:0;border:1px solid #4a4542;background:#000}
   .fl-tog{position:fixed;left:10px;top:calc(50% + 120px);transform:translateY(-50%);z-index:9300;width:30px;height:30px;border-radius:50%;border:1px solid #4a4542;background:#0d0b0a;color:#9b958f;font:600 10px system-ui;cursor:pointer;opacity:.55;display:grid;place-items:center;padding:0}
   .fl-tog:hover,.fl-tog.on{opacity:1;color:#ece8e4}.fl-tog.on{border-color:#f25d07}
   .fl-msg{position:fixed;top:60px;left:400px;z-index:9200;max-width:420px;padding:10px 14px;background:#0d0b0a;border:1px solid #3a3330;font:400 12px system-ui;color:#ece8e4;display:none;white-space:pre-wrap}`;
@@ -73,14 +73,14 @@
   const same = (k) => JSON.stringify(cur[k]) === JSON.stringify(DEF[k]);
   const sync = () => { for (const [k] of G) { const c = cards[k], v = cur[k], q = (s) => c.querySelector(s);
     if (![...q('.fam').options].some((o) => o.value === v.fam)) q('.fam').append(new Option(v.fam.split(',')[0].replace(/'/g, ''), v.fam));
-    q('.fam').value = v.fam; q('.famc').value = ''; q('.size').value = v.size; q('.sizen').value = v.size; q('.w').value = v.w; q('.wn').value = v.w; q('.ls').value = v.ls; q('.lsn').value = v.ls; if (q('.col')) q('.col').value = v.col;
+    q('.fam').value = v.fam; q('.famc').value = ''; { const o = q('.fam').selectedOptions[0]; const b = q('.fpick'); b.textContent = (o ? o.textContent : v.fam) + '  ▾'; b.style.fontFamily = v.fam; } q('.size').value = v.size; q('.sizen').value = v.size; q('.w').value = v.w; q('.wn').value = v.w; q('.ls').value = v.ls; q('.lsn').value = v.ls; if (q('.col')) q('.col').value = v.col;
     if (q('.coloff')) q('.coloff').value = v.coloff; c.classList.toggle('mod', !same(k)); } };
   const build = () => {
     for (const [k, name, note] of G) {
       const colour = info[k].colour;
       const c = document.createElement('div'); c.className = 'fl-card'; cards[k] = c;
       c.innerHTML = `<h5><i class="fl-ch">▾</i><span>${name}</span><button class="rs">Reset</button></h5><div class="fl-body"><div class="fl-note">${note}</div>
-      <div class="fl-r"><label>Font</label><select class="fam">${FAMS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></div>
+      <div class="fl-r"><label>Font</label><select class="fam" style="display:none">${FAMS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><button class="fpick" type="button"></button></div>
       <div class="fl-r"><label>Or type</label><input type="text" class="famc" placeholder="any font name, Enter"></div>
       <div class="fl-r"><label>Size</label><input type="range" class="size" min="4" max="30" step="0.02"><input type="number" class="sizen" step="0.01"></div>
       <div class="fl-r"><label>Weight</label><input type="range" class="w" min="300" max="700" step="100"><input type="number" class="wn" step="100"></div>
@@ -90,6 +90,12 @@
       list.append(c);
       const q = (s) => c.querySelector(s), set = (p, v) => { cur[k][p] = v; sync(); push(); };
       q('.fam').addEventListener('change', () => set('fam', q('.fam').value));
+      q('.fpick').addEventListener('click', (e) => { e.stopPropagation(); const old = document.querySelector('.fl-menu'); if (old) { old.remove(); return; }
+        const m = document.createElement('div'); m.className = 'fl-menu'; const r = q('.fpick').getBoundingClientRect();
+        m.style.cssText = `position:fixed;z-index:99999;left:${r.left}px;width:${r.width}px;max-height:260px;overflow:auto;background:#0d0b0a;border:1px solid #f25d07;box-shadow:0 8px 30px #000;` + (r.bottom + 262 > innerHeight ? `bottom:${innerHeight - r.top}px` : `top:${r.bottom}px`);
+        for (const o of q('.fam').options) { const it = document.createElement('div'); it.textContent = o.textContent; it.style.cssText = `padding:7px 10px;font:500 13px ${o.value};color:#ece8e4;cursor:pointer;` + (o.value === cur[k].fam ? 'background:#2a2523' : ''); it.onmouseenter = () => { it.style.background = '#3a3330'; }; it.onmouseleave = () => { it.style.background = o.value === cur[k].fam ? '#2a2523' : ''; };
+          it.onclick = () => { m.remove(); set('fam', o.value); }; m.append(it); }
+        document.body.append(m); setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }), 0); });
       q('.famc').addEventListener('change', () => { const n = q('.famc').value.trim().replace(/['"]/g, ''); if (n) set('fam', `'${n}', sans-serif`); });
       for (const [p, r, n] of [['size', '.size', '.sizen'], ['w', '.w', '.wn'], ['ls', '.ls', '.lsn']]) {
         q(r).addEventListener('input', () => set(p, +q(r).value));
