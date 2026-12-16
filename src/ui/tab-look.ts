@@ -20,6 +20,7 @@ export const TAB_LOOK_CSS = `
 .v2.v2.v2.v2 .tpo > .box-chorus { --knob-accent: var(--t-amp, #129b82); --line: var(--t-amp, #129b82); --deep: var(--t-amp-deep, #0b5d4e); --sq: var(--t-amp, #129b82); --led-lit: var(--t-amp-lit, #2fe0bd); }
 .v2.v2.v2.v2 .tpo > .box-hyper { --knob-accent: var(--t-sub, #6c3a9c); --line: var(--t-sub, #6c3a9c); --deep: var(--t-sub-deep, #41235e); --sq: var(--t-sub, #6c3a9c); --led-lit: var(--t-sub-lit, #a866f0); }
 .v2.v2.v2.v2 .tpo > .box-reverb { --knob-accent: var(--t-filter, #5f64c8); --line: var(--t-filter, #5f64c8); --deep: var(--t-filter-deep, #393c78); --sq: var(--t-filter, #5f64c8); --led-lit: var(--t-filter-lit, #8c91ff); }
+.v2.v2.v2.v2 .tpo > .c.ob.is-off :is(.ob-print, .knob, .k-label, .uni-dial, .ob-chips, .gk-sel, .led) { opacity: 0.45; filter: grayscale(1); }
 .v2.v2.v2.v2 .tpo .disp { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--deep, #000) 38%, transparent)) !important; }
 .v2.v2.v2.v2 .tpo .k-val { display: none !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg { min-height: 0 !important; max-height: none !important; }
