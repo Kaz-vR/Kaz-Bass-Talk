@@ -495,7 +495,13 @@ function mainFilterIconPath(type: string): string {
  * 'glass' (a dark glass dome), 'scale' (a printed tick scale around a machined cap). Same geometry: the
  * value shows outside the cap.
  */
-function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number; deep?: string }): void {
+// the knob bevel's tones, from the page's --kb-* variables (the colour tuner sets them); these defaults are the owner's pick
+function readBevel(cs: CSSStyleDeclaration) {
+  const c = (n: string, d: string) => { const v = cs.getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : d; };
+  const a = (n: string, d: number) => { const v = parseFloat(cs.getPropertyValue(n)); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d; };
+  return { lc: c('--kb-light-c', '#ffffff'), la: a('--kb-light-a', 0.45), dc: c('--kb-dark-c', '#000000'), da: a('--kb-dark-a', 0.6), sc: c('--kb-shadow-c', '#000000'), sa: a('--kb-shadow-a', 0.6), ta: a('--kb-tint-a', 0) };
+}
+function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: number; cy: number; r: number; n: number; av: number; zero: number; a0: number; a1: number; accent: string; off: boolean; noValue?: boolean; body?: string; morph?: number; deep?: string; bevel?: { lc: string; la: number; dc: string; da: number; sc: string; sa: number; ta: number } }): void {
   const { cx, cy, r, av, zero, a0, a1, accent, off } = k;
   const col = off ? '#55555b' : accent;
   const kr = r - 5;
@@ -657,7 +663,10 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       // the cap's shadow, then the cap
       // (a small dial, the bar's FM: a lighter shadow and a thinner, paler pointer in a dark rim)
       const small = r < 18;
-      g.shadowColor = small ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.6)';
+      // the bevel's three tones and the box-colour edge (owner's pick, 16 Dec): the colour tuner moves each one's colour and strength
+      const bv = k.bevel ?? { lc: '#ffffff', la: 0.45, dc: '#000000', da: 0.6, sc: '#000000', sa: 0.6, ta: 0 };
+      const rgba = (hex: string, a: number) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
+      g.shadowColor = small ? 'rgba(0,0,0,0.4)' : rgba(bv.sc, bv.sa);
       g.shadowBlur = small ? 3 : 6;
       g.shadowOffsetY = small ? 2 : 3;
       circle(br, small ? '#101010' : '#1c1c1c');
@@ -681,6 +690,19 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       g.beginPath();
       g.arc(cx, cy, br - 0.55, 0, 2 * Math.PI);
       g.stroke();
+      if (!small) {
+        const bw = 1.3;
+        const rim = (y0: number, y1: number, c0: string, c1: string) => {
+          const gr = g.createLinearGradient(cx, y0, cx, y1);
+          gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+          g.strokeStyle = gr; g.lineWidth = bw;
+          g.beginPath(); g.arc(cx, cy, br - bw / 2, 0, 2 * Math.PI); g.stroke();
+        };
+        // thin light edge on top, thin dark edge underneath, and (same size as the light one) the box's colour on top of it
+        rim(cy - br, cy + br * 0.1, rgba(bv.lc, bv.la), rgba(bv.lc, 0));
+        rim(cy - br * 0.1, cy + br, rgba(bv.dc, 0), rgba(bv.dc, bv.da));
+        if (bv.ta > 0) rim(cy - br, cy + br * 0.1, rgba(accent, bv.ta), rgba(accent, 0));
+      }
       // the pointer: a rim of the deep colour, then the tone
       g.lineCap = 'round';
       const p0 = br * (small ? 0.25 : 0.2), p1 = br * (small ? 0.85 : 0.93), ca = Math.cos(av), sa = Math.sin(av);
@@ -1852,7 +1874,7 @@ export class SynthView {
       const style = cs.getPropertyValue('--knob-style').trim();
       // A modulation that is on takes the place of the value arc with its own lighter ring.
       const modOn = !!mod && (mod.on?.() ?? true) && Math.abs(this.num(mod.id)) > 1e-4;
-      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off: off && style !== 'neo', noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()), morph: parseFloat(cs.getPropertyValue('--knob-morph')) || 0, deep: toHex(cs.getPropertyValue('--deep').trim()) });
+      if (style && style !== 'ring') drawKnobVariant(g, style, { cx, cy, r, n, av, zero, a0, a1, accent, off: off && style !== 'neo', noValue: modOn, body: toHex(cs.getPropertyValue('--knob-body').trim()), bevel: readBevel(cs), morph: parseFloat(cs.getPropertyValue('--knob-morph')) || 0, deep: toHex(cs.getPropertyValue('--deep').trim()) });
       else {
       // shadow under the knob
       g.save();
