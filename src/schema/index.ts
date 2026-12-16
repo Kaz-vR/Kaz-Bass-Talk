@@ -456,6 +456,24 @@ const SWITCHED_SOURCES = ['lfo1', 'lfo2', 'lfo3', 'lfo4', 'lfo5', 'lfo6'];
  * Switch off the LFOs (and the filter envelope) no matrix row uses (owner's call: a preset shows only what it
  * uses). The sound is unchanged: an unused source does nothing. Run when a preset or roll loads.
  */
+/**
+ * A custom LFO a preset does not use (no target with an amount) stays as the synth opens with it (owner's call, 16 Dec):
+ * its shape, points, rate and settings back to their defaults, so picking a preset never leaves a stale or flat
+ * drawing in the editor. A preset that does use one (the wobble basses) keeps its own.
+ */
+export function defaultUnusedLfos(patch: Patch): void {
+  let d: Patch | null = null;
+  for (const w of ['wobble', 'wobble2', 'wobble3', 'wobble4']) {
+    const used = [1, 2, 3, 4].some((n) => {
+      const dest = patch[n === 1 ? `${w}.dest` : `${w}.dest${n}`];
+      return typeof dest === 'string' && dest !== 'none' && Number(patch[`${w}.amt${n}`] ?? 0) !== 0;
+    });
+    if (used) continue;
+    d ??= defaultPatch();
+    for (const k of Object.keys(d)) if (k.startsWith(`${w}.`)) patch[k] = d[k];
+  }
+}
+
 export function switchOffUnused(patch: Patch): void {
   // the four custom LFOs and LFO 1-4 always start on (owner's call): with their targets on None they look on and
   // move nothing

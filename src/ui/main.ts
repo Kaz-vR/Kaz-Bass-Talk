@@ -5,7 +5,7 @@ import { EngineHost } from '../engine/host';
 import { arrayToPatch, inPlugin, PluginHost } from '../engine/plugin-host';
 import { roll, type Roll } from '../generator/randomizer';
 import { categories } from '../quality/categories';
-import { params, switchOffUnused, validatePatch, type ParamValue, type Patch } from '../schema';
+import { defaultUnusedLfos, params, switchOffUnused, validatePatch, type ParamValue, type Patch } from '../schema';
 import { DEFAULT_LOOP_ID, library, loops, shelfItems } from './data';
 import { Keyboard } from './keyboard';
 import { initMidi } from './midi';
@@ -358,6 +358,7 @@ function loadRoll(e: RollEntry): void {
   reference = e.roll.patch;
   const prev = current;
   switchOffUnused(reference); // (the preset as designed shows only what it uses)
+  defaultUnusedLfos(reference); // (a custom LFO the preset does not use stays as the synth opens with it)
   current = structuredClone(reference);
   synth.keepLocked(current, prev);
   showPatchInfo(current);
@@ -424,6 +425,7 @@ function loadPatch(index: number): void {
   if (typeof reference.meta.audition === 'string') setLoop(reference.meta.audition);
   const prev = current;
   switchOffUnused(reference); // (the preset as designed shows only what it uses)
+  defaultUnusedLfos(reference); // (a custom LFO the preset does not use stays as the synth opens with it)
   current = structuredClone(reference);
   synth.keepLocked(current, prev);
   showPatchInfo(current);
