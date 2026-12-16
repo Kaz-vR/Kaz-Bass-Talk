@@ -158,6 +158,7 @@ function watch(el: HTMLElement): void {
     if (raf || !el.classList.contains('tpg')) return;
     raf = requestAnimationFrame(() => { raf = 0; if (el.classList.contains('tpg')) markBoxes(el); });
   }).observe(el, { childList: true, subtree: true });
+  el.addEventListener('click', () => requestAnimationFrame(() => { if (el.classList.contains('tpg')) alignHeads(el); }));
 }
 
 /** each box's colour (its own, else its old colour bar's) and the boxes with many knobs (smaller labels) */
@@ -178,19 +179,22 @@ export function markBoxes(el: HTMLElement): void {
   alignHeads(el);
 }
 
-/** TARGET's DEPTH and OFFSET headings each right above their column of knobs (moved by what is left over, so it holds at any size) */
+/** TARGET's DEPTH and OFFSET headings each right above their column of knobs (moved by what is left over, so it holds at any size).
+ *  Each of the four custom LFOs has its own TARGET rows: each heading row is lined up with its own knobs, when it shows. */
 function alignHeads(el: HTMLElement): void {
-  const heads = [...el.querySelectorAll<HTMLElement>('.lfo5-heads > span')];
-  const row = el.querySelector<HTMLElement>('.lfo5-row .lfo5-dials');
-  if (!heads.length || !row) return;
-  const knobs = [...row.querySelectorAll<HTMLElement>('.k')].filter((k) => k.offsetParent);
-  heads.forEach((h, i) => {
-    const kn = knobs[i];
-    if (!kn) return;
-    h.style.translate = '';
-    const hr = h.getBoundingClientRect(), kr = kn.getBoundingClientRect(), sc = hr.width / Math.max(1, h.offsetWidth) || 1;
-    h.style.translate = `${(kr.left + kr.width / 2 - (hr.left + hr.width / 2)) / sc}px 0`;
-  });
+  for (const hb of el.querySelectorAll<HTMLElement>('.lfo5-heads')) {
+    if (!hb.offsetParent) continue;
+    const row = hb.parentElement?.querySelector<HTMLElement>('.lfo5-row .lfo5-dials');
+    if (!row) continue;
+    const knobs = [...row.querySelectorAll<HTMLElement>('.k')].filter((k) => k.offsetParent);
+    [...hb.querySelectorAll<HTMLElement>(':scope > span')].forEach((h, i) => {
+      const kn = knobs[i];
+      if (!kn) return;
+      h.style.translate = '';
+      const hr = h.getBoundingClientRect(), kr = kn.getBoundingClientRect(), sc = hr.width / Math.max(1, h.offsetWidth) || 1;
+      h.style.translate = `${(kr.left + kr.width / 2 - (hr.left + hr.width / 2)) / sc}px 0`;
+    });
+  }
 }
 
 /** a tab's page back to its own look */
