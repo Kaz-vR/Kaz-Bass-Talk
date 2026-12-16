@@ -20,6 +20,15 @@ export const TAB_LOOK_CSS = `
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .c > .ob-head { height: var(--u) !important; min-height: 0 !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all .ob-head > :is(.power, .ob-bar) { width: var(--u) !important; min-width: var(--u) !important; height: var(--u) !important; }
 
+/* the small LFOs: HZ / SYNC left of the three knobs, RETRIG right of them, the row centred (owner's call, 16 Dec) */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb .ob-dials { justify-content: center !important; align-items: center !important; gap: calc(var(--u) * 0.25) !important; min-width: 0 !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb { grid-template-columns: minmax(0, 1fr) !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb .lfo-sync-col { display: contents !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb .lfo-sync-col > .fx-kinds { order: -1; margin-right: calc(var(--u) * 0.25); }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .mb .lfo-sync-col > .led { order: 99; margin-left: calc(var(--u) * 0.25); }
+/* TARGET's bottom row: DEPTH and SMOOTH on the left, RETRIGGER and SHIFT on the right, both pulled in toward the middle */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .lfo5-settings .lfo5-bottom { justify-content: space-evenly !important; padding-left: 0 !important; padding-right: 0 !important; }
+
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page { grid-template-rows: minmax(0, 1fr) !important; overflow: hidden; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page > .pp-col { min-height: 0 !important; height: auto !important; }
 
@@ -95,6 +104,7 @@ export function placeTab(osc: HTMLElement, el: HTMLElement, fill: boolean): void
   el.style.setProperty('--u', `${u / k}px`);
   el.style.setProperty('--k', String(k));
   el.style.setProperty('--pad', String(BOX_PAD));
+  alignHeads(el);
   watch(el);
 }
 
@@ -125,6 +135,22 @@ export function markBoxes(el: HTMLElement): void {
     bx.classList.toggle('tp-dense', [...bx.querySelectorAll<HTMLElement>('.k:not(.k-tiny)')].filter((q) => q.offsetParent).length >= 5);
   }
   if (on) el.classList.add('tpg');
+  alignHeads(el);
+}
+
+/** TARGET's DEPTH and OFFSET headings each right above their column of knobs (moved by what is left over, so it holds at any size) */
+function alignHeads(el: HTMLElement): void {
+  const heads = [...el.querySelectorAll<HTMLElement>('.lfo5-heads > span')];
+  const row = el.querySelector<HTMLElement>('.lfo5-row .lfo5-dials');
+  if (!heads.length || !row) return;
+  const knobs = [...row.querySelectorAll<HTMLElement>('.k')].filter((k) => k.offsetParent);
+  heads.forEach((h, i) => {
+    const kn = knobs[i];
+    if (!kn) return;
+    h.style.translate = '';
+    const hr = h.getBoundingClientRect(), kr = kn.getBoundingClientRect(), sc = hr.width / Math.max(1, h.offsetWidth) || 1;
+    h.style.translate = `${(kr.left + kr.width / 2 - (hr.left + hr.width / 2)) / sc}px 0`;
+  });
 }
 
 /** a tab's page back to its own look */
