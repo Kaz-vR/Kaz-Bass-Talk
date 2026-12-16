@@ -2,7 +2,9 @@
 // a change re-places the text of ALL 8 boxes (src/ui/osc-grid.ts listens to the 'ruin:osc-text' event).
 // Save stores the values (db tuning/fontlab) so Claude can bake them into OSC_TEXT; Copy puts them on the clipboard.
 (() => {
-  const FAMS = [["'LT Inter', Inter, sans-serif", 'Inter'], ["'LT Space', sans-serif", 'Space Grotesk']];
+  // Inter and Space Grotesk are the synth's own; the rest are whatever your computer has (dev only, never shipped), plus a box to type any font name
+  const FAMS = [["'LT Inter', Inter, sans-serif", 'Inter (synth)'], ["'LT Space', sans-serif", 'Space Grotesk (synth)'],
+    ...[['Helvetica Neue', 'Helvetica Neue'], ['Arial', 'Arial'], ['Verdana', 'Verdana'], ['Tahoma', 'Tahoma'], ['Trebuchet MS', 'Trebuchet MS'], ['Futura', 'Futura'], ['Avenir Next', 'Avenir Next'], ['Gill Sans', 'Gill Sans'], ['Optima', 'Optima'], ['Segoe UI', 'Segoe UI'], ['Roboto', 'Roboto'], ['Georgia', 'Georgia'], ['Times New Roman', 'Times New Roman'], ['Palatino', 'Palatino'], ['Courier New', 'Courier New'], ['Menlo', 'Menlo'], ['Consolas', 'Consolas'], ['ui-monospace', 'Monospace'], ['system-ui', 'System UI'], ['serif', 'Serif'], ['sans-serif', 'Sans-serif']].map(([f, n]) => [`'${f}', sans-serif`.replace("'ui-monospace', sans-serif", 'ui-monospace, monospace').replace("'system-ui', sans-serif", 'system-ui, sans-serif').replace("'serif', sans-serif", 'serif').replace("'sans-serif', sans-serif", 'sans-serif'), n])];
   const PAN = ['osca', 'oscb', 'amp', 'flt', 'fenv', 'sub', 'noise'].map((k) => '.box-' + k);
   const inBoxes = (q) => PAN.map((b) => `${b} ${q}`).join(',');
   // [key, name, note, members (what the card highlights and, for the page groups, restyles), page group?, colour?]
@@ -42,7 +44,7 @@
   .fl-r label{color:#9b958f;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase}
   .fl-r input[type=range]{width:100%;accent-color:#f25d07;margin:0}
   .fl-r input[type=number],.fl-r select{width:100%;box-sizing:border-box;height:24px;background:#000;border:1px solid #4a4542;color:#ece8e4;font:500 11px ui-monospace,monospace;padding:0 4px}
-  .fl-r select{grid-column:2 / 4;font-family:system-ui}.fl-r input[type=color]{width:52px;height:24px;padding:0;border:1px solid #4a4542;background:#000}
+  .fl-r select,.fl-r .famc{grid-column:2 / 4;font-family:system-ui}.fl-r .famc{width:100%;box-sizing:border-box;height:24px;background:#000;border:1px solid #4a4542;color:#ece8e4;font:500 11px system-ui;padding:0 6px}.fl-r input[type=color]{width:52px;height:24px;padding:0;border:1px solid #4a4542;background:#000}
   .fl-tog{position:fixed;left:10px;top:calc(50% + 120px);transform:translateY(-50%);z-index:9300;width:30px;height:30px;border-radius:50%;border:1px solid #4a4542;background:#0d0b0a;color:#9b958f;font:600 10px system-ui;cursor:pointer;opacity:.55;display:grid;place-items:center;padding:0}
   .fl-tog:hover,.fl-tog.on{opacity:1;color:#ece8e4}.fl-tog.on{border-color:#f25d07}
   .fl-msg{position:fixed;top:60px;left:400px;z-index:9200;max-width:420px;padding:10px 14px;background:#0d0b0a;border:1px solid #3a3330;font:400 12px system-ui;color:#ece8e4;display:none;white-space:pre-wrap}`;
@@ -70,7 +72,8 @@
   const push = () => { store.set('values', cur); applyPage(); dispatchEvent(new CustomEvent('ruin:osc-text', { detail: JSON.parse(JSON.stringify(cur)) })); requestAnimationFrame(() => dispatchEvent(new Event('ruin:repaint'))); };
   const same = (k) => JSON.stringify(cur[k]) === JSON.stringify(DEF[k]);
   const sync = () => { for (const [k] of G) { const c = cards[k], v = cur[k], q = (s) => c.querySelector(s);
-    q('.fam').value = v.fam; q('.size').value = v.size; q('.sizen').value = v.size; q('.w').value = v.w; q('.wn').value = v.w; q('.ls').value = v.ls; q('.lsn').value = v.ls; if (q('.col')) q('.col').value = v.col;
+    if (![...q('.fam').options].some((o) => o.value === v.fam)) q('.fam').append(new Option(v.fam.split(',')[0].replace(/'/g, ''), v.fam));
+    q('.fam').value = v.fam; q('.famc').value = ''; q('.size').value = v.size; q('.sizen').value = v.size; q('.w').value = v.w; q('.wn').value = v.w; q('.ls').value = v.ls; q('.lsn').value = v.ls; if (q('.col')) q('.col').value = v.col;
     if (q('.coloff')) q('.coloff').value = v.coloff; c.classList.toggle('mod', !same(k)); } };
   const build = () => {
     for (const [k, name, note] of G) {
@@ -78,6 +81,7 @@
       const c = document.createElement('div'); c.className = 'fl-card'; cards[k] = c;
       c.innerHTML = `<h5><i class="fl-ch">▾</i><span>${name}</span><button class="rs">Reset</button></h5><div class="fl-body"><div class="fl-note">${note}</div>
       <div class="fl-r"><label>Font</label><select class="fam">${FAMS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></div>
+      <div class="fl-r"><label>Or type</label><input type="text" class="famc" placeholder="any font name, Enter"></div>
       <div class="fl-r"><label>Size</label><input type="range" class="size" min="4" max="30" step="0.02"><input type="number" class="sizen" step="0.01"></div>
       <div class="fl-r"><label>Weight</label><input type="range" class="w" min="300" max="700" step="100"><input type="number" class="wn" step="100"></div>
       <div class="fl-r"><label>Spacing</label><input type="range" class="ls" min="-1" max="4" step="0.05"><input type="number" class="lsn" step="0.05"></div>
@@ -86,6 +90,7 @@
       list.append(c);
       const q = (s) => c.querySelector(s), set = (p, v) => { cur[k][p] = v; sync(); push(); };
       q('.fam').addEventListener('change', () => set('fam', q('.fam').value));
+      q('.famc').addEventListener('change', () => { const n = q('.famc').value.trim().replace(/['"]/g, ''); if (n) set('fam', `'${n}', sans-serif`); });
       for (const [p, r, n] of [['size', '.size', '.sizen'], ['w', '.w', '.wn'], ['ls', '.ls', '.lsn']]) {
         q(r).addEventListener('input', () => set(p, +q(r).value));
         q(n).addEventListener('change', () => { const v = parseFloat(q(n).value); if (!isNaN(v)) set(p, v); });
