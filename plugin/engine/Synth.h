@@ -58,7 +58,7 @@ class Synth {
     livePhaser.fill(-1);
     const float* table = getWavetable().data();
     for (int i = 0; i < MAX_VOICES; i++)
-      voices.push_back(std::make_unique<Voice>(fs, cur.data(), table, 0x2468aceu + 0x9e3779bu * (uint32_t)i, dstMask.data()));
+      voices.push_back(std::make_unique<Voice>(fs, cur.data(), table, 0x2468aceu + 0x9e3779bu * (uint32_t)i, dstMask.data(), layerGate.data()));
     for (int i = 0; i < 2; i++) {
       dcL[i].setHighpass(SUBSONIC_HZ, SUBSONIC_Q[i], fs);
       dcR[i].setHighpass(SUBSONIC_HZ, SUBSONIC_Q[i], fs);
@@ -95,6 +95,7 @@ class Synth {
     resolve();
     if (immediate || !anyActive()) {
       cur = target;
+      layerGate = layerOn;
       pmodN = 0;
       applyDiscrete();
     }
@@ -110,6 +111,7 @@ class Synth {
     resolve();
     if (!anyActive()) {
       cur = target;
+      layerGate = layerOn;
       pmodN = 0;
       applyDiscrete();
       texMon = texMonTarget;
@@ -592,6 +594,10 @@ class Synth {
       block({D_TAPE_WOW});
     }
     texMonTarget = hear(MON_TEXTURE) ? 1 : 0;
+    layerOn[0] = target[P.osc[0].level] > 0 ? 1 : 0;
+    layerOn[1] = target[P.osc[1].level] > 0 ? 1 : 0;
+    layerOn[2] = target[P.subLevel] > 0 ? 1 : 0;
+    layerOn[3] = target[P.texLevel] > 0 ? 1 : 0;
   }
 
   void monoStart(int note, double velocity, bool overlapping, int channel) {
@@ -645,6 +651,12 @@ class Synth {
 
   void smoothParams() {
     const double c = smoothCoef;
+    // the layers' on / off: a 5 ms fade, so switching never clicks
+    const double gk = CONTROL_BLOCK / (0.005 * sampleRate);
+    for (int i = 0; i < 4; i++) {
+      const double g = layerGate[i], to = layerOn[i];
+      if (g != to) layerGate[i] = to > g ? std::fmin(to, g + gk) : std::fmax(to, g - gk);
+    }
     bool discreteChanged = false;
     for (int i = 0; i < PARAM_COUNT; i++) {
       const double t = target[i];
@@ -948,6 +960,9 @@ class Synth {
   // Parameters.
   std::array<double, PARAM_COUNT> target{}, cur{}, raw{};
   std::array<double, DEST_COUNT> dstMask{};
+  // A, B, Sub, Noise: 1 while the layer is on (level above 0 and heard), faded to 0 when off; no modulation brings
+  // a switched-off layer back. Shared with the voices.
+  std::array<double, 4> layerGate{1, 1, 1, 1}, layerOn{1, 1, 1, 1};
   std::array<bool, PARAM_COUNT> isLog{}, isDiscrete{};
   // the dials the LFOs moved this block and their unmoved values; the newest voice of the last block
   std::array<int, MOD_TARGET_COUNT> pmodIdx{};

@@ -74,6 +74,10 @@ export class Synth {
   private readonly raw = new Float64Array(PARAM_COUNT);
   /** Mod destinations a switched-off block or a muted layer ignores (0 = blocked), shared with the voices. */
   private readonly dstMask = new Float64Array(K.DEST_COUNT).fill(1);
+  /** A, B, Sub, Noise: 1 while the layer is on (its level above 0 and heard), faded to 0 when it's off. Off is off: no
+   *  modulation (A+B / A / B / Sub / Noise volume, the wheel) brings a switched-off layer back. Shared with the voices. */
+  private readonly layerGate = new Float64Array(4).fill(1);
+  private readonly layerOn = new Float64Array(4).fill(1);
   private monitorSolo: readonly string[] = [];
   private monitorMute: readonly string[] = [];
   private readonly isLog = new Uint8Array(PARAM_COUNT);
@@ -277,7 +281,7 @@ export class Synth {
       this.raw[i] = this.target[i] = this.cur[i] = v;
     });
     const table = getWavetable().data;
-    for (let i = 0; i < MAX_VOICES; i++) this.voices.push(new Voice(sampleRate, this.cur, table, 0x2468ace + 0x9e3779b * i, this.dstMask));
+    for (let i = 0; i < MAX_VOICES; i++) this.voices.push(new Voice(sampleRate, this.cur, table, 0x2468ace + 0x9e3779b * i, this.dstMask, this.layerGate));
     this.chorus = new Chorus(sampleRate);
     this.hyper = new HyperDim(sampleRate);
     this.reverb = new Reverb(sampleRate);
@@ -339,6 +343,7 @@ export class Synth {
     this.resolve();
     if (immediate || !this.anyActive()) {
       for (let i = 0; i < N_PARAMS; i++) this.cur[i] = this.target[i];
+      this.layerGate.set(this.layerOn);
       this.pmodN = 0;
       this.applyDiscrete();
     }
@@ -390,6 +395,7 @@ export class Synth {
     if (!this.anyActive()) {
       // Nothing sounding: apply at once (no fade needed).
       this.cur.set(this.target);
+      this.layerGate.set(this.layerOn);
       this.pmodN = 0;
       this.applyDiscrete();
       this.texMon = this.texMonTarget;
@@ -444,6 +450,11 @@ export class Synth {
       block(K.D_TAPE_WOW);
     }
     this.texMonTarget = hear('texture') ? 1 : 0;
+    const on = this.layerOn;
+    on[0] = t[P.osc[0].level] > 0 ? 1 : 0;
+    on[1] = t[P.osc[1].level] > 0 ? 1 : 0;
+    on[2] = t[P.subLevel] > 0 ? 1 : 0;
+    on[3] = t[P.texLevel] > 0 ? 1 : 0;
   }
 
   setModWheel(v: number): void {
@@ -607,6 +618,12 @@ export class Synth {
 
   private smoothParams(): void {
     const c = this.smoothCoef;
+    // the layers' on / off: a 5 ms fade, so switching never clicks
+    const gk = BLOCK / (0.005 * this.sampleRate);
+    for (let i = 0; i < 4; i++) {
+      const g = this.layerGate[i], to = this.layerOn[i];
+      if (g !== to) this.layerGate[i] = to > g ? Math.min(to, g + gk) : Math.max(to, g - gk);
+    }
     let discreteChanged = false;
     for (let i = 0; i < N_PARAMS; i++) {
       const t = this.target[i];

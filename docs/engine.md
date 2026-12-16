@@ -67,7 +67,11 @@ target's start), 0 = flat, -100 % = upside down, Offset (starting at 0) moves th
 range, and the **master Depth** (`wobble.master`, 0-1, default 1) scales all of them (0 = the LFO does nothing). A
 matrix target moves by `y` around where it is set; the FILTER lines of all four multiply into their one own filter
 (a 24 dB low-pass open at the top of the line, shut at 60 Hz at its bottom), the VOLUME lines into their one gate
-(the level). **No Lo cut** (owner's call: it only made sense for Filter and Volume; `wobble.lowcut` removed from
+(the level). **Off is off** (owner's report, 16 Dec): a layer switched off (A, B, Sub or Noise at level 0, or
+muted) stays silent whatever moves its volume (A+B / A / B / Sub / Noise volume from an LFO, the matrix or the
+wheel); before, A+B VOLUME brought a switched-off B back. Each layer has a gate (`layerGate` in `synth.ts` /
+`Synth.h`, 1 while its level is above 0 and it is heard, a 5 ms fade, shared with the voices) multiplied into its
+level after the modulation. **No Lo cut** (owner's call: it only made sense for Filter and Volume; `wobble.lowcut` removed from
 both engines and the schema), so the gate and filter work on the whole sound. Their phases go to the page two to a
 value (`packWob`, worklet control channels 2 and 11, the plugin's live values 2 and 3). Older patches are converted
 to the same sound (`migrateWobOffsets`: matrix offset = depth x o, filter / gate offset = o x (1 - |depth|), o the

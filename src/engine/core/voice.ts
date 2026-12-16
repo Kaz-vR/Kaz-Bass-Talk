@@ -313,7 +313,7 @@ export class Voice {
   private ampModStep = 0;
   private velGain = 1;
 
-  constructor(fs: number, cur: Float64Array, table: Float32Array, seed: number, private readonly dstMask?: Float64Array) {
+  constructor(fs: number, cur: Float64Array, table: Float32Array, seed: number, private readonly dstMask?: Float64Array, private readonly layerGate?: Float64Array) {
     this.fs = fs;
     this.cur = cur;
     this.table = table;
@@ -634,7 +634,8 @@ export class Voice {
         o.pLStep = (Math.SQRT2 * Math.cos(pa) - o.pL) / CONTROL_BLOCK;
         o.pRStep = (Math.SQRT2 * Math.sin(pa) - o.pR) / CONTROL_BLOCK;
       }
-      const level = clamp(cur[op.level] + dst[n === 0 ? D.OSC1_LEVEL : D.OSC2_LEVEL] + dst[K.D_OSC12_LEVEL], 0, 1);
+      // (a switched-off oscillator stays off, whatever its volume's modulation: Synth's layer gate)
+      const level = clamp(cur[op.level] + dst[n === 0 ? D.OSC1_LEVEL : D.OSC2_LEVEL] + dst[K.D_OSC12_LEVEL], 0, 1) * (this.layerGate ? this.layerGate[n] : 1);
       if (o.wave === WAVE_STRING) {
         // Single-voice oscillators: unison doesn't apply.
         o.gain = level;
@@ -714,10 +715,10 @@ export class Voice {
     // (and high up, at +4 on a high note, it stays well below Nyquist)
     while (subInc > 0.45) subInc *= 0.5;
     this.subInc = subInc;
-    this.subLevel = clamp(cur[P.subLevel] + dst[D.SUB], 0, 1) * SUB_GAIN;
+    this.subLevel = clamp(cur[P.subLevel] + dst[D.SUB], 0, 1) * (this.layerGate ? this.layerGate[2] : 1) * SUB_GAIN;
 
     // The Noise box (Noise Level in the matrix; the mod wheel's noise moves; Breath on the air hit).
-    const tex = clamp(cur[P.texLevel] + dst[K.D_TEXTURE] + dst[D.NOISE] + (cur[P.texType] === K.TEX_BREATH ? dst[D.BREATH] : 0), 0, 1);
+    const tex = clamp(cur[P.texLevel] + dst[K.D_TEXTURE] + dst[D.NOISE] + (cur[P.texType] === K.TEX_BREATH ? dst[D.BREATH] : 0), 0, 1) * (this.layerGate ? this.layerGate[3] : 1);
     this.texGain = tex * tex * K.TEXTURE_GAIN;
     if (this.texGain > 0) {
       this.texType = cur[P.texType];

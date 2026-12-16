@@ -100,8 +100,8 @@ class Voice {
   double mpePressure = 0;  // 0..1
   double mpeSlide = 0.5;   // 0..1, 0.5 = neutral
 
-  Voice(double fs_, const double* cur_, const float* table_, uint32_t seed, const double* dstMask_)
-      : fs(fs_), cur(cur_), table(table_), rng(seed), dstMask(dstMask_),
+  Voice(double fs_, const double* cur_, const float* table_, uint32_t seed, const double* dstMask_, const double* layerGate_ = nullptr)
+      : fs(fs_), cur(cur_), table(table_), rng(seed), dstMask(dstMask_), layerGate(layerGate_),
         combL((int)std::ceil((fs_ * OS) / 20)), combR((int)std::ceil((fs_ * OS) / 20)),
         strings{KarplusString((int)std::ceil(fs_ / 15)), KarplusString((int)std::ceil(fs_ / 15))}, subClip(fs_), midClip(fs_) {
     tex = Texture(seed);
@@ -413,7 +413,8 @@ class Voice {
         o.pLStep = (SQRT2 * std::cos(pa) - o.pL) / CONTROL_BLOCK;
         o.pRStep = (SQRT2 * std::sin(pa) - o.pR) / CONTROL_BLOCK;
       }
-      const double level = clampd(cur[op.level] + dst[n == 0 ? D_OSC1_LEVEL : D_OSC2_LEVEL] + dst[D_OSC12_LEVEL], 0, 1);
+      // (a switched-off oscillator stays off, whatever its volume's modulation: Synth's layer gate)
+      const double level = clampd(cur[op.level] + dst[n == 0 ? D_OSC1_LEVEL : D_OSC2_LEVEL] + dst[D_OSC12_LEVEL], 0, 1) * (layerGate ? layerGate[n] : 1);
       if (o.wave == WAVE_STRING) {
         o.gain = level;
         // (the string's delay line holds 15 Hz at most: it alone still folds up below 20 Hz)
@@ -480,10 +481,10 @@ class Voice {
     while (sInc < 20 / fs) sInc *= 2;
     while (sInc > 0.45) sInc *= 0.5;
     subInc = sInc;
-    subLevel = clampd(cur[P.subLevel] + dst[D_SUB], 0, 1) * SUB_GAIN;
+    subLevel = clampd(cur[P.subLevel] + dst[D_SUB], 0, 1) * (layerGate ? layerGate[2] : 1) * SUB_GAIN;
 
     // The Noise box (Noise Level in the matrix; the mod wheel's noise moves; Breath on the air hit).
-    const double tx = clampd(cur[P.texLevel] + dst[D_TEXTURE] + dst[D_NOISE] + ((int)cur[P.texType] == TEX_BREATH ? dst[D_BREATH] : 0), 0, 1);
+    const double tx = clampd(cur[P.texLevel] + dst[D_TEXTURE] + dst[D_NOISE] + ((int)cur[P.texType] == TEX_BREATH ? dst[D_BREATH] : 0), 0, 1) * (layerGate ? layerGate[3] : 1);
     texGain = tx * tx * TEXTURE_GAIN;
     if (texGain > 0) {
       texType = (int)cur[P.texType];
@@ -1042,6 +1043,7 @@ class Voice {
   const float* table;
   Rng rng;
   const double* dstMask;
+  const double* layerGate;
 
   bool hasPlayed = false;
   double subMix = 1, subRamp = 0;
