@@ -28,10 +28,10 @@ const UNIT = 12;
 /** the text of the boxes (owner's font lab, 15 Dec): family, size in px, weight, letter-spacing in px */
 const INTER = "'LT Inter', Inter, sans-serif";
 const OSC_TEXT: Record<'title' | 'sel' | 'cl' | 'cv' | 'kl' | 'uni', { fam: string; size: number; w: number; ls: number; col: string; coloff?: string }> = {
-  title: { fam: INTER, size: 14, w: 700, ls: 1, col: '#f20000' },
-  sel: { fam: INTER, size: 12, w: 300, ls: 1, col: '#ffffff' },
-  cl: { fam: INTER, size: 9.9, w: 500, ls: 1, col: '#8a8a8a' },
-  cv: { fam: INTER, size: 10.02, w: 600, ls: 0.7, col: '#ffffff' },
+  title: { fam: INTER, size: 13, w: 600, ls: 1.2, col: '#f20000' },
+  sel: { fam: INTER, size: 12, w: 400, ls: 0.8, col: '#ffffff' },
+  cl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#8a8a8a' },
+  cv: { fam: INTER, size: 11, w: 600, ls: 0.5, col: '#ffffff' },
   kl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#ffffff', coloff: '#848484' },
   uni: { fam: INTER, size: 14, w: 600, ls: 0, col: '#ffffff' },
 };
