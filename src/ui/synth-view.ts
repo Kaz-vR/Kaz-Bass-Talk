@@ -3538,7 +3538,8 @@ export class SynthView {
     for (let i = 1; i <= WOB_MAX_POINTS; i++) ids.push(`${WP}.x${i}`, `${WP}.y${i}`, `${WP}.s${i}`);
     // (it always looks on, owner's call: targets on NONE simply move nothing)
     const on = () => !!this.get(`${WP}.on`);
-    const W = 870, H = 236, PAD = 14, GX = 16, GY = 8;
+    let W = 870;
+    const H = 236, PAD = 14, GX = 16, GY = 8;
     const [cv, g] = canvas(W, H, 'disp');
     const [ov, og] = canvas(W, H, 'lfo5-overlay');
     const X = (x: number) => PAD + x * (W - 2 * PAD), Y = (y: number) => PAD + (1 - y) * (H - 2 * PAD);
@@ -3558,7 +3559,7 @@ export class SynthView {
     let sel = new Set<number>();
     let box: { x0: number; y0: number; x1: number; y1: number } | null = null;
     let group: { mx: number; my: number; start: WobPoint[] } | null = null;
-    const N = W - 2 * PAD;
+    let N = W - 2 * PAD;
     const redraw = () => {
       paper(g, W, H);
       // the grid the points snap to (Shift): sixteenths across, eighths up
@@ -3834,6 +3835,26 @@ export class SynthView {
     ov.addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; redraw(); } });
     ov.title = 'Drag a point (Shift snaps to the grid) · click it: on the line (hard) or pulling the line (soft) · double-click a point to remove it, empty space to add one · drag over empty space to select several points, then drag one of them to move them together (Delete removes them)';
     const edit = h('div', 'lfo5-edit', cv, ov);
+    // the editor fills its box (owner's call, 16 Dec: a unit in from each side, as every picture): the drawing is
+    // widened to the shape it is shown at, so its dots stay round and a click lands on what is under it
+    const fitEdit = () => {
+      if (!edit.closest('.tpg')) return;
+      // the grid's own edge (PAD inside the drawing) a unit in from the box's padding: the drawing reaches out by PAD
+      const padPx = (PAD * edit.offsetHeight) / H, m = `calc(var(--u) - ${padPx.toFixed(2)}px)`;
+      if (edit.style.marginLeft !== m) { edit.style.marginLeft = m; edit.style.marginRight = m; }
+      const r = edit.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      const w = Math.round((H * r.width) / r.height);
+      if (Math.abs(w - W) < 2) return;
+      W = w; N = W - 2 * PAD;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      for (const [c, cx] of [[cv, g], [ov, og]] as const) {
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      redraw();
+    };
+    new ResizeObserver(fitEdit).observe(edit);
 
     // the rate in the title row: a big value that opens the rate menu (triplet / straight / dotted
     // columns, as in ShaperBox), and arrows either side that step shorter / longer

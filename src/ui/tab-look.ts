@@ -29,6 +29,11 @@ export const TAB_LOOK_CSS = `
 /* TARGET's bottom row: DEPTH and SMOOTH on the left, RETRIGGER and SHIFT on the right, both pulled in toward the middle */
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .lfo5-settings .lfo5-bottom { justify-content: space-evenly !important; padding-left: 0 !important; padding-right: 0 !important; }
 
+/* CUSTOM LFO's editor fills the box below its header, one unit in from each side (as every picture on the OSC page) */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .lfo5-main .ob-print { display: block !important; flex: 1 1 0 !important; min-height: 0 !important; margin: calc(var(--u) * 0.75) 0 0 !important; padding: 0 !important; overflow: visible !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .lfo5-main .lfo5-edit { width: auto !important; height: 100% !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.lfo-all > .lfo5-main .lfo5-edit canvas { width: 100% !important; height: 100% !important; }
+
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page { grid-template-rows: minmax(0, 1fr) !important; overflow: hidden; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page > .pp-col { min-height: 0 !important; height: auto !important; }
 
