@@ -3457,6 +3457,32 @@ export class SynthView {
       kept ||= !!from[`grind${n}.on`];
     }
     if (kept && from['grind.on']) to['grind.on'] = true;
+    // the whole RUIN page locked: every RUIN value stays (its switch, the chain and every stage)
+    if (this.ruinLocked) for (const p of params) if (/^grind\d?\./.test(p.id)) to[p.id] = from[p.id] ?? p.default;
+  }
+
+  /** RUIN's lock (owner's call, 16 Dec, as the LFO page's): closed = switching presets keeps the whole RUIN page. */
+  private ruinLocked = (() => {
+    try { return localStorage.getItem('lt.ruin.lock') === '1'; } catch { return false; }
+  })();
+  private readonly ruinLockViews: (() => void)[] = [];
+
+  private ruinLockButton(): HTMLElement {
+    const b = h('button', 'lfo5-lock gr-page-lock');
+    const draw = () => {
+      const on = this.ruinLocked;
+      b.classList.toggle('on', on);
+      b.innerHTML = `<svg viewBox="0 0 14 16" width="11" height="13" aria-hidden="true"><path d="${on ? 'M3.5 7V4.8a3.5 3.5 0 0 1 7 0V7' : 'M3.5 7V4.8a3.5 3.5 0 0 1 6.6-1.6'}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1.5" y="7" width="11" height="8" rx="1.2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"/></svg><span>${on ? 'LOCKED' : 'LOCK'}</span>`;
+      b.title = on ? 'RUIN is locked: switching presets keeps it as it is. Click to unlock.' : 'Lock RUIN: switching presets keeps it as it is.';
+    };
+    b.onclick = () => {
+      this.ruinLocked = !this.ruinLocked;
+      try { localStorage.setItem('lt.ruin.lock', this.ruinLocked ? '1' : '0'); } catch { /* not remembered */ }
+      for (const f of this.ruinLockViews) f();
+    };
+    this.ruinLockViews.push(draw);
+    draw();
+    return b;
   }
 
   private setLfo5Lock(on: boolean): void {
@@ -3493,35 +3519,7 @@ export class SynthView {
     requestAnimationFrame(step);
   }
 
-  /**
-   * A studio-console rocker for a bool (owner's pick): pressed in at the top (the lit "I") when on,
-   * at the bottom (the "O") when off. The face's light and shade swap with the state.
-   */
-  private bigToggle(id: string, label: string, opts: { isOn?: () => boolean; turnOn?: () => void; deps?: string[] } = {}): HTMLElement {
-    const b = h('button', 'big-toggle rocker');
-    b.innerHTML = `<svg viewBox="0 0 60 96" width="60" height="96" aria-hidden="true">
-        <defs>
-          <linearGradient id="rkOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2d32"/><stop offset=".5" stop-color="#1b1b1f"/><stop offset=".52" stop-color="#121215"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
-          <linearGradient id="rkOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0c0e"/><stop offset=".48" stop-color="#121215"/><stop offset=".5" stop-color="#1b1b1f"/><stop offset="1" stop-color="#2d2d32"/></linearGradient>
-          <filter id="rkGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="60" height="96"><feGaussianBlur stdDeviation="2.4" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <rect x="2" y="2" width="56" height="92" rx="6" fill="#050506" stroke="rgba(255,255,255,0.09)"/>
-        <rect class="rk-face" x="7" y="7" width="46" height="82" rx="4"/>
-        <rect class="rk-press" x="7" y="7" width="46" height="41" rx="4" fill="rgba(0,0,0,0.25)"/>
-        <line class="rk-i" x1="30" y1="17" x2="30" y2="35" stroke-width="3" stroke-linecap="round"/>
-        <circle class="rk-o" cx="30" cy="70" r="7.5" fill="none" stroke-width="2.4"/>
-      </svg>
-      <span class="bt-label">${label}</span>`;
-    b.title = getParam(id)!.describes;
-    const isOn = opts.isOn ?? (() => !!this.get(id));
-    b.onclick = () => {
-      if (isOn()) this.set(id, false);
-      else if (opts.turnOn) opts.turnOn();
-      else this.set(id, true);
-    };
-    this.watch([id, ...(opts.deps ?? [])], () => b.classList.toggle('on', isOn()));
-    return b;
-  }
+
 
 
   /**
@@ -3910,7 +3908,13 @@ export class SynthView {
     });
     const rate = h('div', 'lfo5-rate', hzSw, rPrev, rateSel, hzBox, rNext);
     rate.title = rateP.describes;
+    // its on/off (owner's call, 16 Dec): a switch like LFO 1-4's, for the custom LFO shown (1-4)
+    const wobPower = h('button', 'power', lamp());
+    wobPower.title = 'Custom LFO on / off';
+    wobPower.onclick = () => this.set(`${WP}.on`, !this.get(`${WP}.on`));
+    this.watch([`${WP}.on`], () => wobPower.classList.toggle('on', !!this.get(`${WP}.on`)));
     const big = this.obox('CUSTOM LFO', `box-wob lfo5-main wob-c${n}`, {
+      power: wobPower,
       head: [rate, this.lfo5LockButton()],
       print: edit,
     });
@@ -4740,8 +4744,11 @@ export class SynthView {
     weird.addEventListener('pointermove', (e) => { if (weird.hasPointerCapture(e.pointerId)) fromX(e.clientX); });
     weird.title = 'Weirdness: low stays near the recipes, high goes anywhere, harder and stranger.';
     showWeird();
-    const rocker = this.bigToggle('grind.on', '');
-    rocker.classList.add('gr-rocker');
+    // RUIN's on/off (owner's call, 16 Dec): the square before its title, as every box's (the rocker is gone)
+    const ruinPower = h('button', 'power', lamp());
+    ruinPower.title = 'RUIN on / off';
+    ruinPower.onclick = () => this.set('grind.on', !this.get('grind.on'));
+    this.watch(['grind.on'], () => ruinPower.classList.toggle('on', !!this.get('grind.on')));
     const lowcut = md('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     const mix = md('grind.mix', 'Mix', { fmt: pct });
     const ott = md('grind.ott', 'OTT OUT', { fmt: pct });
@@ -4768,7 +4775,7 @@ export class SynthView {
     // (owner's layout, 27 Nov: the graph in the middle under the middle four boxes; left of it the chains and the
     // randomizer, right of it the four OTTs in a square, KEY / NOISE THRU, Lo cut and Output, and Mix under them)
     strip.classList.add('gr-left');
-    strip.append(h('div', 'ob-head', h('span', 'ob-bar'), h('span', 'c-title', 'RUIN'), h('div', 'sel gr-chains-sel', chains), rocker),
+    strip.append(h('div', 'ob-head', ruinPower, h('span', 'c-title', 'RUIN'), h('div', 'sel gr-chains-sel', chains), this.ruinLockButton()),
       h('div', 'gr-m-body', h('div', 'gr-m-row', roll), h('div', 'gr-m-row', count), h('div', 'gr-m-row', h('span', 'gr-sub', 'WEIRD'), weird), h('div', 'gr-m-row', recipeName)));
     const right = h('div', 'c ob gr-master gr-right',
       h('div', 'gr-ott4', ottDrv, ottFlt, ottBox, ott), lamps,
@@ -6525,6 +6532,10 @@ export class SynthView {
         b.disabled = true;
         b.title = 'Coming later (until then: "All controls" opens every control)';
       } else b.onclick = () => this.showTab(t);
+      if (t === 'RUIN') {
+        this.ruinLockViews.push(() => b.classList.toggle('locked', this.ruinLocked));
+        b.classList.toggle('locked', this.ruinLocked);
+      }
       if (t === 'LFO') {
         this.lockViews.push(() => b.classList.toggle('locked', this.lfo5Locked));
         // (the level line under the tab is gone, owner's call, 27 Nov: the 1-4 boxes show which LFOs move)
