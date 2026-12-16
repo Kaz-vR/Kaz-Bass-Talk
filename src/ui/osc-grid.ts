@@ -270,6 +270,7 @@ const CSS = `
 /* the polished mahogany cheeks (texture.ts grimmWood), the colour kept as it is */
 .v2.v2.v2 .wood-l { background: var(--grimm-wood-l) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
 .v2.v2.v2 .wood-r { background: var(--grimm-wood-r) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
+.v2.v2.v2 .wood-l, .v2.v2.v2 .wood-r { filter: brightness(var(--t-wood-b, 1)); }
 /* the boxes keep the synth's own colours (owner's call, 8 Dec: the new colours back): style.css's --c-red ... --c-sand */
 .v2 .osc-page .c.ob .k.off .k-label, .v2 .osc-page .c.ob.is-off .k-label { color: #4a4a50 !important; }
 .v2 .osc-page .k.uni-dial .chip-val { font-size: ${d(22)}px !important; font-weight: 400 !important; color: #f2f2f4 !important; }
@@ -372,12 +373,12 @@ export class OscGrid {
         const look = 'c'; // (owner's pick of three, 10 Dec: no light wear, an even grain)
         const url = cachedTexture(`rust-wood-${side}${look}:${WOOD_W}x907@${q}`, () => toDataURL(rustWoodPixels(WOOD_W, 907, q, side, side === 'l' ? 7 : 8, look)));
         const el = qo(`.wood-${side}`, this.page);
-        if (el && this.active) el.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important');
+        if (el && this.active) { el.style.setProperty('background', `var(--t-wood-top, none) 0 0 / 100% 100% no-repeat, url(${url}) 0 0 / 100% 100% no-repeat, #2b130d`, 'important'); el.style.setProperty('background-blend-mode', 'var(--t-wood-bm, normal), normal, normal', 'important'); } // (the colour tuner's wood)
       });
       jobs.push(() => {
         const g = q;
         const url = cachedTexture(`grime:${W.toFixed(1)}x${H.toFixed(1)}@${g}:${clean.map((c) => c.map((v) => Math.round(v ?? 0)).join(',')).join(';')}`, () => toDataURL(grimePixels(W, H, g, 3, [[wl, 1], [wr, -1]], hidden, clean)));
-        if (this.active) this.page.style.setProperty('background', `url(${url}) 0 0 / 100% 100% no-repeat, #060606`, 'important');
+        if (this.active) this.page.style.setProperty('background', `var(--t-bg-img, url(${url}) 0 0 / 100% 100% no-repeat), var(--t-bg, #060606)`, 'important'); // (the colour tuner's background: --t-bg, and --t-bg-img: none to drop the grain)
       });
       const run = (): void => { const j = jobs.shift(); if (!j) { this.page.dataset.surrounds = String(q); return; } j(); setTimeout(run, 0); };
       run();
