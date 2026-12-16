@@ -79,7 +79,7 @@ type PanelKey = keyof typeof PANELS;
 const SVG_SQ_OFF = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'><rect x='2' y='2' width='20' height='20' rx='4' stroke-width='1.6'/></svg>";
 const SVG_SQ_ON = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'><rect x='2' y='2' width='20' height='20' rx='4' stroke-width='1.6'/><rect x='7.5' y='7.5' width='9' height='9' rx='1.5' fill='black' stroke='none'/></svg>";
 
-const SVG_CARET = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6'><path d='M1 1l3.5 3.5L8 1' fill='none' stroke='black' stroke-width='1.5'/></svg>";
+const SVG_CARET = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M0.5 0.5H9.5L5 5.5Z' fill='black'/></svg>";
 
 const d = (v: number): number => v / GRID_SCALE;
 const d2 = (v: number): number => Math.round(v * 100) / 100;
@@ -315,7 +315,7 @@ const CSS = `
 .gk-rpw.on::before, .gk-rpw.gk-bar::before { background: var(--knob-accent, #fff); -webkit-mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); mask-image: url("data:image/svg+xml;utf8,${SVG_SQ_ON}"); }
 ${NEW_LOOK}
 /* the unit layout: the dropdown's arrow, 6.3 x 4.2 px, on the middle of the row */
-.v2.v2.v2.v2.v2 .osc-page .gk-sel::after { width: 6.3px !important; height: 4.2px !important; top: var(--gk-chev-top, 3.9px) !important; right: 0 !important; left: auto !important; margin: 0 !important; transform: none !important; translate: none !important; }
+.v2.v2.v2.v2.v2 .osc-page .gk-sel::after { width: 8px !important; height: 5px !important; top: calc(var(--gk-chev-top, 3.9px) - 0.4px) !important; right: 0 !important; left: auto !important; margin: 0 !important; transform: none !important; translate: none !important; }
 .v2.v2.v2.v2.v2 .osc-page .gk-sel .sel-name { padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
 `;
 
