@@ -26,13 +26,13 @@ const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
  */
 const UNIT = 12;
 /** the text of the boxes (owner's font lab, 15 Dec): family, size in px, weight, letter-spacing in px */
-const INTER = "'LT Inter', Inter, sans-serif", SPACE = "'LT Space', sans-serif";
+const INTER = "'LT Inter', Inter, sans-serif";
 const OSC_TEXT: Record<'title' | 'sel' | 'cl' | 'cv' | 'kl' | 'uni', { fam: string; size: number; w: number; ls: number; col: string; coloff?: string }> = {
   title: { fam: INTER, size: 14, w: 700, ls: 1, col: '#f20000' },
-  sel: { fam: SPACE, size: 12, w: 400, ls: 1, col: '#ffffff' },
-  cl: { fam: INTER, size: 9.9, w: 600, ls: 0.7, col: '#8a8a8a' },
+  sel: { fam: INTER, size: 12, w: 300, ls: 1, col: '#ffffff' },
+  cl: { fam: INTER, size: 9.9, w: 500, ls: 1, col: '#8a8a8a' },
   cv: { fam: INTER, size: 10.02, w: 600, ls: 0.7, col: '#ffffff' },
-  kl: { fam: INTER, size: 9.2, w: 600, ls: 0.7, col: '#d8d8d8', coloff: '#848484' },
+  kl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#ffffff', coloff: '#848484' },
   uni: { fam: INTER, size: 14, w: 600, ls: 0, col: '#ffffff' },
 };
 const OSC_TEXT_DEFAULT = JSON.parse(JSON.stringify(OSC_TEXT)) as typeof OSC_TEXT;
