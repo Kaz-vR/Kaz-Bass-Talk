@@ -30,12 +30,14 @@ const INTER = "'LT Inter', Inter, sans-serif";
 const OSC_TEXT: Record<'title' | 'sel' | 'cl' | 'cv' | 'kl' | 'uni', { fam: string; size: number; w: number; ls: number; col: string; coloff?: string }> = {
   title: { fam: INTER, size: 13, w: 600, ls: 1.2, col: '#f20000' },
   sel: { fam: INTER, size: 12, w: 400, ls: 0.8, col: '#ffffff' },
-  cl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#8a8a8a' },
+  cl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#a0a0a0' },
   cv: { fam: INTER, size: 11, w: 600, ls: 0.5, col: '#ffffff' },
-  kl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#ffffff', coloff: '#848484' },
+  kl: { fam: INTER, size: 10, w: 500, ls: 1, col: '#a0a0a0', coloff: '#5e5e5e' },
   uni: { fam: INTER, size: 14, w: 600, ls: 0, col: '#ffffff' },
 };
 const OSC_TEXT_DEFAULT = JSON.parse(JSON.stringify(OSC_TEXT)) as typeof OSC_TEXT;
+// colours the synth's own styles give these labels: a colour is written onto the element only when it differs from these
+OSC_TEXT_DEFAULT.cl.col = '#8a8a8a'; OSC_TEXT_DEFAULT.kl.col = '#d8d8d8'; OSC_TEXT_DEFAULT.kl.coloff = '#848484';
 /** dev hook for the prototype's font lab tuner: it hands over new values as an event, every box re-places its text */
 if (typeof window !== 'undefined') {
   (window as unknown as { ruinOscText: unknown }).ruinOscText = { defaults: OSC_TEXT_DEFAULT, current: OSC_TEXT };
