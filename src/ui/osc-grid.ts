@@ -109,13 +109,13 @@ const NEW_LOOK = `
    handles and fills; synth-view.ts). Version 1 (git tag osc-look-v1) had the picture's pastel tones and solid lines. */
 .v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .kb-strip { --neo: 1; }
 .v2.v2.v2.v2 .osc-page { --lines: proto; }
-.v2.v2.v2.v2 .box-osca { --knob-accent: #f20000; --line: #f20000; --deep: #910000; --sq: #f20000; --led-lit: #ff3a2a; }
-.v2.v2.v2.v2 .box-oscb { --knob-accent: #f23005; --line: #f23005; --deep: #911d03; --sq: #f23005; --led-lit: #ff5c2e; }
-.v2.v2.v2.v2 .box-amp { --knob-accent: #129b82; --line: #129b82; --deep: #0b5d4e; --sq: #129b82; --led-lit: #2fe0bd; }
-.v2.v2.v2.v2 .box-flt { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; --led-lit: #8c91ff; }
-.v2.v2.v2.v2 .box-fenv { --knob-accent: #5f64c8; --line: #5f64c8; --deep: #393c78; --sq: #5f64c8; --led-lit: #8c91ff; }
-.v2.v2.v2.v2 .box-sub { --knob-accent: #6c3a9c; --line: #6c3a9c; --deep: #41235e; --sq: #6c3a9c; --led-lit: #a866f0; }
-.v2.v2.v2.v2 .box-noise { --knob-accent: #c09b6d; --line: #c09b6d; --deep: #735d41; --sq: #c09b6d; --led-lit: #f2cb92; }
+.v2.v2.v2.v2 .box-osca { --knob-accent: var(--t-osca, #f20000); --line: var(--t-osca, #f20000); --deep: var(--t-osca-deep, #910000); --sq: var(--t-osca, #f20000); --led-lit: var(--t-osca-lit, #ff3a2a); }
+.v2.v2.v2.v2 .box-oscb { --knob-accent: var(--t-oscb, #f23005); --line: var(--t-oscb, #f23005); --deep: var(--t-oscb-deep, #911d03); --sq: var(--t-oscb, #f23005); --led-lit: var(--t-oscb-lit, #ff5c2e); }
+.v2.v2.v2.v2 .box-amp { --knob-accent: var(--t-amp, #129b82); --line: var(--t-amp, #129b82); --deep: var(--t-amp-deep, #0b5d4e); --sq: var(--t-amp, #129b82); --led-lit: var(--t-amp-lit, #2fe0bd); }
+.v2.v2.v2.v2 .box-flt { --knob-accent: var(--t-filter, #5f64c8); --line: var(--t-filter, #5f64c8); --deep: var(--t-filter-deep, #393c78); --sq: var(--t-filter, #5f64c8); --led-lit: var(--t-filter-lit, #8c91ff); }
+.v2.v2.v2.v2 .box-fenv { --knob-accent: var(--t-filter, #5f64c8); --line: var(--t-filter, #5f64c8); --deep: var(--t-filter-deep, #393c78); --sq: var(--t-filter, #5f64c8); --led-lit: var(--t-filter-lit, #8c91ff); }
+.v2.v2.v2.v2 .box-sub { --knob-accent: var(--t-sub, #6c3a9c); --line: var(--t-sub, #6c3a9c); --deep: var(--t-sub-deep, #41235e); --sq: var(--t-sub, #6c3a9c); --led-lit: var(--t-sub-lit, #a866f0); }
+.v2.v2.v2.v2 .box-noise { --knob-accent: var(--t-noise, #c09b6d); --line: var(--t-noise, #c09b6d); --deep: var(--t-noise-deep, #735d41); --sq: var(--t-noise, #c09b6d); --led-lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .box-scope { --line: #c8c8c8; --deep: #4a4a4a; }
 /* the glow is drawn in the prints themselves */
 .v2.v2.v2.v2 .osc-page .disp { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--deep, #000) 38%, transparent)) !important; }
@@ -130,10 +130,10 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .gk-led.on .lamp::before, .v2.v2.v2.v2 .v2-bottom .led.on .lamp::before { background: radial-gradient(circle at calc(50% - 0.9px) calc(50% - 1.1px), rgba(255,255,255,0.7) 0, rgba(255,255,255,0.385) 0.756px, rgba(255,255,255,0) 1.8px), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lit) 70%, #fff) 0, var(--lit) 1.4px, var(--led) 2.6px, color-mix(in srgb, var(--led) 55%, #000) 3.35px, transparent 3.75px), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--lit) 5.56%, transparent) 2.8px, color-mix(in srgb, var(--lit) 2.22%, transparent) 5.5px, color-mix(in srgb, var(--lit) 0.67%, transparent) 8.5px, transparent 12.5px); }
 .v2.v2.v2.v2 .osc-page .gk-led .lamp::after, .v2.v2.v2.v2 .v2-bottom .led .lamp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; pointer-events: none; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='64' height='64' filter='url(%23n)'/></svg>") 0 0/14px 14px; -webkit-mask: radial-gradient(circle at 50% 50%, #000 3px, transparent 3.5px); mask: radial-gradient(circle at 50% 50%, #000 3px, transparent 3.5px); mix-blend-mode: overlay; opacity: 0.75; }
 .v2.v2.v2.v2 .osc-page .gk-led.route.on .lamp, .v2.v2.v2.v2 .v2-bottom .led.on .lamp { box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 8.89%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 5.56%, transparent) !important; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-a { --led: #f20000; --lit: #ff3a2a; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b { --led: #f23005; --lit: #ff5c2e; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-s { --led: #6c3a9c; --lit: #a866f0; }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-n { --led: #c09b6d; --lit: #f2cb92; }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-a { --led: var(--t-osca, #f20000); --lit: var(--t-osca-lit, #ff3a2a); }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b { --led: var(--t-oscb, #f23005); --lit: var(--t-oscb-lit, #ff5c2e); }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-s { --led: var(--t-sub, #6c3a9c); --lit: var(--t-sub-lit, #a866f0); }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-n { --led: var(--t-noise, #c09b6d); --lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lbl, .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on { color: #edebe7 !important; }
 /* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
    (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
@@ -189,7 +189,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .v2-top .pre-name .v2-name { font-weight: 700 !important; color: #ffffff !important; text-shadow: 0 0 2px rgba(0,0,0,0.9), 0 0 4px rgba(0,0,0,0.6) !important; font-size: 14px !important; }
 .v2.v2.v2.v2 .v2-top .zoom { color: #a2a2a2 !important; font-size: 10.8px !important; }
 .v2.v2.v2.v2 .osc-page .box-flt .envn:not(.on):not(:hover) .envn-val { color: #555555 !important; }
-.v2.v2.v2.v2 .v2-bottom { --knob-style: neo !important; --knob-accent: #f20000; --deep: #910000; }
+.v2.v2.v2.v2 .v2-bottom { --knob-body: #353535; --knob-style: neo !important; --knob-accent: var(--t-osca, #f20000); --deep: var(--t-osca-deep, #910000); }
 .v2.v2.v2.v2 .v2-bottom .k-label { color: #d5d5d5 !important; }
 .v2.v2.v2.v2 .v2-bottom .k-fm .k-label { font-weight: 700 !important; letter-spacing: 0.5px !important; }
 .v2.v2.v2.v2 .kb-side .kb-w-label { color: #d5d5d5 !important; font-size: 10.4px !important; letter-spacing: 0.75px !important; }
@@ -211,7 +211,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .v2-bottom .seg.on { text-shadow: none !important; }
 .v2.v2.v2.v2 .v2-bottom .glide-fill { box-shadow: none !important; }
 .v2.v2.v2.v2 .v2-bottom .glide-fill::after { width: 6.5px !important; height: 6.5px !important; top: -2.75px !important; right: -3.25px !important; box-shadow: 0 0 3px rgba(255,255,255,0.35) !important; }
-.v2.v2.v2.v2 .v2-bottom .led { --led: #f20000; --lit: #ff3a2a; }
+.v2.v2.v2.v2 .v2-bottom .led { --led: var(--t-osca, #f20000); --lit: var(--t-osca-lit, #ff3a2a); }
 .v2.v2.v2.v2 .v2-bottom .gear-icon { width: 18px !important; height: 18px !important; translate: -0.5px 0.6px; border: 1px solid #c4c6c5 !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.55) !important; }
 .v2.v2.v2.v2 .v2-bottom .gear-icon::after { inset: 4.5px !important; border: 1px solid #bcbebd !important; background: transparent !important; box-shadow: 0 0 0 1px rgba(0,0,0,0.5) !important; }
 .v2.v2.v2.v2.v2 { --ty: 'LT Inter', Inter, sans-serif; }

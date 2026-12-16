@@ -664,10 +664,13 @@ function drawKnobVariant(g: CanvasRenderingContext2D, style: string, k: { cx: nu
       g.shadowColor = 'transparent';
       g.shadowBlur = 0;
       g.shadowOffsetY = 0;
+      // the cap's colour is the page's --knob-body (the OSC page's #353535: the same tones as before), so the colour tuner can move it
+      const nbc = /^#[0-9a-f]{6}$/i.test(k.body ?? '') ? k.body! : '#353535';
+      const nshade = (d: number) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, parseInt(nbc.slice(i, i + 2), 16) + d)).toString(16).padStart(2, '0')).join('');
       const body = g.createLinearGradient(cx, cy - br, cx, cy + br);
-      body.addColorStop(0, '#343534');
-      body.addColorStop(0.4, '#393939');
-      body.addColorStop(1, '#303030');
+      body.addColorStop(0, nshade(-1));
+      body.addColorStop(0.4, nshade(4));
+      body.addColorStop(1, nshade(-5));
       circle(br, body);
       const edge = g.createLinearGradient(cx, cy - br, cx, cy);
       edge.addColorStop(0, 'rgba(255,255,255,0.17)');
