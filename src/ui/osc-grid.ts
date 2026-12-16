@@ -29,7 +29,7 @@ const UNIT = 12;
 const INTER = "'LT Inter', Inter, sans-serif", SPACE = "'LT Space', sans-serif";
 const OSC_TEXT: Record<'title' | 'sel' | 'cl' | 'cv' | 'kl' | 'uni', { fam: string; size: number; w: number; ls: number; col: string; coloff?: string }> = {
   title: { fam: INTER, size: 14, w: 700, ls: 1, col: '#f20000' },
-  sel: { fam: SPACE, size: 12, w: 500, ls: 0, col: '#ffffff' },
+  sel: { fam: SPACE, size: 12, w: 400, ls: 1, col: '#ffffff' },
   cl: { fam: INTER, size: 9.9, w: 600, ls: 0.7, col: '#8a8a8a' },
   cv: { fam: INTER, size: 10.02, w: 600, ls: 0.7, col: '#ffffff' },
   kl: { fam: INTER, size: 9.2, w: 600, ls: 0.7, col: '#d8d8d8', coloff: '#848484' },
