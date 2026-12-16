@@ -1675,11 +1675,10 @@ html, body, .v2-wrap { background: #070708; }
 .v2 .gr-node { border-radius: 2px; padding: 9px 9px 6px; }
 .v2 .grind-page .gr-node:hover { border-color: rgba(255,255,255,0.1) !important; }
 .v2 .grind-page .gr-node.gr-cur { border-color: color-mix(in srgb, var(--knob-accent) 45%, transparent) !important; }
-/* the prints' grain and scanlines, only in the light, as on every other page */
+/* the prints sit straight on their box (owner's call, 16 Dec): no fill, no frame and no second grain layer (the page's film
+   already covers them), so the graph and the thumbnails don't read as darker boxes on the lighter surface */
 .v2 .gr-focus .gr-print, .v2 .gr-node .gr-node-cv-wrap { position: relative; }
-.v2 .gr-focus .gr-print::after, .v2 .gr-node .gr-node-cv-wrap::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0 1px, transparent 1px 2px), var(--light-grain) 0 0 / 192px 192px;
-  mix-blend-mode: multiply; opacity: 0.75; }
+.v2 .grind-page .gr-node-cv, .v2 .grind-page .gr-print .disp { background: none !important; border-color: transparent !important; border-radius: 0; }
 .v2 .gr-node-head { height: 16px; gap: 7px; }
 .v2 .gr-node-head .power { width: 2px; height: 13px; border-radius: 1px; transform: none; border: 0; padding: 0; background: rgba(255,255,255,0.15); flex: none; }
 .v2 .gr-node-head .power.on { background: var(--knob-accent); box-shadow: 0 0 8px var(--knob-accent), 0 0 2px var(--knob-accent); }

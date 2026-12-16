@@ -4924,7 +4924,7 @@ export class SynthView {
           // its meter: RMS as the bar, the peak as a tick, red over 0 dB
           const rd = dB(t.rms[tapOf(k)]), pd = dB(t.peak[tapOf(k)]);
           const yOf = (d: number) => NH - Math.max(0, Math.min(1, (d + 48) / 54)) * NH;
-          g.fillStyle = '#0a0a0c';
+          g.fillStyle = 'rgba(255,255,255,0.035)';
           g.fillRect(NW - MW, 0, MW, NH);
           g.fillStyle = col;
           g.globalAlpha = 0.85;
@@ -5717,7 +5717,7 @@ export class SynthView {
     const drawLevel = () => {
       const k = this.ruinSel, col = COLS[k], t = this.ruinTaps, x0 = 4, w = LMW - 8;
       lg.clearRect(0, 0, LMW, GH);
-      lg.fillStyle = '#08080a';
+      lg.fillStyle = 'rgba(255,255,255,0.035)';
       lg.fillRect(x0, LY0, w, LY1 - LY0);
       lg.fillStyle = 'rgba(255,48,32,0.14)';
       lg.fillRect(x0, LY0, w, lvY(0) - LY0);
