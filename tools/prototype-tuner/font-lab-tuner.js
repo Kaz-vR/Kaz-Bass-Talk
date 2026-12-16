@@ -69,7 +69,7 @@
           else if (e._fl.has(p)) { e.style.removeProperty(PR[p]); e._fl.delete(p); } } } }
   };
   setInterval(() => { if (DEF) applyPage(); }, 700);
-  const push = () => { store.set('values', cur); applyPage(); dispatchEvent(new CustomEvent('ruin:osc-text', { detail: JSON.parse(JSON.stringify(cur)) })); requestAnimationFrame(() => dispatchEvent(new Event('ruin:repaint'))); };
+  const push = () => { store.set('values-b', cur); applyPage(); dispatchEvent(new CustomEvent('ruin:osc-text', { detail: JSON.parse(JSON.stringify(cur)) })); requestAnimationFrame(() => dispatchEvent(new Event('ruin:repaint'))); };
   const same = (k) => JSON.stringify(cur[k]) === JSON.stringify(DEF[k]);
   const sync = () => { for (const [k] of G) { const c = cards[k], v = cur[k], q = (s) => c.querySelector(s);
     if (![...q('.fam').options].some((o) => o.value === v.fam)) q('.fam').append(new Option(v.fam.split(',')[0].replace(/'/g, ''), v.fam));
@@ -141,8 +141,8 @@
     DEF = JSON.parse(JSON.stringify(h.defaults));
     for (const [k] of G) if (info[k].page) DEF[k] = readDefault(info[k].sel);
     for (const [k] of G) cur[k] = JSON.parse(JSON.stringify(DEF[k]));
-    const saved = store.get('values'); if (saved) for (const [k] of G) if (saved[k]) Object.assign(cur[k], saved[k]);
-    build(); if (store.get('values')) push(); if (store.get('open')) show(true);
+    const saved = store.get('values-b'); if (saved) for (const [k] of G) if (saved[k]) Object.assign(cur[k], saved[k]);
+    build(); if (store.get('values-b')) push(); if (store.get('open')) show(true);
     (async () => { try { db = await window.claude?.use?.('db'); } catch { db = null; } })();
   }, 100);
 })();
