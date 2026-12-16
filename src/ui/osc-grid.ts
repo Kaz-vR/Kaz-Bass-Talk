@@ -55,22 +55,20 @@ const REGION_W = 4 * BOX_W + 3 * GUTTER;
 const DW = REGION_W - OLD_REGION_W;
 const KX = REGION_W / OLD_REGION_W;
 const DH = 101 * F + 2 * BOX_H + GUTTER - OLD_ROWS_BOTTOM;
-/** the play bar is 4u tall (owner's call, 16 Dec): 1.5u above, the 1u row, 1.5u below, like a box's padding. The keyboard and the wood below move down by this much and the window fit takes the extra height. */
-const DB = 4 * U - 53 * F;
 export const GRID_W = (1682 + 2 * OX) * F + DW;
 /** the canvas ends at the keyboard panel's bottom edge (owner's second reference, 10 Dec) */
-export const GRID_H = 907 * F + DH + DB;
+export const GRID_H = 907 * F + DH;
 const gr = (x: number, y: number, w: number, h: number): Rect => [(x + OX) * F, y * F, w * F, h * F];
 const X0 = (108 + OX) * F, Y0 = 101 * F;
 const cell = (col: number, row: number): Rect => [X0 + col * (BOX_W + GUTTER), Y0 + row * (BOX_H + GUTTER), BOX_W, BOX_H];
 const grow = (r: Rect, dx: number, dy: number, dw: number, dh: number): Rect => [r[0] + dx, r[1] + dy, r[2] + dw, r[3] + dh];
 /** the layout's boxes as the page uses them */
 const BOX: Record<number, Rect> = {
-  5: grow(gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 0, 0, 0, DH + DB), 6: grow(gr(107, 0, 1470, 95), 0, 0, DW, 0), 9: grow(gr(1577 + WOOD_GAP, 0, WOOD_W, 907), DW, 0, 0, DH + DB),
+  5: grow(gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 0, 0, 0, DH), 6: grow(gr(107, 0, 1470, 95), 0, 0, DW, 0), 9: grow(gr(1577 + WOOD_GAP, 0, WOOD_W, 907), DW, 0, 0, DH),
   11: cell(0, 0), 12: cell(1, 0), 13: cell(2, 0), 14: cell(3, 0),
   15: cell(0, 1), 17: cell(1, 1), 37: cell(2, 1), 38: [cell(2, 1)[0] + 1.5 * U, cell(2, 1)[1] + 1.5 * U, 24 * U, 16 * U], 39: cell(3, 1),
-  40: grow(gr(107, 652, 1470, 53), 0, DH, DW, DB), 42: grow(gr(107, 713, 1470, 194), 0, DH + DB, DW, 0), 43: grow(gr(107, 713, 223, 194), 0, DH + DB, 0, 0),
-  44: grow(gr(340, 723, 1227, 174), 0, DH + DB, DW, 0),
+  40: grow(gr(107, 652, 1470, 53), 0, DH, DW, 0), 42: grow(gr(107, 713, 1470, 194), 0, DH, DW, 0), 43: grow(gr(107, 713, 223, 194), 0, DH, 0, 0),
+  44: grow(gr(340, 723, 1227, 174), 0, DH, DW, 0),
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
