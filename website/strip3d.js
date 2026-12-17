@@ -9,7 +9,7 @@ import * as THREE from './vendor/three.module.min.js';
 const strip = document.querySelector('.strip');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PERSP = 1600, TILT = 0;                                   // as the header: the eye 1600 css px away; straight on, no tilt (owner's call)
-const PIC = { W: 1358, H: 750, woodL: [0, 67], woodR: [1291, 67] };   // the picture's layout in css px (shot at 2x)
+const PIC = { W: 1800, H: 903, woodL: [0, 80], woodR: [1723, 77], D: 88 };   // the picture's layout in css px (shot at 2x)
 const PADW = 1.22, PADH = 1.4;                                  // the canvas is larger than the slide, so a turn is never cut off
 
 const start = async () => {
@@ -35,7 +35,7 @@ const start = async () => {
   // the same box as the header: the body runs from wood to wood, the cheeks a little deeper; sized to the slide
   const build = (s, w) => {
     if (s.built === w) return; s.built = w; s.pivot.clear();
-    const k = w / PIC.W, H = PIC.H * k, D = 79 * k, X = (px) => (px - PIC.W / 2) * k;
+    const k = w / PIC.W, H = PIC.H * k, D = PIC.D * k, X = (px) => (px - PIC.W / 2) * k;
     const crop = (x, ww) => { const t = s.tex.clone(); t.needsUpdate = true; t.repeat.set(ww / PIC.W, 1); t.offset.set(x / PIC.W, 0); return t; };
     const bx = PIC.woodL[0] + PIC.woodL[1], bw = PIC.woodR[0] - bx;
     const body = new THREE.Mesh(new THREE.BoxGeometry(bw * k, H, D), [dark(13), dark(13), dark(13), dark(13), flat({ map: crop(bx, bw) }), dark(8)]);

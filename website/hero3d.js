@@ -9,7 +9,7 @@ const fig = document.querySelector('.hero .synth'), img = fig?.querySelector('im
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PERSP = 1600, TILT = 3;                       // the eye 1600 css px in front of the synth; its resting tilt back
 // the synth picture's layout in its own css px (tools/site-shots.mjs shoots it at 2x): the wooden cheeks and the body
-const PIC = { W: 1358, H: 750, woodL: [0, 67], woodR: [1291, 67] };
+const PIC = { W: 1800, H: 903, woodL: [0, 80], woodR: [1723, 77], D: 88 }; // (shot 17 Dec at 1800 px: tools/site-feature-shots.mjs)
 
 const start = async () => {
   if (!fig || !img || still) return;
@@ -30,7 +30,7 @@ const start = async () => {
   // the synth, sized in css px to the picture's width on the page; the pivot is its exact middle
   const build = (w) => {
     if (w === built) return; built = w; pivot.clear();
-    const s = w / PIC.W, H = PIC.H * s, D = 79 * s;                          // body depth: about 1.1 cheek widths
+    const s = w / PIC.W, H = PIC.H * s, D = PIC.D * s;                      // body depth: about 1.1 cheek widths
     const X = (px) => (px - PIC.W / 2) * s, bx = PIC.woodL[0] + PIC.woodL[1], bw = PIC.woodR[0] - bx;
     // the body runs from wood to wood: the black between the cheeks and the boxes is solid surface
     const body = new THREE.Mesh(new THREE.BoxGeometry(bw * s, H, D), [dark(13), dark(13), dark(13), dark(13), flat({ map: crop(bx, bw) }), dark(8)]);
