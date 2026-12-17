@@ -24,9 +24,9 @@ inline double packPhaser(double l, double r) { return jsRound((l + 1) * 127.5) +
 /** A bell's type (EQ Eight's eight, see grind.ts). */
 constexpr int BT_LC48 = 0, BT_LC12 = 1, BT_LS = 2, BT_BELL = 3, BT_NOTCH = 4, BT_HS = 5, BT_HC12 = 6, BT_HC48 = 7;
 constexpr int BT_BAND = 8, BT_COMB = 9, BT_PHASER = 10;
-// steeper bands (as grind.ts): band 12 / band 24 = two / four band-passes in a row, each section widened
-constexpr int BT_BAND12 = 11, BT_BAND24 = 12;
-inline int bandSections(int t) { return t == BT_BAND12 ? 2 : t == BT_BAND24 ? 4 : 1; }
+// band 48 (as grind.ts): four band-passes in a row, 24 dB/oct each side, each section widened; BT_BAND is band 12
+constexpr int BT_BAND48 = 11;
+inline int bandSections(int t) { return t == BT_BAND48 ? 4 : 1; }
 inline double bandSectionK(double k, int n) { return k / std::sqrt(std::pow(2.0, 1.0 / n) - 1); }
 constexpr int BD_LR = 0, BD_UD = 1, BD_CROSS = 2;  // a band's direction (as grind.ts)
 inline double crossX(double t) { return 0.5 - 0.5 * std::cos(3 * PI * t); }
@@ -274,7 +274,7 @@ struct EqBands {
       case BT_HS: c[o] = A * A; c[o + 1] = kk * (1 - A) * A; c[o + 2] = 1 - A * A; break;
       case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * kk; break;
       case BT_BAND: c[o + 1] = kk; break;
-      case BT_BAND12: case BT_BAND24: for (int j = 0; j < 4; j++) k4[o + j] = bandSectionK(kk, bandSections(tp)); break;
+      case BT_BAND48: for (int j = 0; j < 4; j++) k4[o + j] = bandSectionK(kk, bandSections(tp)); break;
       case BT_COMB: case BT_PHASER: break;
       default: for (int j = 0; j < 4; j++) k4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
     }
@@ -310,7 +310,7 @@ struct EqBands {
         }
         s[so + 4] = w;
         v = ((1 - f) / (2 - f)) * (v + w);
-      } else if (tp == BT_BAND12 || tp == BT_BAND24) {
+      } else if (tp == BT_BAND48) {
         for (int j = 0, ns = bandSections(tp); j < ns; j++) {
           Svf& f = svf[o + j];
           const double kk = k4[4 * b + j];
@@ -638,7 +638,7 @@ struct GrindStage {
             }
             s[so + 4] = w;
             v = ((1 - fb) / (2 - fb)) * (v + w);
-          } else if (t == BT_BAND12 || t == BT_BAND24) {
+          } else if (t == BT_BAND48) {
             for (int j = 0, ns = bandSections(t); j < ns; j++) {
               Svf& f = bSvf[o + j];
               const double kk = bK4[4 * b + j];
@@ -913,7 +913,7 @@ class Grind {
             case BT_HS: c[o] = A * A; c[o + 1] = k * (1 - A) * A; c[o + 2] = 1 - A * A; break;
             case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
             case BT_BAND: c[o + 1] = k; break;
-            case BT_BAND12: case BT_BAND24: for (int j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
+            case BT_BAND48: for (int j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
             case BT_COMB: case BT_PHASER: break;
             default: for (int j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
           }

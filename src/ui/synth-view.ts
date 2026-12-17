@@ -1111,7 +1111,7 @@ function filterIconPath(type: string): string {
     if (BELL_TYPES.includes(type) || type === 'bells') {
       ys.push(type === 'low cut 48' ? sig((x - 0.4) * 40) : type === 'low cut 12' ? sig((x - 0.4) * 14) : type === 'low shelf' ? 1.6 - 0.6 * sig((x - 0.45) * 18)
         : type === 'bell' ? 1 + 0.9 * Math.exp(-(d * d) / 0.01) : type === 'notch' ? 1 - Math.exp(-(d * d) / 0.004)
-        : type === 'band 6' ? 0.15 + 0.85 * Math.exp(-(d * d) / 0.03) : type === 'band 12' ? 0.1 + 0.9 * Math.exp(-(d * d) / 0.012) : type === 'band 24' ? 0.05 + 0.95 * Math.exp(-((d * d) ** 1.5) / 0.0006) : type === 'comb' ? 0.55 + 0.45 * Math.cos(x * Math.PI * 8)
+        : type === 'band 12' ? 0.15 + 0.85 * Math.exp(-(d * d) / 0.03) : type === 'band 48' ? 0.05 + 0.95 * Math.exp(-((d * d) ** 1.5) / 0.0006) : type === 'comb' ? 0.55 + 0.45 * Math.cos(x * Math.PI * 8)
         : type === 'phaser' ? 1 - 0.8 * Math.exp(-((x - 0.33) ** 2) / 0.003) - 0.8 * Math.exp(-((x - 0.66) ** 2) / 0.003)
         : type === 'high shelf' ? 1 + 0.6 * sig((x - 0.55) * 18) : type === 'high cut 12' ? sig((0.6 - x) * 14) : type === 'high cut 48' ? sig((0.6 - x) * 40)
         : 1 + 0.5 * Math.exp(-((x - 0.2) ** 2) / 0.003) - 0.6 * Math.exp(-((x - 0.45) ** 2) / 0.002) + 0.5 * Math.exp(-((x - 0.7) ** 2) / 0.004));
@@ -1126,10 +1126,10 @@ function filterIconPath(type: string): string {
 }
 
 /** BELLS: a band's types, as EQ Eight's (grind<n>.bell<b>_type order). */
-const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 6', 'comb', 'phaser', 'band 12', 'band 24'];
+const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 12', 'comb', 'phaser', 'band 48'];
 /** A band type with no gain (the cuts and the notch). */
 /** The band types' menu (owner's call: EQ Eight's eight plus the old filters), in four columns; the filter's and the EQ's bands. */
-const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band 6', 'band 12', 'band 24']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]];
+const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band 12', 'band 48']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]];
 const bellNoGain = (t: string): boolean => t.includes('cut') || t === 'notch' || t.startsWith('band') || t === 'phaser';
 /** A band type with no Q (the comb: its Gain is how hard it rings). */
 const bellNoQ = (t: string): boolean => t === 'comb';
@@ -6667,14 +6667,14 @@ function bellMag(t: string, db: number, q: number, w: number): number {
     const v = cdiv(ap4, [1 - fb * ap4[0], -fb * ap4[1]]), c = (1 - fb) / (2 - fb);
     return cabs([c * (1 + v[0]), c * v[1]]);
   }
-  if (t === 'band 12' || t === 'band 24') {
-    // two / four band-passes in a row, each widened so the top keeps band 6's width (as the engine)
-    const ns = t === 'band 12' ? 2 : 4, ks = k / Math.sqrt(Math.pow(2, 1 / ns) - 1);
+  if (t === 'band 48') {
+    // four band-passes in a row, each widened so the top keeps band 12's width (as the engine)
+    const ns = 4, ks = k / Math.sqrt(Math.pow(2, 1 / ns) - 1);
     return Math.pow(cabs(sec(w, ks)[1]) * ks, ns);
   }
   const w2 = t === 'low shelf' ? w * Math.sqrt(A) : t === 'high shelf' ? w / Math.sqrt(A) : w;
   const [lp, bp, hp] = sec(w2, k);
-  const c = t === 'band 6' ? [0, k, 0, 0] : t === 'low cut 12' ? [0, 0, 0, 1] : t === 'high cut 12' ? [0, 0, 1, 0] : t === 'notch' ? [0, 0, 1, 1]
+  const c = t === 'band 12' ? [0, k, 0, 0] : t === 'low cut 12' ? [0, 0, 0, 1] : t === 'high cut 12' ? [0, 0, 1, 0] : t === 'notch' ? [0, 0, 1, 1]
     : t === 'low shelf' ? [1, k * (A - 1), A * A - 1, 0] : t === 'high shelf' ? [A * A, k * (1 - A) * A, 1 - A * A, 0] : [1, (A * A - 1) * k, 0, 0];
   return cabs([c[0] + c[1] * bp[0] + c[2] * lp[0] + c[3] * hp[0], c[1] * bp[1] + c[2] * lp[1] + c[3] * hp[1]]);
 }

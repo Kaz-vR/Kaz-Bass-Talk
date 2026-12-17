@@ -8961,15 +8961,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind1.bell1_freq",
@@ -9057,15 +9056,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind1.bell2_freq",
@@ -9153,15 +9151,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind1.bell3_freq",
@@ -9249,15 +9246,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind1.bell4_freq",
@@ -9506,15 +9502,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind1",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b1_freq",
@@ -9565,15 +9560,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b2_freq",
@@ -9624,15 +9618,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind1",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b3_freq",
@@ -9683,15 +9676,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind1",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind1.eq_b4_freq",
@@ -9934,15 +9926,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind2.bell1_freq",
@@ -10030,15 +10021,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind2.bell2_freq",
@@ -10126,15 +10116,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind2.bell3_freq",
@@ -10222,15 +10211,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind2.bell4_freq",
@@ -10479,15 +10467,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind2",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b1_freq",
@@ -10538,15 +10525,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b2_freq",
@@ -10597,15 +10583,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind2",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b3_freq",
@@ -10656,15 +10641,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind2",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind2.eq_b4_freq",
@@ -10907,15 +10891,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind3.bell1_freq",
@@ -11003,15 +10986,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind3.bell2_freq",
@@ -11099,15 +11081,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind3.bell3_freq",
@@ -11195,15 +11176,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind3.bell4_freq",
@@ -11452,15 +11432,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind3",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b1_freq",
@@ -11511,15 +11490,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b2_freq",
@@ -11570,15 +11548,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind3",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b3_freq",
@@ -11629,15 +11606,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind3",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind3.eq_b4_freq",
@@ -11880,15 +11856,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind4.bell1_freq",
@@ -11976,15 +11951,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind4.bell2_freq",
@@ -12072,15 +12046,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind4.bell3_freq",
@@ -12168,15 +12141,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind4.bell4_freq",
@@ -12425,15 +12397,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind4",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b1_freq",
@@ -12484,15 +12455,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b2_freq",
@@ -12543,15 +12513,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind4",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b3_freq",
@@ -12602,15 +12571,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind4",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind4.eq_b4_freq",
@@ -27297,15 +27265,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind5.bell1_freq",
@@ -27393,15 +27360,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind5.bell2_freq",
@@ -27489,15 +27455,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind5.bell3_freq",
@@ -27585,15 +27550,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind5.bell4_freq",
@@ -27842,15 +27806,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind5",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b1_freq",
@@ -27901,15 +27864,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b2_freq",
@@ -27960,15 +27922,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind5",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b3_freq",
@@ -28019,15 +27980,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind5",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind5.eq_b4_freq",
@@ -28334,15 +28294,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind6.bell1_freq",
@@ -28430,15 +28389,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind6.bell2_freq",
@@ -28526,15 +28484,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind6.bell3_freq",
@@ -28622,15 +28579,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind6.bell4_freq",
@@ -28879,15 +28835,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind6",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b1_freq",
@@ -28938,15 +28893,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b2_freq",
@@ -28997,15 +28951,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind6",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b3_freq",
@@ -29056,15 +29009,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind6",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind6.eq_b4_freq",
@@ -29371,15 +29323,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind7.bell1_freq",
@@ -29467,15 +29418,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind7.bell2_freq",
@@ -29563,15 +29513,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind7.bell3_freq",
@@ -29659,15 +29608,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind7.bell4_freq",
@@ -29916,15 +29864,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind7",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b1_freq",
@@ -29975,15 +29922,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b2_freq",
@@ -30034,15 +29980,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind7",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b3_freq",
@@ -30093,15 +30038,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind7",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind7.eq_b4_freq",
@@ -30408,15 +30352,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 1 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind8.bell1_freq",
@@ -30504,15 +30447,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 2 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind8.bell2_freq",
@@ -30600,15 +30542,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 3 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind8.bell3_freq",
@@ -30696,15 +30637,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
+      "describes": "Bells: what band 4 is, as Ableton's EQ Eight: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser sweeps two notches (Q = how sharp)."
     },
     {
       "id": "grind8.bell4_freq",
@@ -30953,15 +30893,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "low shelf",
       "group": "grind8",
-      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 1: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b1_freq",
@@ -31012,15 +30951,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 2: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b2_freq",
@@ -31071,15 +31009,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "bell",
       "group": "grind8",
-      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 3: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b3_freq",
@@ -31130,15 +31067,14 @@
         "high shelf",
         "high cut 12",
         "high cut 48",
-        "band 6",
+        "band 12",
         "comb",
         "phaser",
-        "band 12",
-        "band 24"
+        "band 48"
       ],
       "default": "high shelf",
       "group": "grind8",
-      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 6 / 12 / 24 keep only a band round Freq, falling 6, 12 or 24 dB/oct each side (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
+      "describes": "Band 4: what it is, the same types as the moving filter's bands: a low cut (48 or 12 dB/oct), a low shelf, a bell, a notch, a high shelf or a high cut (12 or 48 dB/oct). Gain works on the bell and the shelves. Band 12 / 48 keep only a band round Freq, falling 6 or 24 dB/oct each side (named, as in other synths, by the whole filter) (Q = how narrow its top is); comb rings on Freq and its harmonics (Gain = how hard, minus = hollow); phaser two notches (Q = how sharp). Double-click its ball for the next type."
     },
     {
       "id": "grind8.eq_b4_freq",
