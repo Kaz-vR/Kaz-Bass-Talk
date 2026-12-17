@@ -185,7 +185,7 @@ synth.presets = {
 };
 synth.onUndo = () => applySnapshot(history.undo(current));
 synth.onRedo = () => applySnapshot(history.redo(current));
-synth.onSave = () => saveSound();
+synth.onSave = () => void saveSound();
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -369,14 +369,17 @@ function loadRoll(e: RollEntry): void {
   updateHistory();
 }
 
-/** Save the sound on screen as your own preset: it goes to the top of ★ User (kept in this browser). */
-function saveSound(): void {
-  const own = String(current.meta.name ?? 'My sound');
-  // Saving one of your own again numbers it on ("Name 2", "Name 3") instead of "Name 2 2".
-  const base = currentRoll && userSounds.includes(currentRoll) ? own.replace(/ \d+$/, '') : own;
+/** Save the sound on screen as your own preset: you name it first, then it goes to the top of ★ User (kept in this browser). */
+let naming = false;
+async function saveSound(): Promise<void> {
+  if (naming) return;
+  naming = true;
+  const typed = await synth.askName(String(current.meta.name ?? 'this sound')).finally(() => (naming = false));
+  if (!typed) return;
+  // A name already in ★ User numbers on ("Name 2", "Name 3") so nothing is overwritten.
   const taken = new Set(userSounds.map((e) => e.roll.name));
-  let name = base;
-  for (let i = 2; taken.has(name); i++) name = `${base} ${i}`;
+  let name = typed;
+  for (let i = 2; taken.has(name); i++) name = `${typed} ${i}`;
   const patch = structuredClone(validatePatch(current).patch);
   patch.meta = { ...patch.meta, name, description: `Your own, saved from ${current.meta.name}.` };
   const e: RollEntry = { roll: { patch, name, hint: `Saved from ${current.meta.name}` }, id: nextId++ };

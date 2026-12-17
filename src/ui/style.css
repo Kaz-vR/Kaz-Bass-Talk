@@ -1033,7 +1033,7 @@ html, body, .v2-wrap { background: #070708; }
 /* shelves: a thin bar in each shelf's colour, lit on the open one */
 .v2 .pp-shelf { border: 0; border-radius: 0; background: none; height: 24px; padding: 0; gap: 9px; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: #8a8a90; font-weight: 400; }
 .v2 .pp-shelf .lamp { display: none; }
-.v2 .pp-shelf::before { content: ''; width: 2px; height: 12px; background: #2a2a2e; flex: none; }
+.v2 .pp-shelf::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #2a2a2e; flex: none; } /* the open shelf's ball, as the loaded preset's (owner's call, 17 Dec) */
 .v2 .pp-shelf:hover { background: none; color: #d0d0d4; }
 .v2 .pp-shelf.on { background: none; border: 0; color: #fff; font-weight: 400; }
 .v2 .pp-shelf.on::before { background: var(--shelf, var(--knob-accent)); box-shadow: 0 0 6px var(--shelf, var(--knob-accent)); }
@@ -1976,3 +1976,19 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2.v2.v2.v2 .ob-dials .k.uni-dial.gr-uni .chip-val { font-size: 14px !important; font-weight: 400 !important; color: #f2f2f4 !important; line-height: 1 !important; }
 .v2.v2.v2.v2 .grind-page .gr-bell-type:hover { border-color: rgba(255,255,255,0.2) !important; }
 .v2.v2.v2.v2 .ob-dials .k.uni-dial.gr-uni .k-label { margin-top: 2px; }
+/* an empty thumbnail (owner's call): the + sits dead centre, its number just above it */
+.v2 .gr-chain > .gr-node.gr-empty > .gr-plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+.v2 .gr-chain > .gr-node.gr-empty > .gr-empty-n { position: absolute; left: 0; right: 0; bottom: calc(50% + 26px); text-align: center; margin: 0; }
+/* the save window (owner's call, 17 Dec): a preset is named before it is saved */
+.save-dlg-back { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; }
+.save-dlg { width: 320px; background: #0b0b0c; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 18px 50px rgba(0,0,0,0.7); padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; font-family: "Space Grotesk", sans-serif; }
+.save-dlg-title { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: #fff; }
+.save-dlg-from { font-size: 10px; letter-spacing: 0.06em; color: #707076; margin-top: -6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.save-dlg-input { background: #050506; border: 1px solid #2a2a30; color: #fff; font: 400 13px "Space Grotesk", sans-serif; letter-spacing: 0.03em; padding: 8px 10px; outline: none; }
+.save-dlg-input:focus { border-color: rgba(255,255,255,0.35); }
+.save-dlg-input::placeholder { color: #4a4a50; }
+.save-dlg-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.save-dlg-btn { background: transparent; border: 1px solid #2a2a30; color: #a0a0a6; font: 500 10px "Space Grotesk", sans-serif; letter-spacing: 0.18em; padding: 6px 14px; cursor: pointer; }
+.save-dlg-btn:hover { color: #fff; border-color: #4a4a50; }
+.save-dlg-ok { color: #fff; border-color: rgba(255,255,255,0.4); }
+.save-dlg-ok:disabled { color: #3e3e44; border-color: #222226; cursor: default; }

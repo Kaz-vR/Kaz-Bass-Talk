@@ -96,7 +96,7 @@ export const TAB_LOOK_CSS = `
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf-name, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-item, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-name { font-size: calc(12px / var(--k)) !important; font-weight: 400 !important; letter-spacing: calc(0.4px / var(--k)) !important; color: #ffffff !important; text-transform: none !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf:not(.on) .pp-shelf-name { color: #d8d8d8 !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf.on .pp-shelf-name { font-weight: 600 !important; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf::before { background: var(--knob-accent) !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf::before { background: var(--shelf, var(--knob-accent)) !important; box-shadow: 0 0 6px var(--shelf, var(--knob-accent)) !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-sub, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-meta, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-empty, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-detail-empty { color: #a0a0a0 !important; font-size: calc(10px / var(--k)) !important; letter-spacing: calc(1px / var(--k)) !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .tp-dense .k-label { font-size: calc(9px / var(--k)) !important; letter-spacing: calc(0.4px / var(--k)) !important; white-space: nowrap !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf:not(.on)::before { opacity: 0 !important; }

@@ -1129,7 +1129,7 @@ function filterIconPath(type: string): string {
 const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 12', 'comb', 'phaser', 'band 48'];
 /** A band type with no gain (the cuts and the notch). */
 /** The FX boxes with a Mix (owner's call, 17 Dec): Mix at 0 is the box off, as a level on the OSC page. */
-const MIX_POWER: Record<string, string> = { 'dist.mix': 'dist.on', 'crush.mix': 'crush.on', 'chorus.mix': 'chorus.on', 'hyper.mix': 'hyper.on', 'shifter.mix': 'shifter.on', 'reverb.mix': 'reverb.on' };
+const MIX_POWER: Record<string, string> = { 'grind.mix': 'grind.on', 'dist.mix': 'dist.on', 'crush.mix': 'crush.on', 'chorus.mix': 'chorus.on', 'hyper.mix': 'hyper.on', 'shifter.mix': 'shifter.on', 'reverb.mix': 'reverb.on' };
 const MIX_OF: Record<string, string> = Object.fromEntries(Object.entries(MIX_POWER).map(([m, o]) => [o, m]));
 /** The band types' menu (owner's call: EQ Eight's eight plus the old filters), in four columns; the filter's and the EQ's bands. */
 const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band 12', 'band 48']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]];
@@ -1285,7 +1285,8 @@ function syncBeats(v: string): number {
 /** Options kept only as placeholders (removed, owner's call): never offered in a menu. */
 const RETIRED = new Set<string>(); // options kept in the data but never offered (none right now: formant came back, owner's call)
 
-const SHELF_COLOURS = ['#ff2a14', '#ff6a1a', '#e8b46a', '#3fe3b6', '#9a7cff', '#5f9bff', '#a9dcff', '#ff6fae', '#d4d4da'];
+// the synth's own box colours (the OSC page leads, see style.css), so the shelves match the rest of the synth (owner's call, 17 Dec)
+const SHELF_COLOURS = ['var(--c-red)', 'var(--c-orange)', 'var(--c-green)', 'var(--c-blue)', 'var(--c-purple)', 'var(--c-sand)', 'var(--c-phaser)', '#e6dcc8', '#d4d4da'];
 const PRINT_W = 247;
 const PRINT_H = 84;
 /** MOD page boxes (a third of a column high): a short print over the dials. */
@@ -3018,7 +3019,7 @@ export class SynthView {
     this.saveBtn.append(icon('save'));
     this.undoBtn.title = 'Undo (Ctrl+Z)';
     this.redoBtn.title = 'Redo (Ctrl+Shift+Z)';
-    this.saveBtn.title = 'Save this sound as your own preset (Ctrl+S): it goes to ★ User';
+    this.saveBtn.title = 'Save this sound as your own preset (Ctrl+S): name it, it goes to ★ User';
     this.undoBtn.onclick = () => this.onUndo();
     this.redoBtn.onclick = () => this.onRedo();
     this.saveBtn.onclick = () => this.onSave();
@@ -3035,6 +3036,41 @@ export class SynthView {
   setHistory(canUndo: boolean, canRedo: boolean): void {
     this.undoBtn.disabled = !canUndo;
     this.redoBtn.disabled = !canRedo;
+  }
+
+  /**
+   * Save asks for a name first (owner's call, 17 Dec): a small window with an empty name field; SAVE
+   * stays dark until something is typed. Enter saves, Escape or CANCEL closes it. Resolves the name, or null.
+   */
+  askName(from: string): Promise<string | null> {
+    document.querySelector('.save-dlg-back')?.remove();
+    return new Promise((done) => {
+      const input = h('input', 'save-dlg-input') as HTMLInputElement;
+      input.type = 'text';
+      input.maxLength = 40;
+      input.placeholder = 'Name your preset';
+      input.spellcheck = false;
+      const ok = h('button', 'save-dlg-btn save-dlg-ok', 'SAVE') as HTMLButtonElement;
+      const no = h('button', 'save-dlg-btn', 'CANCEL');
+      const back = h('div', 'save-dlg-back',
+        h('div', 'save-dlg', h('div', 'save-dlg-title', 'SAVE PRESET'), h('div', 'save-dlg-from', `From ${from}`), input, h('div', 'save-dlg-row', no, ok)));
+      const name = () => input.value.trim();
+      const sync = () => { ok.disabled = !name(); };
+      const close = (v: string | null) => { back.remove(); done(v); };
+      input.addEventListener('input', sync);
+      // typing a name never plays notes or reaches the page's shortcuts
+      for (const t of ['keydown', 'keyup'] as const) input.addEventListener(t, (e) => {
+        e.stopPropagation();
+        if (t === 'keydown' && e.key === 'Enter' && name()) close(name());
+        if (t === 'keydown' && e.key === 'Escape') close(null);
+      });
+      ok.onclick = () => name() && close(name());
+      no.onclick = () => close(null);
+      back.onmousedown = (e) => { if (e.target === back) close(null); };
+      sync();
+      document.body.append(back);
+      input.focus();
+    });
   }
 
   /** A short glow on the save icon once a sound is saved. */
@@ -4442,11 +4478,6 @@ export class SynthView {
       g.fill();
       g.stroke();
       g.restore();
-      g.fillStyle = on ? hexA(col, 0.85) : '#55555b';
-      g.font = '9px "Space Grotesk", sans-serif';
-      g.textAlign = 'right';
-      g.fillText(full ? 'WHOLE SOUND' : `${fc >= 1000 ? (fc / 1000).toFixed(2) + ' kHz' : Math.round(fc) + ' Hz'} · ${w.toFixed(1)} oct`, W - 6, 12);
-      g.textAlign = 'left';
       if (o.lowcut) loCutStrip(g, W, H, this.num(o.lowcut), on, col);
     };
     const set = (e: PointerEvent) => {
@@ -4541,7 +4572,7 @@ export class SynthView {
       md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` })];
     // REPITCH plays the whole synth at another speed (no grains, no dry / wet): its dials go away
     this.watch(['shifter.mode'], () => shDials.forEach((d) => { d.style.display = shRep() ? 'none' : ''; }));
-    const shifter = this.obox('SHIFTER', 'fx-box box-shifter', {
+    const shifter = this.obox('PITCH', 'fx-box box-shifter', {
       power: (el) => this.boolPower('shifter.on', el),
       head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
         this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves'),
@@ -4799,8 +4830,13 @@ export class SynthView {
     // RUIN's on/off (owner's call, 16 Dec): the square before its title, as every box's (the rocker is gone)
     const ruinPower = h('button', 'power', lamp());
     ruinPower.title = 'RUIN on / off';
-    ruinPower.onclick = () => this.set('grind.on', !this.get('grind.on'));
-    this.watch(['grind.on'], () => ruinPower.classList.toggle('on', !!this.get('grind.on')));
+    // (RUIN's Mix is its switch too, as an FX box's: on only while its Mix is up; the lamp brings a Mix at 0 back)
+    const ruinOn = () => !!this.get('grind.on') && this.num('grind.mix') > 0;
+    ruinPower.onclick = () => {
+      if (this.get('grind.on') && this.num('grind.mix') <= 0) this.set('grind.mix', this.remembered.get('grind.mix') ?? 0.5);
+      else this.set('grind.on', !this.get('grind.on'));
+    };
+    this.watch(['grind.on', 'grind.mix'], () => ruinPower.classList.toggle('on', ruinOn()));
     const lowcut = md('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     const mix = md('grind.mix', 'Mix', { fmt: pct });
     const ott = md('grind.ott', 'OTT OUT', { fmt: pct });
@@ -4901,8 +4937,8 @@ export class SynthView {
       x.title = `Take ${NAMES[k]} out of the chain`;
       x.onclick = (e) => { e.stopPropagation(); removePart(k); };
       const head = h('div', 'gr-node-head', partPower(k), h('span', 'gr-node-name', NAMES[k]), x);
-      this.watch(['grind.on', `grind${n}.on`, `grind${n}.filter`, `grind${n}.filter_on`, `grind${n}.drive_type`, `grind${n}.drive_on`, `grind${n}.eq_on`, `grind${n}.phaser_on`, ...SLOT_IDS], () => {
-        node.classList.toggle('is-off', typeLine(k) === 'OFF' || !this.get('grind.on'));
+      this.watch(['grind.on', 'grind.mix', `grind${n}.on`, `grind${n}.filter`, `grind${n}.filter_on`, `grind${n}.drive_type`, `grind${n}.drive_on`, `grind${n}.eq_on`, `grind${n}.phaser_on`, ...SLOT_IDS], () => {
+        node.classList.toggle('is-off', typeLine(k) === 'OFF' || !this.get('grind.on') || this.num('grind.mix') <= 0);
       });
       const [cv, g] = canvas(NW, NH, 'gr-node-cv');
       if (isEq(k)) {
@@ -5922,7 +5958,7 @@ export class SynthView {
 
     // off is grey (as every box): RUIN switched off greys its own boxes, the open part's box greys when that part is off
     const offLook = () => {
-      const on = !!this.get('grind.on');
+      const on = !!this.get('grind.on') && this.num('grind.mix') > 0;
       strip.classList.toggle('is-off', !on);
       right.classList.toggle('is-off', !on);
       graphBox.classList.toggle('is-off', !on || (slotOf(this.ruinSel) >= 0 && !partOn(this.ruinSel)));
@@ -5947,7 +5983,7 @@ export class SynthView {
       drawGraph();
     };
     this.grindLiveDraws.push(drawGraph);
-    this.watch(['grind.on', ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => GRIND_KEYS.map((key) => `grind${n}.${key}`))], () => {
+    this.watch(['grind.on', 'grind.mix', ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => GRIND_KEYS.map((key) => `grind${n}.${key}`))], () => {
       offLook();
       drawGraph();
       for (const d of nodeDraws) d(this.ruinTaps);
