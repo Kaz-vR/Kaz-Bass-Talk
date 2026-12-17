@@ -6270,6 +6270,7 @@ export class SynthView {
       // (columns in the fixed-height list spilled sideways, owner's call 17 Dec)
       list.classList.add('pp-cats');
       const cols = h('div', 'pp-cat-cols');
+      if (shelf.last) cols.style.columnCount = '1';
       list.append(cols);
       let grp: HTMLElement | null = null, cur: string | null = null;
       for (const it of items) {
@@ -6283,7 +6284,8 @@ export class SynthView {
     } else {
       for (const it of items) list.append(row(it));
       list.classList.add('pp-grid');
-      list.style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(items.length / 2))}, auto)`;
+      // (Demo: one column, one sound under the other, as in User; owner's call, 17 Dec)
+      list.style.gridTemplateRows = `repeat(${Math.max(1, shelf.last ? items.length : Math.ceil(items.length / 2))}, auto)`;
     }
     if (!items.length && shelf.last) list.replaceChildren(h('div', 'pp-empty', 'No demo sounds yet. Ask Claude to move presets here.'));
     const mid = h('div', 'pp-col pp-presets',
