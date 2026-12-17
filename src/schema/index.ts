@@ -253,7 +253,7 @@ function migrateMatrix(src: Record<string, unknown>): Record<string, unknown> {
     if (d === 'osc1_wt_pos') d = 'osc1_pw';
     else if (d === 'osc2_wt_pos') d = 'osc2_pw';
     else if (d === 'breath_level') d = 'texture_level';
-    if (typeof s !== 'string' || s === 'none' || !srcOpts.includes(s) || typeof d !== 'string' || d === 'none' || !MATRIX_DESTS.includes(d)) continue;
+    if (typeof s !== 'string' || s === 'none' || !srcOpts.includes(s) || typeof d !== 'string' || d === 'none' || !isMatrixDest(d)) continue;
     out[`mod${n}.source`] = s;
     out[`mod${n}.dest`] = d;
     out[`mod${n}.amount`] = Number.isFinite(a) ? a : 0;
@@ -435,7 +435,7 @@ export function validatePatch(input: unknown): ValidationResult {
     }
     // The matrix only reaches MATRIX_DESTS (owner's call); a row aimed elsewhere loads empty, except the
     // wavetable position (now part of Shape) and breath level (now Noise level).
-    if (/^mod\d+\.dest$/.test(p.id) && typeof src[old] === 'string' && !MATRIX_DESTS.includes(src[old] as string)) {
+    if (/^mod\d+\.dest$/.test(p.id) && typeof src[old] === 'string' && !isMatrixDest(src[old] as string)) {
       const v = src[old] as string;
       patch[p.id] = v === 'osc1_wt_pos' ? 'osc1_pw' : v === 'osc2_wt_pos' ? 'osc2_pw' : v === 'breath_level' ? 'texture_level' : 'none';
       continue;
@@ -529,6 +529,12 @@ export const DEST_ORDER = ['pitch', 'osc_pitch', 'osc1_pitch', 'osc2_pitch', 'su
  * internally (the mod wheel's moves use them), but no matrix row reaches them.
  */
 export const MATRIX_DESTS = ['none', ...DEST_ORDER];
+/**
+ * A target LFO 1-4 may keep: one of the matrix's own, or a dial ('p:<param id>', the crosshair's targets and FM in
+ * the SHAPE column). Before 17 Dec loading or saving a sound wiped every dial target from LFO 1-4.
+ */
+const DIAL_DESTS = new Set((params.find((q) => q.id === 'mod1.dest')?.options ?? []).filter((o) => o.startsWith('p:')));
+export const isMatrixDest = (d: string): boolean => MATRIX_DESTS.includes(d) || DIAL_DESTS.has(d);
 const MOD_SLOT_COUNT = 9;
 
 /**

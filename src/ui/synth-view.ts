@@ -1244,6 +1244,8 @@ const LFO_TARGETS: [string, string[]][] = [
   ['VOLUME', ['amp', 'osc12_level', 'osc1_level', 'osc2_level', 'sub_level', 'texture_level']],
   ['FILTER', ['lfo_filter', 'lfo_filter_ab', 'lfo_filter_a', 'lfo_filter_b', 'lfo_filter_sub', 'lfo_filter_noise', 'filter_resonance']],
   ['PITCH', ['pitch', 'osc_pitch', 'osc1_pitch', 'osc2_pitch', 'sub_pitch']],
+  // the oscillators' own tone (owner's call, 17 Dec: SHAPE back as a column, with FM in it: both change the wave itself)
+  ['SHAPE', ['osc12_shape', 'osc1_pw', 'osc2_pw', 'p:fm.amount']],
   ['PAN', ['pan', 'pan_ab', 'pan_a', 'pan_b', 'pan_sub']],
 ];
 /** LFO targets as the title row names them (owner's list). */
@@ -1258,7 +1260,7 @@ const LFO_TARGET_NAME: Record<string, string> = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((k) => [`lfo${k}_rate`, `LFO ${k} RATE`])),
   pitch: 'PITCH', osc_pitch: 'A+B PITCH', osc1_pitch: 'A PITCH', osc2_pitch: 'B PITCH', sub_pitch: 'SUB PITCH',
   pan: 'PAN', pan_ab: 'A+B PAN', pan_a: 'A PAN', pan_b: 'B PAN', pan_sub: 'SUB PAN',
-  osc12_shape: 'A+B SHAPE', osc1_pw: 'A SHAPE', osc2_pw: 'B SHAPE',
+  osc12_shape: 'A+B SHAPE', osc1_pw: 'A SHAPE', osc2_pw: 'B SHAPE', 'p:fm.amount': 'FM',
   ruin_drives: 'ALL RUIN DRIVES', dist_drive: 'FX DRIVE',
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((k) => [`ruin_drive${k}`, `RUIN DRIVE ${k}`])),
 };
