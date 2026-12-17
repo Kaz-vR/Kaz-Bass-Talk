@@ -61,7 +61,7 @@ inline double polyBlep(double t, double dt) {
   return 0;
 }
 constexpr double DRIVE_TOP = 0.85, DRIVE_TOP_COMP = 0.25;  // the filter box drive's hard top (voice.ts)
-constexpr double SUB_CLIP_HARD_DB = 24;  // the sub clip's near-square top (voice.ts)
+constexpr double SUB_CLIP_HARD_DB = 36;  // the sub clip's near-square top (voice.ts)
 /** The sub routed into the main filter arrives at about the level the clean path would have had. */
 constexpr double SUB_ROUTE_GAIN = 1 / (VOICE_GAIN * PRE_FILTER_GAIN * POST_FILTER_GAIN);
 /** Unison voice j's side of n (uniSide in voice.ts). */

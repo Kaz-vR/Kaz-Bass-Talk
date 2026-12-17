@@ -513,12 +513,12 @@
       "label": "Sub clip",
       "type": "float",
       "min": 0,
-      "max": 24,
+      "max": 36,
       "default": 0,
       "curve": "linear",
       "unit": "dB",
       "group": "sub",
-      "describes": "Clipper on the sub only, level-matched so it sounds fuller and dirtier, not louder: a soft rounding at the bottom of the knob, its knee hardening as it rises to a near-square hard clip at 24 dB (owner's call, 17 Dec: much more clipping at the top). 0 = off."
+      "describes": "Clipper on the sub only, level-matched so it sounds fuller and dirtier, not louder: a soft rounding at the bottom of the knob, its knee hardening as it rises to a near-square hard clip at 36 dB, the point past which more clipping adds almost nothing (owner's call, 17 Dec: 98 % of a square wave's harmonics). 0 = off."
     },
     {
       "id": "sub.filter_type",

@@ -35,12 +35,12 @@ export class Clipper {
    */
   constructor(fs: number, private readonly hardDb = 0) {
     this.a = 1 - Math.exp(-1 / (0.3 * fs));
-    this.maxG = hardDb > 0 ? 6 : 2;
+    this.maxG = hardDb > 0 ? 32 : 2;
   }
 
   setDrive(driveDb: number): void {
     this.knee = driveDb > 0 ? Math.pow(10, -driveDb / 20) : 0;
-    this.soft = this.hardDb > 0 ? 1 - 0.88 * Math.min(1, Math.max(0, driveDb) / this.hardDb) : 1;
+    this.soft = this.hardDb > 0 ? 1 - 0.98 * Math.min(1, Math.max(0, driveDb) / this.hardDb) : 1;
   }
 
   reset(): void {

@@ -39,7 +39,7 @@ const PRE_FILTER_GAIN = K.PRE_FILTER_GAIN, POST_FILTER_GAIN = K.POST_FILTER_GAIN
 /** The filter box's drive: where its hard top starts, and how much that top's level is taken back. */
 const DRIVE_TOP = 0.85, DRIVE_TOP_COMP = 0.25;
 /** The sub's clip hardens to a near-square at this many dB (its knob's top). */
-const SUB_CLIP_HARD_DB = 24;
+const SUB_CLIP_HARD_DB = 36;
 const SUB_ROUTE_GAIN = 1 / (VOICE_GAIN * PRE_FILTER_GAIN * POST_FILTER_GAIN);
 const WAVE_SINE = K.WAVE_SINE, WAVE_TRI = K.WAVE_TRI, WAVE_SAW = K.WAVE_SAW, WAVE_PULSE = K.WAVE_PULSE, WAVE_PWMSAW = K.WAVE_PWMSAW;
 const WAVE_STRING = K.WAVE_STRING;
