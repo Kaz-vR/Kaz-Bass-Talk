@@ -276,6 +276,8 @@ const bank = library.filter((p) => p.meta.category && p.meta.collection !== 'dem
 let rolls: RollEntry[] = [];
 /** Starred rolls: the User tab. */
 let userSounds: RollEntry[] = [];
+/** Sounds moved to ▸ Demo (owner's request) leave User on every device: skipped wherever User is filled. */
+const IN_DEMO = new Set((demoSounds as unknown as Patch[]).map((p) => String(p.meta.name)));
 let currentRoll: RollEntry | null = null;
 let basedOn = 'any';
 let weirdness = 0.4;
@@ -283,7 +285,7 @@ let rolling = false;
 let nextId = 1;
 try {
   const stored = JSON.parse(localStorage.getItem(USER_KEY) ?? localStorage.getItem(OLD_KEPT_KEY) ?? '[]') as Roll[];
-  userSounds = stored.map((r) => ({ roll: { ...r, patch: validatePatch(r.patch).patch }, id: nextId++ }));
+  userSounds = stored.filter((r) => !IN_DEMO.has(r.name)).map((r) => ({ roll: { ...r, patch: validatePatch(r.patch).patch }, id: nextId++ }));
 } catch {
   // No storage (private window): starred sounds just don't survive a reload.
 }
@@ -292,7 +294,7 @@ try {
 {
   const have = new Set(userSounds.map((e) => e.roll.name));
   for (const r of builtInUser as unknown as Roll[]) {
-    if (have.has(r.name)) continue;
+    if (have.has(r.name) || IN_DEMO.has(r.name)) continue;
     userSounds.push({ roll: { ...r, patch: validatePatch(r.patch).patch }, id: nextId++ });
   }
 }
@@ -335,7 +337,7 @@ void (async () => {
     let added = false;
     for (const d of snap.docs) {
       const x = d.data() as PresetDoc | undefined;
-      if (!x || have.has(x.name)) continue;
+      if (!x || have.has(x.name) || IN_DEMO.has(x.name)) continue;
       const patch = validatePatch(JSON.parse(x.patch)).patch;
       userSounds.push({ roll: { name: x.name, hint: x.hint, patch } as Roll, id: nextId++ });
       added = true;
@@ -389,7 +391,7 @@ async function saveSound(): Promise<void> {
   const typed = await synth.askName(String(current.meta.name ?? 'this sound')).finally(() => (naming = false));
   if (!typed) return;
   // A name already in ★ User numbers on ("Name 2", "Name 3") so nothing is overwritten.
-  const taken = new Set(userSounds.map((e) => e.roll.name));
+  const taken = new Set([...userSounds.map((e) => e.roll.name), ...IN_DEMO]);
   let name = typed;
   for (let i = 2; taken.has(name); i++) name = `${typed} ${i}`;
   const patch = structuredClone(validatePatch(current).patch);
