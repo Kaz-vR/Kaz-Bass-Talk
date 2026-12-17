@@ -1128,6 +1128,9 @@ function filterIconPath(type: string): string {
 /** BELLS: a band's types, as EQ Eight's (grind<n>.bell<b>_type order). */
 const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 12', 'comb', 'phaser', 'band 48'];
 /** A band type with no gain (the cuts and the notch). */
+/** The FX boxes with a Mix (owner's call, 17 Dec): Mix at 0 is the box off, as a level on the OSC page. */
+const MIX_POWER: Record<string, string> = { 'dist.mix': 'dist.on', 'crush.mix': 'crush.on', 'chorus.mix': 'chorus.on', 'hyper.mix': 'hyper.on', 'shifter.mix': 'shifter.on', 'reverb.mix': 'reverb.on' };
+const MIX_OF: Record<string, string> = Object.fromEntries(Object.entries(MIX_POWER).map(([m, o]) => [o, m]));
 /** The band types' menu (owner's call: EQ Eight's eight plus the old filters), in four columns; the filter's and the EQ's bands. */
 const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band 12', 'band 48']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]];
 const bellNoGain = (t: string): boolean => t.includes('cut') || t === 'notch' || t.startsWith('band') || t === 'phaser';
@@ -1844,6 +1847,8 @@ export class SynthView {
 
   private set(id: string, v: ParamValue): void {
     if (this.values[id] === v) return;
+    // (an FX box's Mix about to reach 0: remember where it was, for switching the box back on)
+    if (id in MIX_POWER && Number(v) <= 0 && this.num(id) > 0) this.remembered.set(id, this.num(id));
     this.values[id] = v;
     this.onChange(id, v);
     for (const f of this.watchers.get(id) ?? []) f();
@@ -1852,6 +1857,12 @@ export class SynthView {
     if (src && !this.get(`${src}.on`)) this.set(`${src}.on`, true);
     // touching the filter envelope (a dial, a point, a bend) switches it on
     if (/^mod_env\.(attack|decay|sustain|release)(_bend)?$/.test(id) && !this.get('mod_env.on')) this.fenvOn();
+    // an FX box with a Mix works as the OSC page's levels (owner's call, 17 Dec): Mix at 0 switches the box off, Mix
+    // turned up switches it back on, and switching the box on with its Mix at 0 brings the Mix back to where it was
+    const pw = MIX_POWER[id];
+    if (pw && (Number(v) > 0) !== !!this.get(pw)) this.set(pw, Number(v) > 0);
+    const mx = MIX_OF[id];
+    if (mx && v === true && this.num(mx) <= 0) this.set(mx, this.remembered.get(mx) ?? 0.5);
   }
 
   /** Run `view` now, whenever one of `ids` changes, and when a patch loads. */
@@ -2192,10 +2203,17 @@ export class SynthView {
   private boolPower(id: string, card: HTMLElement): HTMLElement {
     const b = h('button', 'power', lamp());
     b.title = getParam(id)?.describes ?? '';
-    b.onclick = () => this.set(id, !this.get(id));
-    this.watch([id], () => {
-      b.classList.toggle('on', !!this.get(id));
-      card.classList.toggle('is-off', !this.get(id));
+    // (an FX box with a Mix is on only while its Mix is up too: a preset loading with Mix 0 shows the box off, and its
+    // lamp then brings the Mix back)
+    const mx = MIX_OF[id];
+    const on = () => !!this.get(id) && (!mx || this.num(mx) > 0);
+    b.onclick = () => {
+      if (mx && this.get(id) && this.num(mx) <= 0) this.set(mx, this.remembered.get(mx) ?? 0.5);
+      else this.set(id, !this.get(id));
+    };
+    this.watch(mx ? [id, mx] : [id], () => {
+      b.classList.toggle('on', on());
+      card.classList.toggle('is-off', !on());
     });
     return b;
   }
@@ -4464,14 +4482,14 @@ export class SynthView {
     const distLow = md6('dist.clean_below', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     distLow.title = 'Keeps everything below this frequency clean (the distortion only works on the part above it). Fully left = off.';
     // DRIVE: RUIN's drive on the FX page (Ableton's Overdrive layout): the band you drag, then the type,
-    // Drive, Tone, Dynamics, Dry/Wet and the Lo cut below which the sound stays clean
+    // Drive, Tone, Dynamics, Mix and the Lo cut below which the sound stays clean
     const pct = (v: number) => `${Math.round(v * 100)}%`;
     const dist = this.obox('DRIVE', 'fx-box box-dist', {
       power: (el) => this.boolPower('dist.on', el),
       head: [this.driveTypeSelector('dist.type', ['dist.band_freq', 'dist.band_width'])],
       print: this.drivePad({ on: () => !!this.get('dist.on') && this.num('dist.mix') > 0, freq: 'dist.band_freq', width: 'dist.band_width', tone: 'dist.post_tone', drive: 'dist.drive', lowcut: 'dist.clean_below', deps: ['dist.on', 'dist.mix'] }),
       // six dials: the RUIN boxes' smaller size, so they fit
-      dials: [md6('dist.drive', 'Drive', { fmt: pct }), md6('dist.post_tone', 'Tone', { fmt: pct }), md6('dist.mix', 'Dry/Wet', { fmt: pct }), md6('dist.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` }), distLow],
+      dials: [md6('dist.drive', 'Drive', { fmt: pct }), md6('dist.post_tone', 'Tone', { fmt: pct }), md6('dist.mix', 'Mix', { fmt: pct }), md6('dist.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` }), distLow],
     });
 
     const crush = this.obox('CRUSH', 'fx-box box-crush', {
