@@ -11,6 +11,7 @@ import { corrosionTexture, frameTexture, grimmPanel, grimmWood, keyGrime, lightG
 import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
 import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
+import { FILTER_MOVES, moveParams } from './filter-moves';
 import { BELL_ARCHETYPES, type BellArchetype, rollBells } from './bells-roll';
 import { BANK, bankKey } from '../engine/core/wavetable';
 import { WOB_MAX_POINTS, WOB_RANDOM_STEPS, WOB_TABLE, WOB_TEMPLATES, wobPointsAt, wobSmoothRadius, wobSmoothTable, wobTableAt, type WobPoint } from '../engine/core/wobshape';
@@ -5218,6 +5219,16 @@ export class SynthView {
       arch.value = this.grindArch[n - 1];
       arch.onchange = () => { this.grindArch[n - 1] = arch.value as BellArchetype; };
       arch.title = 'What the dice rolls: ANY picks one each time (the yoi sweep and the talker most often).';
+      // MOVES: the classic neuro filter moves, hand-made (filter-moves.ts); picking one loads it into this box
+      const moves = h('select', 'sel-name gr-arch') as HTMLSelectElement;
+      moves.append(new Option('MOVES', ''));
+      for (const m of FILTER_MOVES) { const o = new Option(m.name, m.name); o.title = m.idea; moves.append(o); }
+      moves.title = 'Load a classic neuro-bass filter move into this box (yoi, bloom, pluck, vowel, notch sweep, comb, jumpy).';
+      moves.onchange = () => {
+        const m = FILTER_MOVES.find((x) => x.name === moves.value);
+        moves.value = '';
+        if (m) for (const [k, v] of Object.entries(moveParams(m, n))) this.set(k, v);
+      };
       const wFill = h('div', 'glide-fill');
       const wTrack = h('div', 'glide-track gr-weird gr-fweird', wFill);
       const wShow = () => { wFill.style.width = `${this.grindWeird * 100}%`; };
@@ -5268,7 +5279,7 @@ export class SynthView {
       this.watch([`${pre}.clock`], () => clocks.forEach((b, j) => b.classList.toggle('on', ['hz', 'sync', 'random'][j] === this.get(`${pre}.clock`))));
       sync.title = getParam(`${pre}.clock`)!.describes;
       const fk = n - 1, dk = 8 + n - 1, ek = 16 + n - 1;
-      const fhead = h('div', 'ob-head gr-row-head', partPower(fk), h('span', 'c-title', `FILTER ${n}`), h('span', 'gr-icons', arch, wBox, link, dice, lock));
+      const fhead = h('div', 'ob-head gr-row-head', partPower(fk), h('span', 'c-title', `FILTER ${n}`), h('span', 'gr-icons', moves, arch, wBox, link, dice, lock));
       // Freq and H Range are the ball on the graph (owner's call): only Res, Depth and Rate are dials
       // BELLS (owner's call): Width and Depth make way for the selected bell's Freq / Gain / Q, as Ableton's EQ
       const wd = h('span', 'eq-set', md(`${pre}.width`, 'Width', { fmt: pct }), md(`${pre}.depth`, 'Depth', { fmt: pct }));
