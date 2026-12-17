@@ -36,6 +36,10 @@ function polyBlep(t: number, dt: number): number {
 }
 const PRE_FILTER_GAIN = K.PRE_FILTER_GAIN, POST_FILTER_GAIN = K.POST_FILTER_GAIN, VOICE_GAIN = K.VOICE_GAIN, SUB_GAIN = K.SUB_GAIN;
 /** The sub routed into the main filter arrives at about the level the clean path would have had. */
+/** The filter box's drive: where its hard top starts, and how much that top's level is taken back. */
+const DRIVE_TOP = 0.85, DRIVE_TOP_COMP = 0.25;
+/** The sub's clip hardens to a near-square at this many dB (its knob's top). */
+const SUB_CLIP_HARD_DB = 24;
 const SUB_ROUTE_GAIN = 1 / (VOICE_GAIN * PRE_FILTER_GAIN * POST_FILTER_GAIN);
 const WAVE_SINE = K.WAVE_SINE, WAVE_TRI = K.WAVE_TRI, WAVE_SAW = K.WAVE_SAW, WAVE_PULSE = K.WAVE_PULSE, WAVE_PWMSAW = K.WAVE_PWMSAW;
 const WAVE_STRING = K.WAVE_STRING;
@@ -328,7 +332,7 @@ export class Voice {
     this.combL = new Comb(Math.ceil((fs * OS) / 20));
     this.combR = new Comb(Math.ceil((fs * OS) / 20));
     this.strings = [new KarplusString(Math.ceil(fs / 15)), new KarplusString(Math.ceil(fs / 15))];
-    this.subClip = new Clipper(fs);
+    this.subClip = new Clipper(fs, SUB_CLIP_HARD_DB);
     this.midClip = new Clipper(fs);
     this.voiceDcL.setHighpass(VOICE_DC_HZ, Math.SQRT1_2, fs);
     this.voiceDcR.setHighpass(VOICE_DC_HZ, Math.SQRT1_2, fs);
@@ -749,8 +753,11 @@ export class Voice {
     // Pre-filter drive.
     const drive = clamp(cur[P.drive] + dst[D.DRIVE], 0, 1);
     this.driveMix = Math.min(1, drive * 4);
-    this.driveGain = 1 + 15 * drive * drive;
-    this.driveComp = 1 / (1 + 0.6 * drive);
+    // The top of the knob (above 0.85, where no bank preset sits) climbs on to +40 dB into the saturator, a near-square
+    // hard drive at 100 % (owner's call, 17 Dec: it was weak at full); below that the curve is unchanged.
+    const top = drive > DRIVE_TOP ? ((drive - DRIVE_TOP) / (1 - DRIVE_TOP)) ** 2 : 0;
+    this.driveGain = 1 + 15 * drive * drive + 85 * top;
+    this.driveComp = 1 / (1 + 0.6 * drive + DRIVE_TOP_COMP * top);
 
     // Filter.
     // 303-style accent: hard-played notes sweep further, resonate more and hit louder.

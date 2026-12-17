@@ -23,21 +23,25 @@ inline double softClip(double x, double t, double w) {
 class Clipper {
  public:
   double knee = 0;
-  explicit Clipper(double fs) : a(1 - std::exp(-1 / (0.3 * fs))) {}
-  void setDrive(double driveDb) { knee = driveDb > 0 ? std::pow(10.0, -driveDb / 20) : 0; }
+  explicit Clipper(double fs, double hardDb_ = 0) : a(1 - std::exp(-1 / (0.3 * fs))), hardDb(hardDb_), maxG(hardDb_ > 0 ? 6 : 2) {}
+  void setDrive(double driveDb) {
+    knee = driveDb > 0 ? std::pow(10.0, -driveDb / 20) : 0;
+    soft = hardDb > 0 ? 1 - 0.88 * std::fmin(1, std::fmax(0, driveDb) / hardDb) : 1;
+  }
   void reset() { pin = pout = 1e-12; }
   void process(double l, double r, double c, double* out) {
-    const double t = knee * c, w = 0.5 * (c - t);
+    const double t = knee * c, w = 0.5 * (c - t) * soft;
     const double yl = softClip(l, t, w), yr = softClip(r, t, w);
     pin += (l * l + r * r - pin) * a;
     pout += (yl * yl + yr * yr - pout) * a;
     double g = std::sqrt(pin / pout);
-    g = g < 1 ? 1 : g > 2 ? 2 : g;
+    g = g < 1 ? 1 : g > maxG ? maxG : g;
     out[0] = yl * g;
     out[1] = yr * g;
   }
 
  private:
+  double hardDb, maxG, soft = 1;
   double pin = 1e-12, pout = 1e-12, a;
 };
 

@@ -25,13 +25,22 @@ export class Clipper {
   private pout = 1e-12;
   private readonly a: number;
   knee = 0;
+  /** How hard the knee is: 1 = the classic soft knee; smaller squares the wave off harder. */
+  private soft = 1;
+  private readonly maxG: number;
 
-  constructor(fs: number) {
+  /**
+   * hardDb > 0 makes the knee harden as the drive rises, to a near-square hard clip at hardDb (the sub's clip,
+   * owner's call 17 Dec: much more clipping at the top); 0 keeps the classic soft knee (the mid clip).
+   */
+  constructor(fs: number, private readonly hardDb = 0) {
     this.a = 1 - Math.exp(-1 / (0.3 * fs));
+    this.maxG = hardDb > 0 ? 6 : 2;
   }
 
   setDrive(driveDb: number): void {
     this.knee = driveDb > 0 ? Math.pow(10, -driveDb / 20) : 0;
+    this.soft = this.hardDb > 0 ? 1 - 0.88 * Math.min(1, Math.max(0, driveDb) / this.hardDb) : 1;
   }
 
   reset(): void {
@@ -40,12 +49,12 @@ export class Clipper {
 
   /** Clip l/r against nominal peak c (mono power for the level match); writes into out. */
   process(l: number, r: number, c: number, out: Float64Array): void {
-    const t = this.knee * c, w = 0.5 * (c - t);
+    const t = this.knee * c, w = 0.5 * (c - t) * this.soft;
     const yl = softClip(l, t, w), yr = softClip(r, t, w);
     this.pin += (l * l + r * r - this.pin) * this.a;
     this.pout += (yl * yl + yr * yr - this.pout) * this.a;
     let g = Math.sqrt(this.pin / this.pout);
-    g = g < 1 ? 1 : g > 2 ? 2 : g;
+    g = g < 1 ? 1 : g > this.maxG ? this.maxG : g;
     out[0] = yl * g;
     out[1] = yr * g;
   }

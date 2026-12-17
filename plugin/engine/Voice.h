@@ -60,6 +60,8 @@ inline double polyBlep(double t, double dt) {
   }
   return 0;
 }
+constexpr double DRIVE_TOP = 0.85, DRIVE_TOP_COMP = 0.25;  // the filter box drive's hard top (voice.ts)
+constexpr double SUB_CLIP_HARD_DB = 24;  // the sub clip's near-square top (voice.ts)
 /** The sub routed into the main filter arrives at about the level the clean path would have had. */
 constexpr double SUB_ROUTE_GAIN = 1 / (VOICE_GAIN * PRE_FILTER_GAIN * POST_FILTER_GAIN);
 /** Unison voice j's side of n (uniSide in voice.ts). */
@@ -103,7 +105,7 @@ class Voice {
   Voice(double fs_, const double* cur_, const float* table_, uint32_t seed, const double* dstMask_, const double* layerGate_ = nullptr)
       : fs(fs_), cur(cur_), table(table_), rng(seed), dstMask(dstMask_), layerGate(layerGate_),
         combL((int)std::ceil((fs_ * OS) / 20)), combR((int)std::ceil((fs_ * OS) / 20)),
-        strings{KarplusString((int)std::ceil(fs_ / 15)), KarplusString((int)std::ceil(fs_ / 15))}, subClip(fs_), midClip(fs_) {
+        strings{KarplusString((int)std::ceil(fs_ / 15)), KarplusString((int)std::ceil(fs_ / 15))}, subClip(fs_, SUB_CLIP_HARD_DB), midClip(fs_) {
     tex = Texture(seed);
     subRamp = 1 / (0.01 * fs);
     voiceDcL.setHighpass(VOICE_DC_HZ, SQRT1_2, fs);
@@ -513,8 +515,9 @@ class Voice {
 
     const double drive = clampd(cur[P.drive] + dst[D_DRIVE], 0, 1);
     driveMix = std::fmin(1, drive * 4);
-    driveGain = 1 + 15 * drive * drive;
-    driveComp = 1 / (1 + 0.6 * drive);
+    const double top = drive > DRIVE_TOP ? std::pow((drive - DRIVE_TOP) / (1 - DRIVE_TOP), 2) : 0;  // see voice.ts
+    driveGain = 1 + 15 * drive * drive + 85 * top;
+    driveComp = 1 / (1 + 0.6 * drive + DRIVE_TOP_COMP * top);
 
     accentAmt = cur[P.accent] * clampd((velocity - 0.6) / 0.4, 0, 1);
     const double res = clampd(cur[P.res] + dst[D_RES] + 0.15 * accentAmt, 0, 1);
