@@ -5938,6 +5938,23 @@ export class SynthView {
     });
     gcv.addEventListener('pointermove', (e) => { if (gcv.hasPointerCapture(e.pointerId)) drag(e); });
     gcv.addEventListener('pointerup', () => { dragging = null; });
+    // Delete / Backspace takes the selected band out of the moving filter (owner's call, 17 Dec): the bands after it move
+    // up one, so the numbers stay 1, 2, 3 …, and BANDS counts one fewer (the last band stays)
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      if (gcv.offsetParent === null || !isBells(this.ruinSel)) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const n = stageOf(this.ruinSel), pre = `grind${n}`, cnt = bellCount(n), sel = this.ruinBellSel[n - 1];
+      if (cnt <= 1 || sel >= cnt) return;
+      e.preventDefault();
+      const F = ['type', 'freq', 'gain', 'q', 'range', 'dir', 'vrange'];
+      for (let b = sel + 1; b < 4; b++) for (const f of F) this.set(`${pre}.bell${b}_${f}`, this.get(`${pre}.bell${b + 1}_${f}`));
+      this.set(`${pre}.bell_count`, cnt - 1);
+      this.ruinBellSel[n - 1] = Math.min(sel, cnt - 2);
+      bellViews[n - 1]?.();
+      drawGraph();
+    });
     gcv.addEventListener('wheel', (e) => {
       if (!isEq(this.ruinSel) && !isBells(this.ruinSel)) return;
       e.preventDefault();
