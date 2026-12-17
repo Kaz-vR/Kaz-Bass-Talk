@@ -278,7 +278,8 @@ let rolls: RollEntry[] = [];
 /** Starred rolls: the User tab. */
 let userSounds: RollEntry[] = [];
 /** Sounds moved to ▸ Demo (owner's request) leave User on every device: skipped wherever User is filled. */
-const IN_DEMO = new Set((demoSounds as unknown as Patch[]).map((p) => String(p.meta.name)));
+// (both names: a sound renamed when it was built in keeps its User name in meta.demoFrom)
+const IN_DEMO = new Set((demoSounds as unknown as Patch[]).flatMap((p) => [String(p.meta.name), ...(p.meta.demoFrom ? [String(p.meta.demoFrom)] : [])]));
 let currentRoll: RollEntry | null = null;
 let basedOn = 'any';
 let weirdness = 0.4;

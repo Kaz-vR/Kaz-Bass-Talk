@@ -1,13 +1,14 @@
 [
   {
     "meta": {
-      "name": "TAB3 RUIN",
+      "name": "RUIN",
       "description": "Demo sound, saved from Reese Bass.",
       "shelf": "bass-long",
       "group": "Thick and detuned",
       "sub": "User",
       "source": "n6 \u00b7 Reese Bass",
-      "planner": "p4"
+      "planner": "p4",
+      "demoFrom": "TAB3 RUIN"
     },
     "voice.polyphony": 1,
     "voice.legato": false,
@@ -1419,9 +1420,10 @@
   },
   {
     "meta": {
-      "name": "TAB1 2",
+      "name": "OSC",
       "description": "Demo sound, saved from TAB1.",
-      "sub": "User"
+      "sub": "User",
+      "demoFrom": "TAB1 2"
     },
     "voice.polyphony": 6,
     "voice.legato": false,
@@ -2833,13 +2835,14 @@
   },
   {
     "meta": {
-      "name": "DARK PAD tab2tab4 II",
+      "name": "LFO + FX",
       "description": "Demo sound, saved from DARK PAD tab2tab4.",
       "shelf": "bass-long",
       "group": "Thick and detuned",
       "sub": "User",
       "source": "made up",
-      "planner": "p5"
+      "planner": "p5",
+      "demoFrom": "DARK PAD tab2tab4 II"
     },
     "voice.polyphony": 1,
     "voice.legato": true,
