@@ -50,7 +50,7 @@ export interface RollState {
   basedOptions: [string, string][];
 }
 export interface PresetSource {
-  shelves: () => { id: string; name: string; secondary?: boolean; items: PresetItem[] }[];
+  shelves: () => { id: string; name: string; secondary?: boolean; last?: boolean; items: PresetItem[] }[];
   current: () => { shelf: string; index: number; roll: number };
   rollState: () => RollState;
   roll: () => void;
@@ -6202,11 +6202,12 @@ export class SynthView {
     // Each shelf has its own colour (the page takes the open shelf's colour).
     const colour = (i: number) => SHELF_COLOURS[i % SHELF_COLOURS.length];
     const openIdx = shelves.findIndex((s) => s.id === this.pageShelf);
-    this.presetPage.style.setProperty('--knob-accent', rollPage ? '#d4d4da' : colour(Math.max(0, openIdx)));
+    this.presetPage.style.setProperty('--knob-accent', rollPage || shelves[openIdx]?.last ? '#d4d4da' : colour(Math.max(0, openIdx)));
     // shelves
     const left = h('div', 'pp-col pp-shelves', h('div', 'pp-head', h('span', 'ob-bar'), h('span', 'pp-title', 'SHELVES')));
     let divided = false;
     for (const [si, s] of shelves.entries()) {
+      if (s.last) continue; // (Demo: after User, below)
       if (s.secondary && !divided) {
         left.append(h('div', 'pp-divider'));
         divided = true;
@@ -6225,6 +6226,15 @@ export class SynthView {
       const b = h('button', 'pp-shelf secondary' + (this.pageShelf === id ? ' on' : ''), lamp(), h('span', 'pp-shelf-name', name), h('span', 'pp-count', count));
       b.onclick = () => {
         this.pageShelf = id;
+        this.renderPresetPage();
+      };
+      left.append(b);
+    }
+    // ▶ Demo (owner's call, 17 Dec): under User, a shelf of its own (the trailer and GIF sounds, filled by request)
+    for (const s of shelves.filter((x) => x.last)) {
+      const b = h('button', 'pp-shelf secondary' + (s.id === this.pageShelf ? ' on' : ''), lamp(), h('span', 'pp-shelf-name', s.name), h('span', 'pp-count', String(s.items.length)));
+      b.onclick = () => {
+        this.pageShelf = s.id;
         this.renderPresetPage();
       };
       left.append(b);
@@ -6275,6 +6285,7 @@ export class SynthView {
       list.classList.add('pp-grid');
       list.style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(items.length / 2))}, auto)`;
     }
+    if (!items.length && shelf.last) list.replaceChildren(h('div', 'pp-empty', 'No demo sounds yet. Ask Claude to move presets here.'));
     const mid = h('div', 'pp-col pp-presets',
       h('div', 'pp-head', h('span', 'ob-bar'), h('span', 'pp-title', shelf.name.toUpperCase()), h('span', 'pp-sub', `${shelf.items.length} presets`), catTog),
       list);

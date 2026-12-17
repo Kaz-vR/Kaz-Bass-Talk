@@ -16,6 +16,7 @@ import { primeTextures } from './texture-cache';
 import { installDropdowns } from './dropdown';
 import { UndoHistory } from '../history/undo';
 import builtInUser from '../../data/user-sounds.json';
+import demoSounds from '../../data/demo-sounds.json';
 
 // Every dropdown opens the page's own menu, not the operating system's.
 installDropdowns();
@@ -52,6 +53,15 @@ groups.push({ id: RANDOMIZER, name: '🎲 Randomizer', description: "Roll new so
 // Your own sounds: rolls you starred (kept in this browser).
 const USER = 'user';
 groups.push({ id: USER, name: '★ User', description: 'Sounds you saved and rolls you starred. They stay here even when you clear the rolls.', items: [] });
+// Demo (owner's call, 17 Dec): the sounds for the trailers and GIFs, under User. Nothing saves to it: Claude moves presets
+// into data/demo-sounds.json on request (each a full patch, its meta.sub the shelf it came from). On no other shelf and
+// not one of the Randomizer's donors.
+const DEMO = 'demo';
+groups.push({ id: DEMO, name: '▸ Demo', description: 'The sounds for the trailers and GIFs.', items: (demoSounds as unknown as Patch[]).map((p) => {
+  const v = validatePatch(p).patch;
+  v.meta = { ...v.meta, collection: 'demo' };
+  return library.push(v) - 1;
+}) });
 // The synth opens on Init (the schema's defaults), on no shelf.
 const START = library.findIndex((p) => p.meta.name === 'Init');
 let currentIndex = START >= 0 ? START : (groups[0].items[0] ?? 0);
@@ -110,6 +120,7 @@ synth.presets = {
     id: g.id,
     name: g.name,
     secondary: false,
+    last: g.id === DEMO,
     items: g.items.map((i) => {
       const m = library[i].meta;
       const tags = (m.tags as string[] | undefined) ?? [];
@@ -261,7 +272,7 @@ const BASS_TEMPLATES: Record<string, [string, string]> = {
 interface RollEntry { roll: Roll; id: number }
 const USER_KEY = 'lowtalk.user-sounds';
 const OLD_KEPT_KEY = 'lowtalk.kept-rolls';
-const bank = library.filter((p) => p.meta.category);
+const bank = library.filter((p) => p.meta.category && p.meta.collection !== 'demo');
 let rolls: RollEntry[] = [];
 /** Starred rolls: the User tab. */
 let userSounds: RollEntry[] = [];
