@@ -776,8 +776,13 @@ class Voice {
         }
         if (subF.active) sub = subF.process(sub);
         if (lfS.on) sub = lfS.process(sub, 0);
-        if (routeS) {
-          const double s = sub * subLevel * subMix * SUB_ROUTE_GAIN;
+        if (routeS) {  // the sub clip works on this path too (voice.ts)
+          double s = sub * subLevel * subMix;
+          if (subClip.knee > 0) {
+            subClip.process(s, 0, subLevel, clipOut);
+            s = clipOut[0];
+          }
+          s *= SUB_ROUTE_GAIN;
           l += s;
           r += s;
           sub = 0;

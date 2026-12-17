@@ -1267,15 +1267,21 @@ export class Voice {
         }
         if (this.subF.active) sub = this.subF.process(sub);
         if (this.lfS.on) sub = this.lfS.process(sub, 0);
+        // Sub clip first, against the sub's nominal peak (its level at full envelope), so it works on both paths
+        // (owner's report, 17 Dec: with S on the clip was skipped and did nothing).
         if (this.routeS) {
-          // Into the main filter at the level the clean path would have had.
-          const s = sub * this.subLevel * this.subMix * SUB_ROUTE_GAIN;
+          // Into the main filter at the level the clean path would have had (the amp envelope comes later there).
+          let s = sub * this.subLevel * this.subMix;
+          if (this.subClip.knee > 0) {
+            this.subClip.process(s, 0, this.subLevel, this.clipOut);
+            s = this.clipOut[0];
+          }
+          s *= SUB_ROUTE_GAIN;
           l += s;
           r += s;
           sub = 0;
         } else {
           sub *= this.subLevel * amp * this.subMix;
-          // Sub clip, against the sub's nominal peak (its level at full envelope).
           if (this.subClip.knee > 0) {
             this.subClip.process(sub, 0, this.subLevel * this.velGain, this.clipOut);
             sub = this.clipOut[0];
