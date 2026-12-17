@@ -9,7 +9,7 @@ const fig = document.querySelector('.hero .synth'), img = fig?.querySelector('im
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PERSP = 1600, TILT = 3;                       // the eye 1600 css px in front of the synth; its resting tilt back
 // the synth picture's layout in its own css px (tools/site-shots.mjs shoots it at 2x): the wooden cheeks and the body
-const PIC = { W: 1800, H: 903, woodL: [0, 80], woodR: [1723, 77], D: 88 }; // (shot 17 Dec at 1800 px: tools/site-feature-shots.mjs)
+const PIC = { W: 1800, H: 961, woodL: [0, 60], woodR: [1743, 57], D: 88 }; // (shot 17 Dec at 1800 px: tools/site-feature-shots.mjs)
 
 const start = async () => {
   if (!fig || !img || still) return;

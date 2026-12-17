@@ -9,7 +9,7 @@ import * as THREE from './vendor/three.module.min.js';
 const strip = document.querySelector('.strip');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PERSP = 1600, TILT = 0;                                   // as the header: the eye 1600 css px away; straight on, no tilt (owner's call)
-const PIC = { W: 1800, H: 903, woodL: [0, 80], woodR: [1723, 77], D: 88 };   // the picture's layout in css px (shot at 2x)
+const PIC = { W: 1800, H: 961, woodL: [0, 60], woodR: [1743, 57], D: 88 };   // the picture's layout in css px (shot at 2x)
 const PADW = 1.22, PADH = 1.4;                                  // the canvas is larger than the slide, so a turn is never cut off
 
 const start = async () => {
