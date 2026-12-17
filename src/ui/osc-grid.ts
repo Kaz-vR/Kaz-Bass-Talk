@@ -16,9 +16,11 @@ type Rect = [number, number, number, number];
 export const GRID_SCALE = 1711.04 / 1200;
 /** the Grimm layout (the owner's 1682 x 935 screenshot) scaled by F onto the canvas */
 const F = 1877.26 / 1682;
-/** the wood (owner's reference, 10 Dec, `references-ui/osc-wood-ref.webp`): 83.5 units wide, 2 grid units from the boxes
- * (owner's pick of eight, 17 Dec: was about 3), so the canvas reaches OX further out on each side than the screenshot */
-const WOOD_W = 83.55, WOOD_GAP = (2 * 12 * GRID_SCALE) / F, OX = WOOD_GAP + WOOD_W - 108;
+/** the frame on the unit grid (owner's call, 17 Dec): the wood 4 units wide, 2 units from the boxes; the header 2 units, the
+ * preset bar 3, 2 units; the play bar 1.5 units, the MONO / POLY capitals (0.61 units), 1.5 units; the keyboard 14 units;
+ * half a unit between the header, the boxes, the play bar and the keyboard */
+const UW = 12 * GRID_SCALE, WOOD_U = 4, HEAD_U = 2 + 3 + 2, BAR_U = 1.5 + 0.61 + 1.5, KB_U = 14;
+const WOOD_W = (WOOD_U * UW) / F, WOOD_GAP = (2 * UW) / F, OX = WOOD_GAP + WOOD_W - 108;
 /**
  * The unit layout (owner's call, 15 Dec): every box is built on a grid of one unit, the on/off square (12 px on the page, U on the canvas).
  * Inside the box: 1.5 units of padding, then a grid 24 units wide and 16 high; five columns of 4 units with 1 unit between them.
@@ -55,26 +57,25 @@ const PSH = PAD - 1.5;
 /** the boxes' padding in units, for the other tabs (tab-look.ts) */
 export const BOX_PAD = PAD;
 const BOX_W = (24 + 2 * PAD) * U, BOX_H = (16 + 2 * PAD) * U;
-const OLD_REGION_W = 1470 * F, OLD_ROWS_BOTTOM = 644 * F;
+const OLD_REGION_W = 1470 * F;
 const REGION_W = 4 * BOX_W + 3 * GUTTER;
 /** how much wider and taller the canvas got than the Grid Kid layout */
 const DW = REGION_W - OLD_REGION_W;
 const KX = REGION_W / OLD_REGION_W;
-const DH = 101 * F + 2 * BOX_H + GUTTER - OLD_ROWS_BOTTOM;
 export const GRID_W = (1682 + 2 * OX) * F + DW;
 /** the canvas ends at the keyboard panel's bottom edge (owner's second reference, 10 Dec) */
-export const GRID_H = 907 * F + DH;
+const HEAD_H = HEAD_U * U, BAR_Y = HEAD_H + 0.5 * U + 2 * BOX_H + GUTTER + 0.5 * U, KB_Y = BAR_Y + BAR_U * U + 0.5 * U;
+export const GRID_H = KB_Y + KB_U * U;
 const gr = (x: number, y: number, w: number, h: number): Rect => [(x + OX) * F, y * F, w * F, h * F];
-const X0 = (108 + OX) * F, Y0 = 101 * F;
+const X0 = (108 + OX) * F, Y0 = HEAD_H + 0.5 * U;
 const cell = (col: number, row: number): Rect => [X0 + col * (BOX_W + GUTTER), Y0 + row * (BOX_H + GUTTER), BOX_W, BOX_H];
-const grow = (r: Rect, dx: number, dy: number, dw: number, dh: number): Rect => [r[0] + dx, r[1] + dy, r[2] + dw, r[3] + dh];
 /** the layout's boxes as the page uses them */
 const BOX: Record<number, Rect> = {
-  5: grow(gr(108 - WOOD_GAP - WOOD_W, 0, WOOD_W, 907), 0, 0, 0, DH), 6: grow(gr(107, 0, 1470, 95), 0, 0, DW, 0), 9: grow(gr(1577 + WOOD_GAP, 0, WOOD_W, 907), DW, 0, 0, DH),
+  5: [gr(108 - WOOD_GAP - WOOD_W, 0, 0, 0)[0], 0, WOOD_W * F, GRID_H], 6: [gr(107, 0, 0, 0)[0], 0, 1470 * F + DW, HEAD_H], 9: [gr(1577 + WOOD_GAP, 0, 0, 0)[0] + DW, 0, WOOD_W * F, GRID_H],
   11: cell(0, 0), 12: cell(1, 0), 13: cell(2, 0), 14: cell(3, 0),
   15: cell(0, 1), 17: cell(1, 1), 37: cell(2, 1), 38: [cell(2, 1)[0] + PAD * U, cell(2, 1)[1] + PAD * U, 24 * U, 16 * U], 39: cell(3, 1),
-  40: grow(gr(107, 652, 1470, 53), 0, DH, DW, 0), 42: grow(gr(107, 713, 1470, 194), 0, DH, DW, 0), 43: grow(gr(107, 713, 223, 194), 0, DH, 0, 0),
-  44: grow(gr(340, 723, 1227, 174), 0, DH, DW, 0),
+  40: [gr(107, 0, 0, 0)[0], BAR_Y, 1470 * F + DW, BAR_U * U], 42: [gr(107, 0, 0, 0)[0], KB_Y, 1470 * F + DW, KB_U * U], 43: [gr(107, 0, 0, 0)[0], KB_Y, 223 * F, KB_U * U],
+  44: [gr(340, 0, 0, 0)[0], KB_Y + 10 * F, 1227 * F + DW, KB_U * U - 20 * F],
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
@@ -160,7 +161,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
 /* the preset name in a dark pill with a faint edge */
-.v2.v2.v2.v2 .v2-top .pre-sel::before { content: ''; position: absolute; z-index: -1; left: var(--pill-l, 49px); top: -3px; width: var(--pill-w, 341px); height: 33px; box-sizing: border-box;
+.v2.v2.v2.v2 .v2-top .pre-sel::before { content: ''; position: absolute; z-index: -1; left: var(--pill-l, 49px); top: var(--pill-t, -3px); width: var(--pill-w, 341px); height: var(--pill-h, 33px); box-sizing: border-box;
   background: #151515; border: 1px solid #181818; border-radius: 5px; pointer-events: none; }
 /* titles: larger, tighter, a light tint of the box colour */
 .v2.v2.v2.v2 .osc-page .c.ob:not(.is-off) .c-title { color: var(--knob-accent) !important; text-shadow: 0 0 1px color-mix(in srgb, var(--deep, #000) 40%, #000), 0 0 2px color-mix(in srgb, var(--deep, #000) 25%, #000) !important; }
@@ -1021,9 +1022,9 @@ export class OscGrid {
     // --- the header strip (box 6; the light bar is its middle row): logo against the left edge, preset in the middle, tabs on the right
     {
       const r6 = R(6), top = q('.v2-top', page);
-      put(top, r6);
+      put(top, r6); top.style.setProperty('height', `${d(r6[3])}px`, 'important'); // (a style rule holds .v2-top at 78 px)
       Object.assign(top.style, { display: 'block', padding: '0', overflow: 'visible', boxSizing: 'border-box' });
-      const org: [number, number] = [r6[0], r6[1]], cy = 50.3;
+      const org: [number, number] = [r6[0], r6[1]], cy = HEAD_H / 2;
       // the lock-up as on the website: RUIN-1 and SYNTHESIZER the same width, the triangle running from the top of the
       // RUIN-1 capitals to the baseline of SYNTHESIZER (Inter: caps start .137 em under the line box, baseline .864 em)
       const logo = q('.v2-logo', top), brand = q('.v2-brand', top), nm = q('.brand-name', brand), sb = q('.brand-sub', brand);
@@ -1031,7 +1032,7 @@ export class OscGrid {
       // (x 1.0724 x 1.137, owner's call, 16 Dec: back to its 10 Dec size, logo 37.8 px wide, name 136 px;
       // the logo follows, its height taken from the name and sub below)
       for (const e of [nm, sb]) e.style.setProperty('font-size', `${parseFloat(getComputedStyle(e).fontSize) * 0.88 * 1.0724 * 1.137}px`, 'important');
-      nat(brand, r6[0] + 200, cy - 7.8, org);
+      nat(brand, r6[0] + 200, cy, org);
       const px = (el: HTMLElement, prop: string): number => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
       const visN = nm.getBoundingClientRect().width - px(nm, 'letter-spacing') * S;
       const sw0 = sb.getBoundingClientRect().width - 11 * px(sb, 'letter-spacing') * S;
@@ -1142,6 +1143,16 @@ export class OscGrid {
         shift(steps[0], L + 11 * kk - rc(steps[0]).left);
         shift(steps[1], R - 11 * kk - rc(steps[1]).width - rc(steps[1]).left);
         shift(hist, R + 18 * kk - rc(hist).left);
+        // the preset bar 3 units high, 2u under the header's top and 2u above its bottom; the tabs and the logo
+        // lock-up centred on it
+        const hr = rc(top), cu = hr.height / HEAD_H, pT = hr.top + 2 * U * cu, pH = 3 * U * cu, pC = pT + pH / 2;
+        const mid = (e: Element): number => rc(e).top + rc(e).height / 2;
+        const lift = (e: HTMLElement | null, dy: number): void => { if (e) e.style.setProperty('top', `${parseFloat(e.style.top || '0') + dy / kk}px`, 'important'); };
+        lift(ps, pC - mid(nm));
+        ps.style.setProperty('--pill-t', `${(pT - rc(ps).top) / kk}px`); ps.style.setProperty('--pill-h', `${pH / kk}px`);
+        const tabs = qo('.v2-top-right', top); if (tabs) lift(tabs, pC - mid(tabs));
+        const lg = qo('.v2-logo', top), br = qo('.v2-brand', top);
+        if (lg && br) { const r1 = rc(lg), r2 = rc(br), dy = pC - (Math.min(r1.top, r2.top) + Math.max(r1.bottom, r2.bottom)) / 2; lift(lg, dy); lift(br, dy); }
       }
     }
     {
