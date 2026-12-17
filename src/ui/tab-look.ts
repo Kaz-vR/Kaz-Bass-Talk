@@ -95,6 +95,10 @@ export const TAB_LOOK_CSS = `
 /* presets: names you can click white, the selected one in the shelf colour's square, counts grey */
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf-name, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-item, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-name { font-size: calc(12px / var(--k)) !important; font-weight: 400 !important; letter-spacing: calc(0.4px / var(--k)) !important; color: #ffffff !important; text-transform: none !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf:not(.on) .pp-shelf-name { color: #d8d8d8 !important; }
+/* preset names (owner's call, 17 Dec): the fine look a sharp (retina) screen gives them. Light text on dark draws heavier on a
+   standard screen, so there the names take the Light weight, which looks like the Regular on a sharp screen; smoothing as on a Mac */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-name { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+@media (max-resolution: 1.5dppx) { .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-name { font-weight: 300 !important; } }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf.on .pp-shelf-name { font-weight: 600 !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-shelf::before { background: var(--shelf, var(--knob-accent)) !important; box-shadow: 0 0 6px var(--shelf, var(--knob-accent)) !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-sub, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-meta, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-empty, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .pp-detail-empty { color: #a0a0a0 !important; font-size: calc(10px / var(--k)) !important; letter-spacing: calc(1px / var(--k)) !important; }
