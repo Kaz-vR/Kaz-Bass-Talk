@@ -44,6 +44,14 @@ export const unpackPhaser = (v: number): [number, number] => {
 export const BT_LC48 = 0, BT_LC12 = 1, BT_LS = 2, BT_BELL = 3, BT_NOTCH = 4, BT_HS = 5, BT_HC12 = 6, BT_HC48 = 7;
 /** The old filters back as band types (owner's call): band, comb (Gain = feedback, minus = hollow), phaser (Q = feedback). */
 export const BT_BAND = 8, BT_COMB = 9, BT_PHASER = 10;
+/**
+ * Steeper bands (owner's call, 17 Dec): band 6 (BT_BAND) is one band-pass, 6 dB/oct each side; band 12 and band 24 are
+ * two and four of them in a row, 12 and 24 dB/oct each side. Each section's 1/Q is widened (k / √(2^(1/n) - 1)) so the
+ * top keeps about band 6's width at the same Q; the centre stays at 0 dB.
+ */
+export const BT_BAND12 = 11, BT_BAND24 = 12;
+export const bandSections = (t: number): number => (t === BT_BAND12 ? 2 : t === BT_BAND24 ? 4 : 1);
+export const bandSectionK = (k: number, n: number): number => k / Math.sqrt(Math.pow(2, 1 / n) - 1);
 /** A band's direction (`grind<n>.bell<k>_dir`): left right, up down, cross. */
 export const BD_LR = 0, BD_UD = 1, BD_CROSS = 2;
 /**
@@ -215,6 +223,7 @@ export class EqBands {
       case BT_HS: c[o] = A * A; c[o + 1] = k * (1 - A) * A; c[o + 2] = 1 - A * A; break;
       case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
       case BT_BAND: c[o + 1] = k; break;
+      case BT_BAND12: case BT_BAND24: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); break;
       case BT_COMB: case BT_PHASER: break;
       default: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
     }
@@ -246,6 +255,12 @@ export class EqBands {
         }
         s[so + 4] = w;
         v = ((1 - fb) / (2 - fb)) * (v + w);
+      } else if (t === BT_BAND12 || t === BT_BAND24) {
+        for (let j = 0, ns = bandSections(t); j < ns; j++) {
+          const f = this.svf[o + j], kk = this.k4[4 * b + j];
+          f.process(v, g, kk);
+          v = kk * f.bp;
+        }
       } else if (t === BT_LC48 || t === BT_HC48) {
         for (let j = 0; j < 4; j++) {
           const f = this.svf[o + j];
@@ -717,6 +732,12 @@ class Stage {
             }
             s[so + 4] = w;
             v = ((1 - fb) / (2 - fb)) * (v + w);
+          } else if (t === BT_BAND12 || t === BT_BAND24) {
+            for (let j = 0, ns = bandSections(t); j < ns; j++) {
+              const f = this.bSvf[o + j], kk = this.bK4[4 * b + j];
+              f.process(v, g, kk);
+              v = kk * f.bp;
+            }
           } else if (t === BT_LC48 || t === BT_HC48) {
             for (let j = 0; j < 4; j++) {
               const f = this.bSvf[o + j];
@@ -1030,6 +1051,7 @@ export class Grind {
             case BT_HS: c[o] = A * A; c[o + 1] = k * (1 - A) * A; c[o + 2] = 1 - A * A; break;
             case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
             case BT_BAND: c[o + 1] = k; break; // only the band round Freq, its centre at 0 dB
+            case BT_BAND12: case BT_BAND24: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
             case BT_COMB: case BT_PHASER: break;
             default: for (let j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
           }

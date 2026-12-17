@@ -187,13 +187,18 @@ function migrateAttackCurve(src: Record<string, unknown>): Record<string, unknow
  * place, 0.5 still each type's classic sound).
  */
 /** The old three-knob EQ (low / mid at a frequency / high gains) as the four-band EQ: the same shelves and bell. */
-/** RUIN's EQ bands before they got the moving filter's types (16 Dec): a high-pass and a low-pass were 12 dB cuts. */
+/**
+ * RUIN's band types: the EQ's bands before they got the moving filter's types (16 Dec: a high-pass and a low-pass
+ * were 12 dB cuts), and "band" before the steeper bands came (17 Dec: it is band 6), on the filter's and the EQ's bands.
+ */
 function migrateRuinEqTypes(src: Record<string, unknown>): Record<string, unknown> {
   let out = src;
   for (const [k, v] of Object.entries(src)) {
-    if (!/^grind\d\.eq_b\d_type$/.test(k) || (v !== 'high pass' && v !== 'low pass')) continue;
+    const to = /^grind\d\.eq_b\d_type$/.test(k) && v === 'high pass' ? 'low cut 12' : /^grind\d\.eq_b\d_type$/.test(k) && v === 'low pass' ? 'high cut 12'
+      : /^grind\d\.(eq_b|bell)\d_type$/.test(k) && v === 'band' ? 'band 6' : null;
+    if (!to) continue;
     if (out === src) out = { ...src };
-    out[k] = v === 'high pass' ? 'low cut 12' : 'high cut 12';
+    out[k] = to;
   }
   return out;
 }
