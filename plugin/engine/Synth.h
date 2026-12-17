@@ -685,7 +685,8 @@ class Synth {
     liveDials[0] = 0;
     for (int k = 0; k < MOD_TARGET_COUNT; k++) {
       const double m = dst[D_PARAM0 + k];
-      if (m == 0) continue;
+      const bool fix = wobDial[(size_t)k] != 0;
+      if (m == 0 && !fix) continue;
       const int i = MOD_TARGET_PARAMS[k];
       const ParamSpec& ps = PARAMS[i];
       const double v = cur[(size_t)i];
@@ -694,7 +695,8 @@ class Synth {
       const double lo = ps.min, hi = ps.max;
       const int c = ps.curve;
       double n = c == 1 ? std::log(v / lo) / std::log(hi / lo) : c == 2 ? std::pow(std::fmax(0.0, (v - lo) / (hi - lo)), 1 / ps.exponent) : (v - lo) / (hi - lo);
-      n = std::fmax(0.0, std::fmin(1.0, n + m));
+      // a dial a custom LFO moves follows the LFO's line outright (as synth.ts)
+      n = std::fmax(0.0, std::fmin(1.0, (fix ? 0.5 : n) + m));
       double out = c == 1 ? lo * std::pow(hi / lo, n) : c == 2 ? lo + (hi - lo) * std::pow(n, ps.exponent) : lo + (hi - lo) * n;
       if (isDiscrete[(size_t)i]) out = jsRound(out);
       cur[(size_t)i] = out;
@@ -755,6 +757,15 @@ class Synth {
       liveWobs[(size_t)i] = u.live;
       if (u.filt >= 0) { fOn = true; fY *= u.filt; fd = std::fmax(fd, u.filtDepth); }
       if (u.gate >= 0) { gOn = true; gY *= u.gate; }
+    }
+    wobDial.fill(0);
+    for (int i = 0; i < 4; i++) {
+      if (wobs[(size_t)i].live < 0) continue;
+      const auto& w = P.wob[i];
+      for (int t = 0; t < WOB_TARGETS; t++) {
+        const int d = (int)jsRound(cur[(size_t)w.dests[t]]) - D_PARAM0;
+        if (d >= 0 && d < MOD_TARGET_COUNT && (cur[(size_t)w.amts[t]] != 0 || cur[(size_t)w.offs[t]] != 0)) wobDial[(size_t)d] = 1;
+      }
     }
     wobFiltWas = wobFiltOn;
     wobFiltOn = false;
@@ -967,6 +978,7 @@ class Synth {
   // the dials the LFOs moved this block and their unmoved values; the newest voice of the last block
   std::array<int, MOD_TARGET_COUNT> pmodIdx{};
   std::array<double, PARAM_COUNT> pmodBase{};
+  std::array<uint8_t, MOD_TARGET_COUNT> wobDial{};
   int pmodN = 0, leadIdx = -1;
  public:
   // for the page: [0] how many dials are moved, then index x 4096 + position (as synth.ts)

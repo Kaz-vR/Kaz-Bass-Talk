@@ -1,7 +1,7 @@
 // One custom LFO (owner's call: four of them, `wobble.*` and `wobble2.*` .. `wobble4.*`), run once per control
 // block. Its shape (a template, random steps or the points you draw), smoothed, locked to the bar or the note,
 // moves up to four targets: each follows its own line, y = master x (depth x (v - 0.5) + offset / 2) around
-// where the target is set. FILTER and VOLUME are the custom LFOs' own filter and gate, which the synth runs.
+// where the target is set (a dial follows 0.5 + y outright, see Synth.moveDials). FILTER and VOLUME are the custom LFOs' own filter and gate, which the synth runs.
 // Ported line by line to plugin/engine/WobUnit.h.
 
 import { Rng } from './dsp';

@@ -65,7 +65,10 @@ one shot, Smooth, shift and **four targets** (`dest`..`dest4`, `amt1-4`, `offset
 **its own line**: `y = master x (depth x (v - 0.5) + offset / 2)`, so depth 100 % = the shape itself (a new
 target's start), 0 = flat, -100 % = upside down, Offset (starting at 0) moves the line up or down by up to half the
 range, and the **master Depth** (`wobble.master`, 0-1, default 1) scales all of them (0 = the LFO does nothing). A
-matrix target moves by `y` around where it is set; the FILTER lines of all four multiply into their one own filter
+fixed matrix target (pitch, pan, …) moves by `y` around where it is set; **a dial** (`p:` target) **follows the line
+outright** (owner's call, 17 Dec): the dial sits at `0.5 + y` in its 0..1 knob range, so the line's bottom is the dial
+fully down and its top fully up, wherever the dial itself was set (as the FILTER target; the other LFOs and the matrix
+add on top; `wobDial` in `synth.ts` / `Synth.h`); the FILTER lines of all four multiply into their one own filter
 (a 24 dB low-pass open at the top of the line, shut at 60 Hz at its bottom), the VOLUME lines into their one gate
 (the level). **Off is off** (owner's report, 16 Dec): a layer switched off (A, B, Sub or Noise at level 0, or
 muted) stays silent whatever moves its volume (A+B / A / B / Sub / Noise volume from an LFO, the matrix or the

@@ -34,7 +34,7 @@ import { OVERSAMPLE_LATENCY } from './oversample';
 import * as K from './params';
 import { Voice } from './voice';
 import { getWavetable } from './wavetable';
-import { WobUnit } from './wobunit';
+import { WOB_TARGETS, WobUnit } from './wobunit';
 
 export const CONTROL_BLOCK = K.CONTROL_BLOCK;
 /** Most voices a patch can ask for. */
@@ -85,6 +85,8 @@ export class Synth {
   /** Dials moved by an LFO this block (owner's call: any dial is a target): their unmoved values, to put back. */
   private readonly pmodIdx = new Int32Array(K.MOD_TARGET_PARAMS.length);
   private readonly pmodBase = new Float64Array(PARAM_COUNT);
+  /** 1 for each 'p:' dial a custom LFO moves (last block's): the LFO's line sets that dial outright (see moveDials). */
+  private readonly wobDial = new Uint8Array(K.MOD_TARGET_PARAMS.length);
   private pmodN = 0;
   /** For the page (owner's call: a moved dial is seen moving): [0] how many dials are moved, then each as
    * index x 4096 + its position (0..4095 of its 0..1 range), at most LIVE_DIALS. */
@@ -711,6 +713,16 @@ export class Synth {
       if (u.filt >= 0) { fOn = true; fY *= u.filt; fd = Math.max(fd, u.filtDepth); }
       if (u.gate >= 0) { gOn = true; gY *= u.gate; }
     }
+    // the dials the custom LFOs move this block (for moveDials)
+    this.wobDial.fill(0);
+    for (let i = 0; i < 4; i++) {
+      if (this.wobs[i].live < 0) continue;
+      const w = P.wob[i];
+      for (let t = 0; t < WOB_TARGETS; t++) {
+        const d = Math.round(cur[w.dests[t]]) - K.D_PARAM0;
+        if (d >= 0 && d < this.wobDial.length && (cur[w.amts[t]] !== 0 || cur[w.offs[t]] !== 0)) this.wobDial[d] = 1;
+      }
+    }
     this.wobFiltWas = this.wobFiltOn;
     this.wobFiltOn = false;
     this.liveWobFc = -1;
@@ -744,15 +756,17 @@ export class Synth {
     const cur = this.cur, list = K.MOD_TARGET_PARAMS, live = this.liveDials;
     live[0] = 0;
     for (let k = 0; k < list.length; k++) {
-      const m = dst[K.D_PARAM0 + k];
-      if (m === 0) continue;
+      const m = dst[K.D_PARAM0 + k], fix = this.wobDial[k];
+      if (m === 0 && !fix) continue;
       const i = list[k];
       const v = cur[i];
       this.pmodBase[i] = v;
       this.pmodIdx[this.pmodN++] = i;
       const lo = this.pMin[i], hi = this.pMax[i], c = this.pCurve[i];
       let n = c === 1 ? Math.log(v / lo) / Math.log(hi / lo) : c === 2 ? Math.pow(Math.max(0, (v - lo) / (hi - lo)), 1 / this.pExp[i]) : (v - lo) / (hi - lo);
-      n = Math.max(0, Math.min(1, n + m));
+      // a dial a custom LFO moves follows the LFO's line outright (owner's call, 17 Dec): the line's bottom is the dial
+      // fully down, its top fully up, wherever the dial was set (as the LFO's FILTER and VOLUME); the other LFOs add on top
+      n = Math.max(0, Math.min(1, (fix ? 0.5 : n) + m));
       let out = c === 1 ? lo * Math.pow(hi / lo, n) : c === 2 ? lo + (hi - lo) * Math.pow(n, this.pExp[i]) : lo + (hi - lo) * n;
       if (this.isDiscrete[i]) out = Math.round(out);
       cur[i] = out;
