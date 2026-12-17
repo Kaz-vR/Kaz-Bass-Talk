@@ -162,7 +162,10 @@ export class EngineHost {
 
 
   static async create(): Promise<EngineHost> {
-    const ctx = new AudioContext({ latencyHint: 'interactive' });
+    // a 20 ms buffer, not the smallest (owner's bug, 17 Dec: the prototype's audio dropped out now and then, the plugin's
+    // never): the JS engine's garbage collection and a busy page get room to pass without an underrun; about 10 ms more
+    // between a key and its sound
+    const ctx = new AudioContext({ latencyHint: 0.02 });
     await ctx.audioWorklet.addModule(workletUrl);
     const node = new AudioWorkletNode(ctx, PROCESSOR_NAME, {
       numberOfInputs: 0,
