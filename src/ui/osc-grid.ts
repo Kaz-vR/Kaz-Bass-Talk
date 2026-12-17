@@ -75,7 +75,7 @@ const BOX: Record<number, Rect> = {
   11: cell(0, 0), 12: cell(1, 0), 13: cell(2, 0), 14: cell(3, 0),
   15: cell(0, 1), 17: cell(1, 1), 37: cell(2, 1), 38: [cell(2, 1)[0] + PAD * U, cell(2, 1)[1] + PAD * U, 24 * U, 16 * U], 39: cell(3, 1),
   40: [gr(107, 0, 0, 0)[0], BAR_Y, 1470 * F + DW, BAR_U * U], 42: [gr(107, 0, 0, 0)[0], KB_Y, 1470 * F + DW, KB_U * U], 43: [gr(107, 0, 0, 0)[0], KB_Y, 223 * F, KB_U * U],
-  44: [gr(340, 0, 0, 0)[0], KB_Y + 10 * F, 1227 * F + DW, KB_U * U - 20 * F],
+  44: [gr(340, 0, 0, 0)[0], KB_Y + PAD * U, gr(107, 0, 0, 0)[0] + 1470 * F + DW - PAD * U - gr(340, 0, 0, 0)[0], (KB_U - 2 * PAD) * U],
 };
 const PANELS = { osca: 11, oscb: 12, amp: 13, flt: 14, sub: 15, noise: 17, scope: 37, fenv: 39 } as const;
 type PanelKey = keyof typeof PANELS;
@@ -150,13 +150,11 @@ const NEW_LOOK = `
   border-radius: 5px !important;
   box-shadow: 0 2px 2px -1px rgba(0,0,0,0.75) !important; }
 .v2.v2.v2.v2 .v2-bottom { background: linear-gradient(180deg, var(--t-strip-a, #131313) 0%, var(--t-strip-b, #111111) 100%) !important; } /* (the colour tuner's boxes and strips) */
-.v2.v2.v2.v2 .kb-strip { background: linear-gradient(180deg, rgba(0,0,0,0.42) 0, rgba(0,0,0,0.3) 4px, rgba(0,0,0,0.27) 9px, rgba(0,0,0,0.12) 14px, rgba(0,0,0,0) 19px), #141414 !important;
-  border-top-color: #080808 !important; border-bottom-color: #181818 !important; border-right-color: #111111 !important; }
 /* the keys: black keys with a lit left bevel, a dark line and a faint bevel on the right, a shadow cast right and down */
 .v2.v2.v2.v2 .kb-keys .key.black:not(.down) { background: linear-gradient(180deg, #020202, #0c0c0c 70%, #0f0f0f 92%, #161616) !important;
   border: 0 !important; border-left: 2px solid #2b2b2b !important;
   box-shadow: inset -3px 0 0 #1f1f1f, inset -4px 0 0 #090909, 3px 3px 3px -1px rgba(0,0,0,0.75) !important; }
-.v2.v2.v2.v2 .kb-side { background: linear-gradient(180deg, #0d0d0d, #0e0e0e) !important; border: 0 !important; border-right: 1px solid #161616 !important; border-radius: 4px 0 0 4px !important; box-shadow: none !important; }
+.v2.v2.v2.v2 .kb-side { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; } /* (owner's call, 17 Dec: the keyboard box looks like the other boxes, one surface) */
 /* the scope: a lighter inset screen */
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
@@ -1158,19 +1156,20 @@ export class OscGrid {
     {
       const ks = q('.kb-strip', page), r42 = R(42);
       put(ks, r42); Object.assign(ks.style, { display: 'block', padding: '0', width: `${d(r42[2])}px` });
-      if (getComputedStyle(osc).getPropertyValue('--neo').trim() === '1') ks.style.height = `${parseFloat(ks.style.height) + d(1 * F)}px`; // the new look: 1 px taller
       const org: [number, number] = [r42[0], r42[1]], cl = ks.clientLeft;
       const side = q('.kb-side', ks), r43 = R(43);
       put(side, r43, org, cl); Object.assign(side.style, { padding: '0', display: 'block' });
       const wh = q('.kb-wheels', side), info = q('.kb-info', side);
-      const k = (r43[3] - 36) / wh.getBoundingClientRect().height;
-      // (as in the screenshot: the wheels 4.5 px higher, the mod wheel 2.5 px closer, each label centred on its ink)
-      put(wh, [r43[0] + 20, r43[1] + 20 - 4.5 * F, null, null], org, side.clientLeft); wh.style.transformOrigin = '0 0'; wh.style.transform = `scale(${k})`;
+      // the box's padding as in the other boxes (owner's call, 17 Dec): 1.5 units, the wheels and their labels filling the height inside it
+      const spc = page.getBoundingClientRect().width / GRID_W, P = PAD * U;
+      const k = ((r42[3] - 2 * P) * spc) / wh.getBoundingClientRect().height * 1.005; // (the labels' capitals, not their line box, on the padding)
+      put(wh, [r42[0] + P - 0.07 * U, r42[1] + P, null, null], org, side.clientLeft); wh.style.transformOrigin = '0 0'; wh.style.transform = `scale(${k})`;
       const ws = qa('.kb-w', wh);
       if (ws[1]) ws[1].style.marginLeft = `${(parseFloat(getComputedStyle(ws[1]).marginLeft) || 0) - d(2.5 * F) / k}px`;
       for (const l of qa('.kb-w-label', wh)) l.style.paddingLeft = getComputedStyle(l).letterSpacing;
-      const ix = r43[0] + 20 + wh.getBoundingClientRect().width + 10;
-      put(info, [ix + 9 * F, r43[1] + 20 - 2 * F, null, null], org, side.clientLeft); info.style.width = `${d(r43[0] + r43[2] - 20 - ix - 9 * F)}px`;
+      const ix = r42[0] + P + wh.getBoundingClientRect().width / spc + 10;
+      // (OCTAVE's capitals on the padding)
+      put(info, [ix + 9 * F, r42[1] + P - 0.23 * U, null, null], org, side.clientLeft); info.style.width = `${d(r43[0] + r43[2] - 20 - ix - 9 * F)}px`;
       // OCTAVE, then its row 2.5 px closer; TOUCH and its bar right under the octave row (owner's call, 10 Dec: not down at the bottom)
       const orow = qo('.kb-oct-row', info), labs = qa('.kb-label', info), touch = qo('.kb-touch', info);
       const mt = (el: HTMLElement | null, px: number) => { if (el) el.style.marginTop = `${(parseFloat(getComputedStyle(el).marginTop) || 0) + d(px * F)}px`; };
@@ -1182,12 +1181,12 @@ export class OscGrid {
       // the new look (owner's picture): the keys 0.23 % narrower and 1 px lower, the black keys 5 % wider (still centred on their gap)
       const neo = getComputedStyle(osc).getPropertyValue('--neo').trim() === '1', kx = neo ? 0.99772 : 1;
       keys.style.width = '998px'; keys.style.height = '144px'; keys.style.transform = `scale(${(d(r44[2]) / 998) * kx}, ${d(r44[3]) / 144})`;
-      if (neo) keys.style.marginTop = `${d(1 * F)}px`;
       // as in the screenshot: the keys sit 5.6 px further right (the new look: 6.5), the first white key reaching back to the edge, the last one cut off
       const sh = ((neo ? 6.5 : 5.6) * 998) / 1227;
       keys.style.overflow = 'hidden';
       // (narrower keys: the last one still reaches the strip's old right end)
-      if (neo) { keys.style.overflow = 'visible'; keys.style.clipPath = `inset(0 ${-2.3 / kx}px 0 0)`; }
+      // (the keys end exactly on the box's padding, owner's call, 17 Dec: the full width, cut there)
+      if (neo) keys.style.transform = `scale(${d(r44[2]) / 998}, ${d(r44[3]) / 144})`;
       // as rules, not inline styles: the keyboard redraws its keys when the octave changes
       const w = 100 / Math.max(1, qa('.key.white', keys).length), bw = w * 0.6;
       this.styleEl!.textContent += `.kb-keys .key { margin-left: ${sh}px !important; }
