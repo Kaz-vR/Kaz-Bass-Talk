@@ -6254,13 +6254,17 @@ export class SynthView {
     };
     const list = h('div', 'pp-list');
     if (this.showCats) {
+      // the groups flow in two columns inside a block of their own height, so the list scrolls up and down only
+      // (columns in the fixed-height list spilled sideways, owner's call 17 Dec)
       list.classList.add('pp-cats');
+      const cols = h('div', 'pp-cat-cols');
+      list.append(cols);
       let grp: HTMLElement | null = null, cur: string | null = null;
       for (const it of items) {
         if (!grp || it.sub !== cur) {
           cur = it.sub;
           grp = h('div', 'pp-cat', h('div', 'pp-cat-head', it.sub || 'Other'));
-          list.append(grp);
+          cols.append(grp);
         }
         grp.append(row(it));
       }

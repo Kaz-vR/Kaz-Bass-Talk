@@ -2002,7 +2002,8 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2 .pp-cat-label { font: 500 10px 'LT Inter', Inter, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #a0a0a0; white-space: nowrap; }
 .v2 .pp-cat-tog:hover .pp-cat-label { color: #fff; }
 .v2 .pp-cat-tog:hover .pp-cat-box { border-color: #8a8a90; }
-.v2 .preset-page .pp-list.pp-cats { display: block; column-count: 2; column-gap: 16px; }
+.v2 .preset-page .pp-list.pp-cats { display: block; overflow-x: hidden; overflow-y: auto; }
+.v2 .pp-cat-cols { column-count: 2; column-gap: 16px; }
 .v2 .pp-cat { break-inside: avoid; margin-bottom: 10px; }
 .v2 .pp-cat .pp-row { width: 100%; }
 .v2 .pp-cat-head { font: 500 10px 'LT Inter', Inter, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #a0a0a0; height: 21px; display: flex; align-items: center; padding: 0 4px; }
