@@ -1992,3 +1992,17 @@ html.in-plugin .v2 .zoom { display: none; }
 .save-dlg-btn:hover { color: #fff; border-color: #4a4a50; }
 .save-dlg-ok { color: #fff; border-color: rgba(255,255,255,0.4); }
 .save-dlg-ok:disabled { color: #3e3e44; border-color: #222226; cursor: default; }
+/* PRESETS: "Show categories" (owner's pick, 17 Dec: option 2's box and tick, option 1's text) in place of SORT, and the
+   list grouped under the shelf's categories, a small grey label above each, the groups flowing in two columns */
+.v2 .pp-cat-tog { margin-left: auto; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; cursor: pointer; }
+.v2 .pp-cat-box { flex: none; width: 11px; height: 11px; border: 1px solid #5a5a60; border-radius: 1.5px; display: grid; place-items: center; }
+.v2 .pp-cat-tick { width: 9px; height: 9px; display: block; visibility: hidden; }
+.v2 .pp-cat-tick path { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.v2 .pp-cat-tog.on .pp-cat-tick { visibility: visible; }
+.v2 .pp-cat-label { font: 500 10px 'LT Inter', Inter, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #a0a0a0; white-space: nowrap; }
+.v2 .pp-cat-tog:hover .pp-cat-label { color: #fff; }
+.v2 .pp-cat-tog:hover .pp-cat-box { border-color: #8a8a90; }
+.v2 .preset-page .pp-list.pp-cats { display: block; column-count: 2; column-gap: 16px; }
+.v2 .pp-cat { break-inside: avoid; margin-bottom: 10px; }
+.v2 .pp-cat .pp-row { width: 100%; }
+.v2 .pp-cat-head { font: 500 10px 'LT Inter', Inter, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #a0a0a0; height: 21px; display: flex; align-items: center; padding: 0 4px; }

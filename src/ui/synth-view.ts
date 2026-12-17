@@ -29,6 +29,8 @@ export interface PresetItem {
   tplName: string;
   description: string;
   tags: string[];
+  /** Its category on the shelf (the planner's sub level, e.g. "Dub bass"; '' when it has none). */
+  sub: string;
   /** Measured character (normalized 0..1). */
   features: Record<string, number>;
 }
@@ -64,8 +66,6 @@ export interface PresetSource {
   step: (dir: number) => void;
 }
 
-type Sort = 'bank' | 'name' | 'template' | 'hard' | 'bright' | 'moving';
-const SORTS: [Sort, string][] = [['bank', 'BANK ORDER'], ['name', 'NAME'], ['template', 'TEMPLATE'], ['hard', 'SOFT → HARD'], ['bright', 'DARK → BRIGHT'], ['moving', 'STILL → MOVING']];
 const fval = (it: PresetItem, k: string) => Math.max(0, Math.min(1, Number(it.features[k] ?? 0.5)));
 type Size = 'big' | 'mid' | 'small' | 'lg' | 'tiny';
 type Zone = 'src' | 'flt' | 'dirt' | 'mat';
@@ -1502,7 +1502,8 @@ export class SynthView {
   private readonly presetPage = h('div', 'v2-main preset-page');
   private readonly tabBtns = new Map<string, HTMLButtonElement>();
   private pageShelf = '';
-  private sort: Sort = 'bank';
+  /** PRESETS: the list grouped under its categories (owner's call, 17 Dec: in place of SORT), kept in this browser. */
+  private showCats = localStorage.getItem('lt:showCats') !== '0';
 
   constructor(root: HTMLElement, private readonly onChange: OnChange) {
     this.root = root;
@@ -6231,37 +6232,45 @@ export class SynthView {
       this.markCurrent();
       return;
     }
-    // the list
-    const sortSel = h('select', 'sel-name');
-    for (const [k, label] of SORTS) sortSel.append(new Option(`SORT: ${label}`, k));
-    sortSel.value = this.sort;
-    sortSel.onchange = () => {
-      this.sort = sortSel.value as Sort;
+    // the list, in bank order; "Show categories" (owner's call, 17 Dec, in place of SORT) groups it under the
+    // shelf's categories (the planner's sub level: Sub, Dub bass, Drone bass …), a small label above each
+    const box = h('span', 'pp-cat-box');
+    box.innerHTML = '<svg viewBox="0 0 10 10" class="pp-cat-tick"><path d="M2 5.3 L4.2 7.5 L8.3 2.8"/></svg>';
+    const catTog = h('button', 'pp-cat-tog' + (this.showCats ? ' on' : ''), box, h('span', 'pp-cat-label', 'Show categories'));
+    catTog.title = 'Show the presets under their categories';
+    catTog.onclick = () => {
+      this.showCats = !this.showCats;
+      try { localStorage.setItem('lt:showCats', this.showCats ? '1' : '0'); } catch { /* ignore */ }
       this.renderPresetPage();
     };
     const items = [...shelf.items];
-    const by: Record<Sort, (a: PresetItem, b: PresetItem) => number> = {
-      bank: () => 0,
-      name: (a, b) => a.name.localeCompare(b.name),
-      template: (a, b) => (a.tpl || 'Z').localeCompare(b.tpl || 'Z') || a.name.localeCompare(b.name),
-      hard: (a, b) => fval(a, 'dirt') - fval(b, 'dirt'),
-      bright: (a, b) => fval(a, 'brightness') - fval(b, 'brightness'),
-      moving: (a, b) => fval(a, 'movement') - fval(b, 'movement'),
+    const row = (it: PresetItem) => {
+      const r = h('button', 'pp-row', h('span', 'pp-play'), h('span', 'pp-name', it.name));
+      r.dataset.index = String(it.index);
+      r.title = 'Click to hear it, double-click to open it in OSC';
+      r.onclick = () => src.pick(shelf.id, it.index);
+      r.ondblclick = () => this.showTab('OSC');
+      return r;
     };
-    items.sort(by[this.sort]);
     const list = h('div', 'pp-list');
-    for (const it of items) {
-      const row = h('button', 'pp-row', h('span', 'pp-play'), h('span', 'pp-name', it.name));
-      row.dataset.index = String(it.index);
-      row.title = 'Click to hear it, double-click to open it in OSC';
-      row.onclick = () => src.pick(shelf.id, it.index);
-      row.ondblclick = () => this.showTab('OSC');
-      list.append(row);
+    if (this.showCats) {
+      list.classList.add('pp-cats');
+      let grp: HTMLElement | null = null, cur: string | null = null;
+      for (const it of items) {
+        if (!grp || it.sub !== cur) {
+          cur = it.sub;
+          grp = h('div', 'pp-cat', h('div', 'pp-cat-head', it.sub || 'Other'));
+          list.append(grp);
+        }
+        grp.append(row(it));
+      }
+    } else {
+      for (const it of items) list.append(row(it));
+      list.classList.add('pp-grid');
+      list.style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(items.length / 2))}, auto)`;
     }
-    list.classList.add('pp-grid');
-    list.style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(items.length / 2))}, auto)`;
     const mid = h('div', 'pp-col pp-presets',
-      h('div', 'pp-head', h('span', 'ob-bar'), h('span', 'pp-title', shelf.name.toUpperCase()), h('span', 'pp-sub', `${shelf.items.length} presets`), h('div', 'sel pp-sort', sortSel)),
+      h('div', 'pp-head', h('span', 'ob-bar'), h('span', 'pp-title', shelf.name.toUpperCase()), h('span', 'pp-sub', `${shelf.items.length} presets`), catTog),
       list);
     // the detail
     const right = h('div', 'pp-col pp-detail');
@@ -6285,7 +6294,7 @@ export class SynthView {
       r.classList.toggle('on', on);
       if (on) {
         found = true;
-        centerIn(r.parentElement, r);
+        centerIn(r.closest('.pp-list'), r);
       }
     });
     const right = this.presetPage.querySelector('.pp-detail');
@@ -6419,7 +6428,7 @@ export class SynthView {
       r.classList.toggle('on', on);
       if (on) {
         found = true;
-        centerIn(r.parentElement, r);
+        centerIn(r.closest('.pp-list'), r);
       }
     });
     const right = this.presetPage.querySelector('.pp-detail');

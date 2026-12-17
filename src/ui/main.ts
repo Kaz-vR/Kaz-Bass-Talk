@@ -121,6 +121,7 @@ synth.presets = {
         tplName: tpl ? BASS_TEMPLATES[tpl][0] : '',
         description: String(m.description ?? ''),
         tags: tags.filter((t) => !(t in BASS_TEMPLATES)),
+        sub: String(m.sub ?? ''),
         features: (m.features ?? {}) as Record<string, number>,
       };
     }),
