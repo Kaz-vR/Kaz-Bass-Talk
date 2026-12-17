@@ -16,9 +16,9 @@ type Rect = [number, number, number, number];
 export const GRID_SCALE = 1711.04 / 1200;
 /** the Grimm layout (the owner's 1682 x 935 screenshot) scaled by F onto the canvas */
 const F = 1877.26 / 1682;
-/** the wood (owner's reference, 10 Dec, `references-ui/osc-wood-ref.webp`): 83.5 units wide, 45.25 from the boxes, so the
- * canvas reaches OX further out on each side than the screenshot */
-const OX = 20.8, WOOD_W = 83.55, WOOD_GAP = 45.25;
+/** the wood (owner's reference, 10 Dec, `references-ui/osc-wood-ref.webp`): 83.5 units wide, 2 grid units from the boxes
+ * (owner's pick of eight, 17 Dec: was about 3), so the canvas reaches OX further out on each side than the screenshot */
+const WOOD_W = 83.55, WOOD_GAP = (2 * 12 * GRID_SCALE) / F, OX = WOOD_GAP + WOOD_W - 108;
 /**
  * The unit layout (owner's call, 15 Dec): every box is built on a grid of one unit, the on/off square (12 px on the page, U on the canvas).
  * Inside the box: 1.5 units of padding, then a grid 24 units wide and 16 high; five columns of 4 units with 1 unit between them.
