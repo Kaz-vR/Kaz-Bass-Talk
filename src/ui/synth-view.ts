@@ -64,6 +64,8 @@ export interface PresetSource {
   removeRoll: (id: number, from: 'rolls' | 'user') => void;
   pick: (shelf: string, index: number) => void;
   step: (dir: number) => void;
+  /** Rename a sound on a shelf that allows it (only ▸ Demo, owner's call 17 Dec). */
+  rename?: (shelf: string, index: number, name: string) => void;
 }
 
 const fval = (it: PresetItem, k: string) => Math.max(0, Math.min(1, Number(it.features[k] ?? 0.5)));
@@ -3045,7 +3047,7 @@ export class SynthView {
    * Save asks for a name first (owner's call, 17 Dec): a small window with an empty name field; SAVE
    * stays dark until something is typed. Enter saves, Escape or CANCEL closes it. Resolves the name, or null.
    */
-  askName(from: string): Promise<string | null> {
+  askName(from: string, o: { title?: string; button?: string; value?: string } = {}): Promise<string | null> {
     document.querySelector('.save-dlg-back')?.remove();
     return new Promise((done) => {
       const input = h('input', 'save-dlg-input') as HTMLInputElement;
@@ -3053,10 +3055,11 @@ export class SynthView {
       input.maxLength = 40;
       input.placeholder = 'Name your preset';
       input.spellcheck = false;
-      const ok = h('button', 'save-dlg-btn save-dlg-ok', 'SAVE') as HTMLButtonElement;
+      if (o.value) input.value = o.value;
+      const ok = h('button', 'save-dlg-btn save-dlg-ok', o.button ?? 'SAVE') as HTMLButtonElement;
       const no = h('button', 'save-dlg-btn', 'CANCEL');
       const back = h('div', 'save-dlg-back',
-        h('div', 'save-dlg', h('div', 'save-dlg-title', 'SAVE PRESET'), h('div', 'save-dlg-from', `From ${from}`), input, h('div', 'save-dlg-row', no, ok)));
+        h('div', 'save-dlg', h('div', 'save-dlg-title', o.title ?? 'SAVE PRESET'), h('div', 'save-dlg-from', `From ${from}`), input, h('div', 'save-dlg-row', no, ok)));
       const name = () => input.value.trim();
       const sync = () => { ok.disabled = !name(); };
       const close = (v: string | null) => { back.remove(); done(v); };
@@ -3073,6 +3076,7 @@ export class SynthView {
       sync();
       document.body.append(back);
       input.focus();
+      input.select();
     });
   }
 
@@ -6343,15 +6347,29 @@ export class SynthView {
     }
     const open = h('button', 'pp-btn', 'OPEN IN OSC  →');
     open.onclick = () => this.showTab('OSC');
+    // ▸ Demo's sounds can be renamed (owner's call, 17 Dec): RENAME, or double-click the name
+    const bigName = h('div', 'pp-big-name', it.name);
+    const buttons = h('div', 'pp-buttons', open);
+    if (shelf?.last && src.rename) {
+      const ask = async () => {
+        const name = await this.askName(it.name, { title: 'RENAME PRESET', button: 'RENAME', value: it.name });
+        if (name && name !== it.name) src.rename!(shelf.id, it.index, name);
+      };
+      const ren = h('button', 'pp-btn', 'RENAME');
+      ren.onclick = () => void ask();
+      bigName.title = 'Double-click to rename';
+      bigName.ondblclick = () => void ask();
+      buttons.prepend(ren);
+    }
     right.replaceChildren(
       h('div', 'pp-head', h('span', 'ob-bar'), h('span', 'pp-title', 'PREVIEW')),
       h('div', 'pp-print', cv),
-      h('div', 'pp-big-name', it.name),
+      bigName,
       ...(it.tpl ? [h('span', 'pp-tpl', `${it.tpl} · ${it.tplName}`)] : []),
       h('p', 'pp-text', it.description),
       h('div', 'pp-tags', ...it.tags.slice(0, 4).map((t) => h('span', 'pp-tag', t))),
       bars,
-      h('div', 'pp-buttons', open),
+      buttons,
     );
   }
 

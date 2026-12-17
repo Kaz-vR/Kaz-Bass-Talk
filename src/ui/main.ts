@@ -194,6 +194,7 @@ synth.presets = {
     loadPatch(index);
   },
   step: (dir) => stepPreset(dir),
+  rename: (shelf, index, name) => { if (shelf === DEMO) renameDemo(index, name); },
 };
 synth.onUndo = () => applySnapshot(history.undo(current));
 synth.onRedo = () => applySnapshot(history.redo(current));
@@ -382,6 +383,52 @@ function loadRoll(e: RollEntry): void {
   renderBrowser();
   updateHistory();
 }
+
+/**
+ * ▸ Demo's names (owner's call, 17 Dec: they can be renamed on the page). The file keeps each sound's own name (its key
+ * here); a new name is kept in this browser and online (demo-names/all, owner only, as the saves are) and laid over it.
+ */
+const DEMO_NAMES_KEY = 'lt:demoNames';
+const demoKey = new Map(groups.find((g) => g.id === DEMO)!.items.map((i) => [i, String(library[i].meta.name)]));
+let demoNames: Record<string, string> = {};
+try { demoNames = JSON.parse(localStorage.getItem(DEMO_NAMES_KEY) ?? '{}') as Record<string, string>; } catch { /* no storage */ }
+function applyDemoNames(): void {
+  for (const [i, key] of demoKey) {
+    const name = demoNames[key] || key;
+    library[i].meta.name = name;
+    if (!currentRoll && currentIndex === i && current.meta.name !== name) {
+      current.meta.name = name;
+      showPatchInfo(current);
+    }
+  }
+  shelfCache = null;
+  renderBrowser();
+}
+function renameDemo(index: number, name: string): void {
+  const key = demoKey.get(index);
+  if (!key) return;
+  demoNames = { ...demoNames, [key]: name };
+  try { localStorage.setItem(DEMO_NAMES_KEY, JSON.stringify(demoNames)); } catch { /* no storage */ }
+  applyDemoNames();
+  void (async () => {
+    const db = await onlineDb();
+    try { await db?.doc('demo-names/all').set({ names: JSON.stringify(demoNames), savedAt: Date.now() }); } catch { /* offline: kept in this browser */ }
+  })();
+}
+applyDemoNames();
+// on open: the names set on another device come down (they win over this browser's)
+void (async () => {
+  const db = await onlineDb();
+  if (!db) return;
+  try {
+    const d = await db.doc('demo-names/all').get();
+    const x = d.exists ? (d.data() as { names?: string } | undefined) : undefined;
+    if (!x?.names) return;
+    demoNames = { ...demoNames, ...(JSON.parse(x.names) as Record<string, string>) };
+    try { localStorage.setItem(DEMO_NAMES_KEY, JSON.stringify(demoNames)); } catch { /* no storage */ }
+    applyDemoNames();
+  } catch { /* offline */ }
+})();
 
 /** Save the sound on screen as your own preset: you name it first, then it goes to the top of ★ User (kept in this browser). */
 let naming = false;
