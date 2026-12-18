@@ -1,4 +1,4 @@
-// The RUIN filter box's MOVES (owner's design): eight BELLS settings, two bands each (four in FOUR BANDS), every band
+// The RUIN filter box's MOVES (owner's design): ten BELLS settings, two bands each (four in FOUR BANDS), every band
 // on RANDOM with LINK off so the bands wander on their own paths and cross at random. Full width = range 10 octaves
 // around 632 Hz (the log middle of 20 Hz-20 kHz), full height = 36 dB up down. 80 Hz / 5 kHz and 200 Hz / 2 kHz are
 // mirrors round 632 Hz. One Q (1.5) on every bell; the same kind of idea shares a rate (crossings 0.40, ends 0.30).
@@ -23,6 +23,10 @@ export const FILTER_MOVES: FilterMove[] = [
     bands: [bell(-9), bell(-9)], link: false, clock: 'random', rate: CROSS_RATE },
   { name: 'NOTCHES', idea: 'two notches wandering the whole spectrum: they carve out whatever they pass, and one hollow when they meet',
     bands: [notch(), notch()], link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'BAND', idea: 'one wide band-pass wandering the spectrum (from the owner\'s Band and Notch II)',
+    bands: [{ type: 'band 48', freq: MID, gain: -6, q: 0.4836, range: 6.1 }], link: false, clock: 'random', rate: 0.44 },
+  { name: 'NOTCH', idea: 'one very wide notch wandering the spectrum (from the owner\'s Band and Notch II)',
+    bands: [{ type: 'notch', freq: MID, gain: -6, q: 0.1584, range: 6.7 }], link: false, clock: 'random', rate: 0.475 },
   { name: 'LOW END', idea: 'a low cut wandering the low end and a low shelf going fully up and down',
     bands: [cut('low cut 48', 80, 4), shelf('low shelf', 80)], link: false, clock: 'random', rate: END_RATE },
   { name: 'TOP END', idea: 'a high cut wandering the top and a high shelf going fully up and down',
