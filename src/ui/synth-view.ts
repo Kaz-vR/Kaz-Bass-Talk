@@ -4850,7 +4850,7 @@ export class SynthView {
     this.watch(['grind.on', 'grind.mix'], () => ruinPower.classList.toggle('on', ruinOn()));
     // the four OTTs, back as four knobs (owner's call, 18 Dec: the place dropdown drew too much attention): at the OSC knob size, the place in words under each
     const lgk = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
-    const ottKnobs = [['grind.ott_drives', 'OTT AFTER ALL DRIVES'], ['grind.ott_filters', 'OTT AFTER ALL FILTERS'], ['grind.ott_box', 'OTT AFTER EVERY BOX'], ['grind.ott', 'OTT AT END OF CHAIN']].map(([id, label]) => lgk(id, label, { fmt: pct }));
+    const ottKnobs = [['grind.ott_filters', 'OTT FILTERS'], ['grind.ott_drives', 'OTT DRIVES'], ['grind.ott_box', 'OTT ALL BOXES'], ['grind.ott', 'OTT OUT']].map(([id, label]) => lgk(id, label, { fmt: pct }));
     const lowcut = lgk('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     const mix = lgk('grind.mix', 'Mix', { fmt: pct });
     const out = lgk('grind.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` });
