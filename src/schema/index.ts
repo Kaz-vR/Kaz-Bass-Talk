@@ -124,6 +124,20 @@ function migratePitchEnv(src: Record<string, unknown>): Record<string, unknown> 
 }
 
 /**
+ * RUIN keeps two OTTs: DRIVES and OUT (owner's call, 18 Dec; OTT FILTERS and OTT BOXES, and the short-lived second set, are gone
+ * from the page). An older patch that used OTT FILTERS or OTT BOXES carries the larger of them over to DRIVES, and the rest are
+ * set to 0, so no OTT plays that the page cannot show.
+ */
+function migrateOtts(src: Record<string, unknown>): Record<string, unknown> {
+  const gone = ['grind.ott_filters', 'grind.ott_box', 'grind.ott2', 'grind.ott_drives2', 'grind.ott_filters2', 'grind.ott_box2'];
+  if (!gone.some((k) => Number(src[k]) > 0)) return src;
+  const out = { ...src };
+  out['grind.ott_drives'] = Math.max(Number(src['grind.ott_drives']) || 0, Number(src['grind.ott_filters']) || 0, Number(src['grind.ott_box']) || 0);
+  for (const k of gone) if (k in out || k === 'grind.ott_filters' || k === 'grind.ott_box') out[k] = 0;
+  return out;
+}
+
+/**
  * The filter bands' CROSS direction (frequency and gain on one path) is gone (owner's call, 18 Dec: a band moves left right or
  * up down; two bands do the same job): an old patch's cross band loads as left right.
  */
@@ -416,7 +430,7 @@ function migrateWobOffsets(src: Record<string, unknown>): Record<string, unknown
  */
 export function validatePatch(input: unknown): ValidationResult {
   const issues: ValidationIssue[] = [];
-  const src = migrateCrossDir(migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateRuinEqTypes(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>)))))))))))))))));
+  const src = migrateOtts(migrateCrossDir(migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateRuinEqTypes(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>))))))))))))))))));
   const rawMeta = src.meta && typeof src.meta === 'object' ? (src.meta as PatchMeta) : undefined;
   const meta: PatchMeta = { ...(rawMeta ?? {}), name: typeof rawMeta?.name === 'string' ? rawMeta.name : 'Untitled' };
   if (!rawMeta) issues.push({ param: 'meta', message: 'missing meta' });

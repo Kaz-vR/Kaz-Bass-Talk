@@ -127,7 +127,7 @@ reach. The RUIN chain's worst peaks went from +30 / +41 dBFS to about -2 dBFS wi
 ### OTT FILTERS (owner's call, 27 Nov)
 
 `grind.ott_filters`: as OTT DRIVES, an OTT right after every filter, EQ and phaser box (each box its own; after OTT
-BOXES' when both are up). RUIN's four OTT knobs: OTT DRIVES, OTT FILTERS, OTT BOXES (every box), OTT OUT (after the chain).
+BOXES' when both are up). The page shows only two OTT knobs now (owner's call, 18 Dec): OTT DRIVES and OTT OUT (after the chain). OTT FILTERS, OTT BOXES and the second set stay in the engines but are dormant (old patches are migrated onto OTT DRIVES).
 
 ### Custom LFO shapes (owner's call, 27 Nov)
 

@@ -26,3 +26,21 @@ describe('the cross direction is gone', () => {
     expect(getParam('grind1.bell1_dir')!.options).toEqual(['left right', 'up down']);
   });
 });
+
+describe('the RUIN OTTs are DRIVES and OUT', () => {
+  it('an old patch with OTT FILTERS or OTT BOXES carries the larger onto DRIVES and zeroes the removed ones', async () => {
+    const { validatePatch } = await import('../src/schema');
+    const { patch } = validatePatch({ meta: { name: 'old' }, 'grind.ott_drives': 0.2, 'grind.ott_filters': 0.5, 'grind.ott_box': 0.7, 'grind.ott': 0.4, 'grind.ott2': 0.9 });
+    expect(patch['grind.ott_drives']).toBe(0.7);
+    expect(patch['grind.ott_filters']).toBe(0);
+    expect(patch['grind.ott_box']).toBe(0);
+    expect(patch['grind.ott2']).toBe(0);
+    expect(patch['grind.ott']).toBe(0.4);
+  });
+  it('a patch using only DRIVES and OUT is untouched', async () => {
+    const { validatePatch } = await import('../src/schema');
+    const { patch } = validatePatch({ meta: { name: 'ok' }, 'grind.ott_drives': 0.3, 'grind.ott': 0.6 });
+    expect(patch['grind.ott_drives']).toBe(0.3);
+    expect(patch['grind.ott']).toBe(0.6);
+  });
+});

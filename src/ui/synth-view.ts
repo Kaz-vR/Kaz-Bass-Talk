@@ -4848,9 +4848,9 @@ export class SynthView {
       else this.set('grind.on', !this.get('grind.on'));
     };
     this.watch(['grind.on', 'grind.mix'], () => ruinPower.classList.toggle('on', ruinOn()));
-    // the four OTTs, back as four knobs (owner's call, 18 Dec: the place dropdown drew too much attention): at the OSC knob size, the place in words under each
+    // two OTT knobs (owner's call, 18 Dec: four were too many, and for a neuro chain OTT DRIVES and OTT OUT are the pair that matters), at the OSC knob size
     const lgk = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
-    const ottKnobs = [['grind.ott_filters', 'OTT FILTERS'], ['grind.ott_drives', 'OTT DRIVES'], ['grind.ott_box', 'OTT ALL BOXES'], ['grind.ott', 'OTT OUT']].map(([id, label]) => lgk(id, label, { fmt: pct }));
+    const ottKnobs = [['grind.ott_drives', 'OTT DRIVES'], ['grind.ott', 'OTT OUT']].map(([id, label]) => lgk(id, label, { fmt: pct }));
     const lowcut = lgk('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     const mix = lgk('grind.mix', 'Mix', { fmt: pct });
     const out = lgk('grind.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` });
