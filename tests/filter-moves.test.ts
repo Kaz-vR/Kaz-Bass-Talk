@@ -3,8 +3,8 @@ import { FILTER_MOVES, moveParams } from '../src/ui/filter-moves';
 import { getParam } from '../src/schema';
 
 describe('filter moves', () => {
-  it('has the eleven moves, each with values the schema accepts', () => {
-    expect(FILTER_MOVES.length).toBe(11);
+  it('has the thirteen moves, each with values the schema accepts', () => {
+    expect(FILTER_MOVES.length).toBe(13);
     for (const m of FILTER_MOVES) {
       const p = moveParams(m, 3);
       for (const [k, v] of Object.entries(p)) {

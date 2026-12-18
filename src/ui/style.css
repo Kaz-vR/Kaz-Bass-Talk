@@ -2011,7 +2011,7 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2 .pp-cat-head { font: 500 10px 'LT Inter', Inter, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #a0a0a0; height: 21px; display: flex; align-items: center; padding: 0 4px; }
 
 /* the filter box's MOVES dropdown: the OSC page's dropdown box, sized for the title row */
-.v2 .ob-head .sel.gr-moves { width: 104px; height: 22px; flex: 0 0 auto; }
+.v2 .ob-head .sel.gr-moves { width: 150px; height: 22px; flex: 0 0 auto; }
 .v2 .ob-head .sel.gr-moves .sel-name { line-height: 20px; padding: 0 18px 0 10px; font-size: 10.5px; letter-spacing: 0.1em; }
 .v2 .ob-head .sel.gr-moves::after { top: 6px; right: 9px; }
 
