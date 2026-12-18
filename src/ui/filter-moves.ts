@@ -1,4 +1,4 @@
-// The RUIN filter box's MOVES (owner's design): seven BELLS settings, two bands each (four in FOUR BANDS), every band
+// The RUIN filter box's MOVES (owner's design): eight BELLS settings, two bands each (four in FOUR BANDS), every band
 // on RANDOM with LINK off so the bands wander on their own paths and cross at random. Full width = range 10 octaves
 // around 632 Hz (the log middle of 20 Hz-20 kHz), full height = 36 dB up down. 80 Hz / 5 kHz and 200 Hz / 2 kHz are
 // mirrors round 632 Hz. One Q (1.5) on every bell; the same kind of idea shares a rate (crossings 0.40, ends 0.30).
@@ -10,6 +10,7 @@ export interface FilterMove { name: string; idea: string; bands: MoveBand[]; lin
 
 const MID = 632, FULL = 10, Q = 1.5, CROSS_RATE = 0.4, END_RATE = 0.3;
 const bell = (gain: number): MoveBand => ({ type: 'bell', freq: MID, gain, q: Q, range: FULL });
+const notch = (): MoveBand => ({ type: 'notch', freq: MID, gain: 0, q: Q, range: FULL });
 const cut = (type: string, freq: number, range: number): MoveBand => ({ type, freq, gain: 0, q: 0.71, range });
 const shelf = (type: string, freq: number): MoveBand => ({ type, freq, gain: 0, q: 0.71, range: 0, dir: 'up down', vrange: 36 });
 
@@ -20,6 +21,8 @@ export const FILTER_MOVES: FilterMove[] = [
     bands: [bell(9), bell(9)], link: false, clock: 'random', rate: CROSS_RATE },
   { name: 'STACK DOWN', idea: 'two cuts wandering the whole spectrum: one deep hole when they meet',
     bands: [bell(-9), bell(-9)], link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'NOTCHES', idea: 'two notches wandering the whole spectrum: they carve out whatever they pass, and one hollow when they meet',
+    bands: [notch(), notch()], link: false, clock: 'random', rate: CROSS_RATE },
   { name: 'LOW END', idea: 'a low cut wandering the low end and a low shelf going fully up and down',
     bands: [cut('low cut 48', 80, 4), shelf('low shelf', 80)], link: false, clock: 'random', rate: END_RATE },
   { name: 'TOP END', idea: 'a high cut wandering the top and a high shelf going fully up and down',
