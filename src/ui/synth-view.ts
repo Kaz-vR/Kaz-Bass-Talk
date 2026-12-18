@@ -4890,7 +4890,7 @@ export class SynthView {
       sel.onchange = () => pick(Number(sel.value));
       prev.onclick = () => pick((ottPlace[slot] + 3) % 4);
       next.onclick = () => pick((ottPlace[slot] + 1) % 4);
-      return { row: h('div', 'gr-ott-row', h('div', 'gr-ott-k', ...knobs), prev, box, next), show };
+      return { row: h('div', 'gr-ott-row', h('div', 'gr-ott-k', ...knobs), h('div', 'gr-ott-grp', prev, box, next)), show };
     });
     const ottViews: (() => void)[] = ottRows.map((r) => r.show);
     // a patch (or undo, or ROLL) that sets an OTT the slots don't hold: the first slot whose own place is off takes it
