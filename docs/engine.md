@@ -163,7 +163,7 @@ Every curve has its exact antiderivative (ADAA) and a DC blocker after it. diode
 
 RUIN has two OTTs, both Depth knobs on its strip next to the randomizer. **OTT BOXES** (`grind.ott_box`, default 0): every box in the chain (filter, drive, EQ, phaser) runs its own OTT right after its level, all set by this one knob; it is RUIN's OTT (the same `Ott` class, Xfer-fitted bands and times, no Lo cut split of its own: the chain only sees what is above RUIN's Lo cut), at the chain's oversampled rate, so the next box, the listening taps (solo / bypass / delta) and the meters hear it. **OTT DRIVES** (`grind.ott_drives`, default 0): the same, after the drive boxes only (a second OTT on each drive box, after OTT BOXES' when both are up). **OTT OUT** is `grind.ott`, the post OTT after the chain. Both are LFO targets.
 
-**OTT 2 (owner's call, 18 Dec):** each of the four OTTs has a second one stacked on it (`grind.ott2`, `grind.ott_drives2`, `grind.ott_filters2`, `grind.ott_box2`, default 0), run right after the first at the same place, so the RUIN page's OTT 1 and OTT 2 can both sit at one place (OTT 1 first, then OTT 2). Both engines.
+**OTT 2 (owner's call, 18 Dec):** each of the four OTTs has a second one stacked on it (`grind.ott2`, `grind.ott_drives2`, `grind.ott_filters2`, `grind.ott_box2`, default 0), run right after the first at the same place, so the RUIN page's OTT 1 and OTT 2 can both sit at one place (OTT 1 first, then OTT 2). Both engines. (The page has no knob for them since the four-knob OTT layout came back on 18 Dec; old patches that use them still play.)
 
 ### Pan targets (owner's call, 27 Nov)
 

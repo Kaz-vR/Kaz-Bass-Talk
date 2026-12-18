@@ -4848,68 +4848,12 @@ export class SynthView {
       else this.set('grind.on', !this.get('grind.on'));
     };
     this.watch(['grind.on', 'grind.mix'], () => ruinPower.classList.toggle('on', ruinOn()));
-    // OTT 1 / OTT 2 (owner's design, 18 Dec): two knobs, each with a dropdown (and step arrows) for where it sits. The engine
-    // keeps its four OTT values (drives / filters / every box / end of chain); a slot shows the knob of the place it holds, and
-    // picking another place moves the value there (two slots never hold one place: picking the other's place swaps them).
+    // the four OTTs, back as four knobs (owner's call, 18 Dec: the place dropdown drew too much attention): at the OSC knob size, the place in words under each
     const lgk = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
-    const OTT_PLACES = [
-      ['grind.ott_drives', 'AFTER ALL DRIVES', 'An OTT after every drive box: evens out what each drive makes, between the steps.'],
-      ['grind.ott_filters', 'AFTER ALL FILTERS', 'An OTT after every filter box: holds the level steady while the filters move.'],
-      ['grind.ott_box', 'AFTER EVERY BOX', 'An OTT after every box, drives and filters alike: the densest, most squashed chain.'],
-      ['grind.ott', 'END OF CHAIN', 'One OTT at the very end of the chain, after all the boxes: the final squash.'],
-    ] as const;
+    const ottKnobs = [['grind.ott_drives', 'OTT AFTER ALL DRIVES'], ['grind.ott_filters', 'OTT AFTER ALL FILTERS'], ['grind.ott_box', 'OTT AFTER EVERY BOX'], ['grind.ott', 'OTT AT END OF CHAIN']].map(([id, label]) => lgk(id, label, { fmt: pct }));
     const lowcut = lgk('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     const mix = lgk('grind.mix', 'Mix', { fmt: pct });
     const out = lgk('grind.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` });
-    // slot 1 holds its value in the four plain OTT params, slot 2 in the four "2" params: both slots can sit at the same
-    // place, and then OTT 1 runs first and OTT 2 right after it
-    const slotIds = (slot: number) => OTT_PLACES.map(([id]) => (slot === 0 ? id : id === 'grind.ott' ? 'grind.ott2' : `${id}2`));
-    let ottMoving = false;
-    const ottPlace = [0, 3]; // each slot's place (an index into OTT_PLACES), start: OTT 1 after all drives, OTT 2 at the end
-    const ottRows = [0, 1].map((slot) => {
-      const ids = slotIds(slot);
-      const knobs = ids.map((id) => lgk(id, `OTT ${slot + 1}`, { fmt: pct }));
-      const sel = h('select', 'sel-name') as HTMLSelectElement;
-      OTT_PLACES.forEach(([, name, info], i) => { const o = new Option(name, String(i)); o.dataset.info = `${name}: ${info}`; sel.append(o); });
-      sel.title = 'Where this OTT sits in the chain. Both can sit at the same place: OTT 1 runs first, then OTT 2.';
-      const box = h('div', 'sel gr-ott-sel', sel);
-      const prev = h('button', 'gr-ott-step', '‹'), next = h('button', 'gr-ott-step', '›');
-      const show = () => {
-        knobs.forEach((k, i) => { k.style.display = i === ottPlace[slot] ? '' : 'none'; });
-        sel.value = String(ottPlace[slot]);
-      };
-      const pick = (to: number) => {
-        const from = ottPlace[slot];
-        if (to === from) return;
-        const v = this.num(ids[from]);
-        ottPlace[slot] = to;
-        ottMoving = true; // (the place is settled first: the watch below must not re-assign while the value moves)
-        try {
-          this.set(ids[from], 0);
-          this.set(ids[to], v);
-        } finally {
-          ottMoving = false;
-        }
-        ottViews.forEach((f) => f());
-      };
-      sel.onchange = () => pick(Number(sel.value));
-      prev.onclick = () => pick((ottPlace[slot] + 3) % 4);
-      next.onclick = () => pick((ottPlace[slot] + 1) % 4);
-      return { row: h('div', 'gr-ott-row', h('div', 'gr-ott-k', ...knobs), h('div', 'gr-ott-grp', prev, box, next)), show };
-    });
-    const ottViews: (() => void)[] = ottRows.map((r) => r.show);
-    // a patch (or undo, or ROLL) that sets an OTT the slot doesn't show: the slot moves to the place that is on
-    this.watch([0, 1].flatMap((sl) => slotIds(sl)), () => {
-      if (ottMoving) return;
-      [0, 1].forEach((sl) => {
-        const ids = slotIds(sl);
-        if (this.num(ids[ottPlace[sl]]) > 0) return;
-        const i = ids.findIndex((id) => this.num(id) > 0);
-        if (i >= 0) ottPlace[sl] = i;
-      });
-      ottViews.forEach((f) => f());
-    });
-    ottViews.forEach((f) => f());
     const lamps = h('span', 'gr-lamps gr-lamps-row', this.toggle('grind.key', 'KEY', 'small'), this.toggle('grind.noise_thru', 'NOISE THRU', 'small'));
     // CHAINS (owner's call: preset chains live in the strip): one of the recipes, exactly as it is (ROLL nudges them)
     const chains = h('select', 'gr-chains') as HTMLSelectElement;
@@ -4932,7 +4876,7 @@ export class SynthView {
     strip.append(h('div', 'ob-head', ruinPower, h('span', 'c-title', 'RUIN'), h('div', 'sel gr-chains-sel', chains), this.ruinLockButton()),
       h('div', 'gr-m-body', h('div', 'gr-m-row', roll), h('div', 'gr-m-row', count), h('div', 'gr-m-row', h('span', 'gr-sub', 'WEIRD'), weird), h('div', 'gr-m-row', recipeName)));
     const right = h('div', 'c ob gr-master gr-right',
-      h('div', 'gr-ott2', ...ottRows.map((r) => r.row)), lamps,
+      h('div', 'gr-ott4', ...ottKnobs), lamps,
       h('div', 'gr-r-row3', lowcut, out, mix));
 
     // ---- the chain: eight boxes in free order (owner's call); each holds one of the four filters or drives, or nothing

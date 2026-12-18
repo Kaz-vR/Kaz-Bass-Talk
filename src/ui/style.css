@@ -2018,16 +2018,6 @@ html.in-plugin .v2 .zoom { display: none; }
 /* OTT 1 / OTT 2 and the bottom row (owner's layout rules, 18 Dec, the OSC page's: sizes in units, 1u between neighbours, the box's own
    padding (1.25u, tab-look.ts) all round, the knob and its dropdown centred on the x axis, the three knobs centred on the x axis) */
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right { justify-content: flex-start !important; align-items: center !important; gap: var(--u) !important; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott2 { display: flex; flex-direction: column; gap: var(--u); align-items: center; width: auto; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-row { display: flex; align-items: center; justify-content: center; gap: var(--u); }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-k { display: flex; justify-content: center; flex: none; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-k .k, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 .k { width: calc(var(--u) * 4) !important; margin: 0 !important; align-items: center; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-grp { display: flex; align-items: center; gap: 0; width: calc(var(--u) * 16); height: calc(var(--u) * 2); flex: none; background: #1b1b1d; border-radius: 3px; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-sel { flex: 1; min-width: 0; height: calc(var(--u) * 2) !important; background: none !important; border: 0 !important; border-radius: 0 !important; display: flex; align-items: center; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-sel::after { display: none !important; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-sel select.sel-name { width: 100%; padding: 0 !important; text-align: center; text-align-last: center; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-step { width: calc(var(--u) * 2); height: calc(var(--u) * 2); flex: none; padding: 0; background: none; border: 0; color: #666; border-radius: 0; cursor: pointer; font-size: calc(14px / var(--k)); line-height: 1; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott-step:hover { color: #fff; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-lamps-row { margin: auto 0; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 { display: flex; justify-content: center; gap: var(--u); width: auto; padding: 0; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .k .k-label { margin-left: calc(var(--u) * -1); margin-right: calc(var(--u) * -1); text-align: center; }
@@ -2035,3 +2025,10 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .k canvas.knob { width: calc(var(--u) * 4) !important; height: calc(var(--u) * 4) !important; }
 /* the last label as far from the box's bottom edge as on the OSC boxes (measured: 0.27u less than the box's padding leaves) */
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 { margin-bottom: calc(var(--u) * -0.27); }
+
+
+/* the four OTT knobs (owner's call, 18 Dec): a 2 x 2 grid of OSC-size knobs, the place in words under each */
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott4 { display: grid; grid-template-columns: repeat(2, calc(var(--u) * 11)); gap: var(--u); justify-items: center; align-items: start; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott4 .k { width: calc(var(--u) * 11) !important; margin: 0 !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott4 .k .k-label, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 .k .k-label { white-space: normal; margin: 0; text-align: center; line-height: 1.35; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 .k { width: calc(var(--u) * 4) !important; margin: 0 !important; }
