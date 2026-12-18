@@ -4981,6 +4981,8 @@ export class SynthView {
       }
     };
     // put the first free filter, drive or EQ into an empty box, switched on
+    // each filter box's MOVES menu shows the move it holds (set when the box is built, used when a filter is added)
+    const showMove: Record<number, (name: string) => void> = {};
     const addPart = (s: number, kind: (typeof KINDS)[number]) => {
       const k = ALL_K.find((j) => kindOf(j) === kind && slotOf(j) < 0);
       if (k === undefined) return;
@@ -4988,7 +4990,13 @@ export class SynthView {
       this.set(SLOT_IDS[s], PART_VALUE[k]);
       this.set(`grind${n}.${kind}_on`, true);
       // a new filter lands on BELLS, the main one (owner's call)
-      if (kind === 'filter') this.set(`grind${n}.filter`, 'bells');
+      // and with its first move loaded: 1 PEAK 1 DIP (owner's call, 18 Dec)
+      if (kind === 'filter') {
+        this.set(`grind${n}.filter`, 'bells');
+        const first = FILTER_MOVES.find((m) => m.name === '1 PEAK 1 DIP')!;
+        for (const [id, v] of Object.entries(moveParams(first, n))) this.set(id, v);
+        showMove[n]?.(first.name);
+      }
       // a new drive works on its type's column range (owner's call)
       if (kind === 'drive') this.snapDriveBand(String(this.get(`grind${n}.drive_type`)), [`grind${n}.drive_freq`, `grind${n}.drive_width`]);
       this.set(`grind${n}.on`, true);
@@ -5039,7 +5047,7 @@ export class SynthView {
       if (kindOf(k) === 'filter') {
         // a filter is the four bands (owner's call: no type menu); an old preset's filter shows its type
         const lab = h('span', 'gr-node-eq');
-        this.watch([tid], () => { const t = String(this.get(tid)); lab.textContent = t === 'bells' ? '4 BANDS' : t.toUpperCase(); });
+        this.watch([tid, `grind${n}.bell_count`], () => { const t = String(this.get(tid)), bn = this.num(`grind${n}.bell_count`); lab.textContent = t === 'bells' ? `${bn} ${bn === 1 ? 'BAND' : 'BANDS'}` : t.toUpperCase(); });
         node.append(head, h('div', 'gr-node-cv-wrap', cv), h('div', 'gr-node-foot', lab));
       } else if (!isEq(k) && !isPh(k)) {
         const sel = isDrive(k) ? this.driveTypeSelector(tid, [`grind${n}.drive_freq`, `grind${n}.drive_width`]) : this.selector(tid);
@@ -5283,6 +5291,7 @@ export class SynthView {
         moves.append(og);
       }
       const movesBox = h('div', 'sel gr-moves', moves);
+      showMove[n] = (name) => { moves.value = name; };
       movesBox.title = 'Load one of the filter moves into this box (two bands on RANDOM that cross each other, or the low / high ends).';
       // the box shows the move it holds (owner's call: the menu's text follows the pick) until a band or the clock is changed by hand
       let applyingMove = false;
