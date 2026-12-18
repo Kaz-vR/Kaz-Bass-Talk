@@ -345,6 +345,9 @@ class Stage {
    * (owner's calls, 27 Nov; grind.ott_drives / grind.ott_filters), by box kind.
    */
   readonly ottX = [new Ott(), new Ott(), new Ott(), new Ott()];
+  /** OTT 2 stacked on the same places (grind.ott_box2 / ott_drives2 / ott_filters2): each runs right after OTT 1's. */
+  readonly otts2 = [new Ott(), new Ott(), new Ott(), new Ott()];
+  readonly ottX2 = [new Ott(), new Ott(), new Ott(), new Ott()];
   on = false;
   ftype = GF_NOTCH;
   // (-1: no type yet, so the first control sets the type up, its antiderivative included)
@@ -939,6 +942,8 @@ export class Grind {
       s.on = cur[gp.on] > 0.5;
       for (let q = 0; q < 4; q++) s.otts[q].set(s.on ? cur[P.grindOttBox] : 0, 0, fsOs);
       for (let q = 0; q < 4; q++) s.ottX[q].set(s.on ? cur[q === 1 ? P.grindOttDrives : P.grindOttFilters] : 0, 0, fsOs);
+      for (let q = 0; q < 4; q++) s.otts2[q].set(s.on ? cur[P.grindOttBox2] : 0, 0, fsOs);
+      for (let q = 0; q < 4; q++) s.ottX2[q].set(s.on ? cur[q === 1 ? P.grindOttDrives2 : P.grindOttFilters2] : 0, 0, fsOs);
       if (!s.on) {
         s.fcNow = -1;
         continue;
@@ -1293,6 +1298,18 @@ export class Grind {
             ox.process(l, r);
             l = ox.l;
             r = ox.r;
+          }
+          const ot2 = s.otts2[kind];
+          if (ot2.on) {
+            ot2.process(l, r);
+            l = ot2.l;
+            r = ot2.r;
+          }
+          const ox2 = s.ottX2[kind];
+          if (ox2.on) {
+            ox2.process(l, r);
+            l = ox2.l;
+            r = ox2.r;
           }
           if (at === kAt && mode >= 1) {
             if (mode === 3) {

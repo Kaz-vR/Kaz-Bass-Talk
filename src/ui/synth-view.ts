@@ -4858,13 +4858,17 @@ export class SynthView {
     const lowcut = lgk('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
     const mix = lgk('grind.mix', 'Mix', { fmt: pct });
     const out = lgk('grind.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` });
+    // slot 1 holds its value in the four plain OTT params, slot 2 in the four "2" params: both slots can sit at the same
+    // place, and then OTT 1 runs first and OTT 2 right after it
+    const slotIds = (slot: number) => OTT_PLACES.map(([id]) => (slot === 0 ? id : id === 'grind.ott' ? 'grind.ott2' : `${id}2`));
     let ottMoving = false;
     const ottPlace = [0, 3]; // each slot's place (an index into OTT_PLACES), start: OTT 1 after all drives, OTT 2 at the end
     const ottRows = [0, 1].map((slot) => {
-      const knobs = OTT_PLACES.map(([id]) => lgk(id, `OTT ${slot + 1}`, { fmt: pct }));
+      const ids = slotIds(slot);
+      const knobs = ids.map((id) => lgk(id, `OTT ${slot + 1}`, { fmt: pct }));
       const sel = h('select', 'sel-name') as HTMLSelectElement;
       OTT_PLACES.forEach(([, name, info], i) => { const o = new Option(name, String(i)); o.dataset.info = `${name}: ${info}`; sel.append(o); });
-      sel.title = 'Where this OTT sits in the chain.';
+      sel.title = 'Where this OTT sits in the chain. Both can sit at the same place: OTT 1 runs first, then OTT 2.';
       const box = h('div', 'sel gr-ott-sel', sel);
       const prev = h('button', 'gr-ott-step', '‹'), next = h('button', 'gr-ott-step', '›');
       const show = () => {
@@ -4874,14 +4878,12 @@ export class SynthView {
       const pick = (to: number) => {
         const from = ottPlace[slot];
         if (to === from) return;
-        const a = this.num(OTT_PLACES[from][0]), b = this.num(OTT_PLACES[to][0]);
-        const other = 1 - slot;
-        if (ottPlace[other] === to) ottPlace[other] = from;
+        const v = this.num(ids[from]);
         ottPlace[slot] = to;
-        ottMoving = true; // (the places are settled first: the watch below must not re-assign while the two values trade)
+        ottMoving = true; // (the place is settled first: the watch below must not re-assign while the value moves)
         try {
-          this.set(OTT_PLACES[from][0], b);
-          this.set(OTT_PLACES[to][0], a);
+          this.set(ids[from], 0);
+          this.set(ids[to], v);
         } finally {
           ottMoving = false;
         }
@@ -4893,17 +4895,18 @@ export class SynthView {
       return { row: h('div', 'gr-ott-row', h('div', 'gr-ott-k', ...knobs), h('div', 'gr-ott-grp', prev, box, next)), show };
     });
     const ottViews: (() => void)[] = ottRows.map((r) => r.show);
-    // a patch (or undo, or ROLL) that sets an OTT the slots don't hold: the first slot whose own place is off takes it
-    this.watch(OTT_PLACES.map(([id]) => id), () => {
+    // a patch (or undo, or ROLL) that sets an OTT the slot doesn't show: the slot moves to the place that is on
+    this.watch([0, 1].flatMap((sl) => slotIds(sl)), () => {
       if (ottMoving) return;
-      const held = new Set(ottPlace);
-      OTT_PLACES.forEach(([id], i) => {
-        if (this.num(id) <= 0 || held.has(i)) return;
-        const free = [0, 1].find((sl) => this.num(OTT_PLACES[ottPlace[sl]][0]) <= 0);
-        if (free !== undefined) { held.delete(ottPlace[free]); ottPlace[free] = i; held.add(i); }
+      [0, 1].forEach((sl) => {
+        const ids = slotIds(sl);
+        if (this.num(ids[ottPlace[sl]]) > 0) return;
+        const i = ids.findIndex((id) => this.num(id) > 0);
+        if (i >= 0) ottPlace[sl] = i;
       });
       ottViews.forEach((f) => f());
     });
+    ottViews.forEach((f) => f());
     const lamps = h('span', 'gr-lamps gr-lamps-row', this.toggle('grind.key', 'KEY', 'small'), this.toggle('grind.noise_thru', 'NOISE THRU', 'small'));
     // CHAINS (owner's call: preset chains live in the strip): one of the recipes, exactly as it is (ROLL nudges them)
     const chains = h('select', 'gr-chains') as HTMLSelectElement;

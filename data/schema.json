@@ -8489,6 +8489,54 @@
       "describes": "OTT BOXES: an OTT right after every box in the chain (each box its own, this one knob sets them all), so each stage's grit is pulled up before the next one hits it. 0 = off."
     },
     {
+      "id": "grind.ott2",
+      "label": "Grind OTT 2 (end of chain)",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "curve": "linear",
+      "unit": "",
+      "group": "grind",
+      "describes": "The second OTT stacked on OTT 1: when both sit at END OF CHAIN, the sound goes through OTT 1 first, then this one. 0 = off."
+    },
+    {
+      "id": "grind.ott_drives2",
+      "label": "Grind OTT 2 drives",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "curve": "linear",
+      "unit": "",
+      "group": "grind",
+      "describes": "The second OTT stacked on OTT 1 at AFTER ALL DRIVES: after each drive box, after OTT 1 there. 0 = off."
+    },
+    {
+      "id": "grind.ott_filters2",
+      "label": "Grind OTT 2 filters",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "curve": "linear",
+      "unit": "",
+      "group": "grind",
+      "describes": "The second OTT stacked on OTT 1 at AFTER ALL FILTERS: after each filter, EQ and phaser box, after OTT 1 there. 0 = off."
+    },
+    {
+      "id": "grind.ott_box2",
+      "label": "Grind OTT 2 boxes",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "curve": "linear",
+      "unit": "",
+      "group": "grind",
+      "describes": "The second OTT stacked on OTT 1 at AFTER EVERY BOX: after every box, after OTT 1 there. 0 = off."
+    },
+    {
       "id": "grind.output",
       "label": "RUIN output",
       "type": "float",

@@ -43,7 +43,7 @@ class Synth {
   std::array<double, 8> liveGrind{}, liveGrindRes{}, livePhaser{};
 
   explicit Synth(double fs)
-      : sampleRate(fs), rng(0x1234567), wobs{WobUnit(0x60bb1e), WobUnit(0x60bb1e + 0x9e37), WobUnit(0x60bb1e + 2 * 0x9e37), WobUnit(0x60bb1e + 3 * 0x9e37)}, texGrindRng(0x6a1d), bus(fs, texGrindRng), ott(),
+      : sampleRate(fs), rng(0x1234567), wobs{WobUnit(0x60bb1e), WobUnit(0x60bb1e + 0x9e37), WobUnit(0x60bb1e + 2 * 0x9e37), WobUnit(0x60bb1e + 3 * 0x9e37)}, texGrindRng(0x6a1d), bus(fs, texGrindRng), ott(), ott2(),
         chorus(fs), hyper(fs), shifter(fs), reverb(fs), verbOct(fs) {
     smoothCoef = 1 - std::exp(-CONTROL_BLOCK / ((SMOOTH_MS / 1000) * fs));
     duckStep = 1 / ((DUCK_MS / 1000) * fs);
@@ -415,6 +415,11 @@ class Synth {
         ott.process(l, r);
         l = ott.l;
         r = ott.r;
+      }
+      if (ott2.on()) {
+        ott2.process(l, r);
+        l = ott2.l;
+        r = ott2.r;
       }
       taps[11][(size_t)tp] = (float)(0.5 * (l + r));
       if (!direct && texThru) {  // NOISE THRU: after RUIN's OTT, still into the effects
@@ -907,6 +912,7 @@ class Synth {
     texThru = cur[P.grindNoiseThru] > 0.5;
     bus.control(cur.data(), lead->dst.data(), beatPos, tempo / 60, (lead->pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12, fs, CONTROL_BLOCK, rng);
     ott.set(cur[P.grindOn] > 0.5 ? cur[P.grindOtt] * cur[P.grindMix] : 0, cur[P.grindLowcut], fs);
+    ott2.set(cur[P.grindOn] > 0.5 ? cur[P.grindOtt2] * cur[P.grindMix] : 0, cur[P.grindLowcut], fs);
 
     beatPos += (tempo / 60) * ((double)CONTROL_BLOCK / fs);
     songBeat += (tempo / 60) * ((double)CONTROL_BLOCK / fs);
@@ -1042,7 +1048,7 @@ class Synth {
   std::array<double, 32> subWait{};
   int subWaitPos = 0;
   bool texThru = false;
-  Ott ott;
+  Ott ott, ott2;
 
   // Texture bed.
   bool texDirect = false;

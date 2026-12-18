@@ -6,7 +6,7 @@ struct ParamSpec {
   const char* id; const char* label; PType type; double min, max, def; int curve; double exponent;
   const char* unit; const char* group; const char* options; const char* describes;
 };
-constexpr int PARAM_COUNT = 1407;
+constexpr int PARAM_COUNT = 1411;
 inline const ParamSpec PARAMS[PARAM_COUNT] = {
   { "voice.polyphony", "Polyphony", PType::Int, 1, 8, 1, 0, 3, "voices", "voice", "", "1 = monophonic (legato and glide work, the bass default). 2-8 = that many notes at once, for pads, keys and chords; the oldest note is taken over when more are played." },
   { "voice.legato", "Legato", PType::Bool, 0, 1, 0, 0, 3, "", "voice", "", "On: overlapping notes slide without retriggering the envelopes (303-style). Off: every note retriggers." },
@@ -284,6 +284,10 @@ inline const ParamSpec PARAMS[PARAM_COUNT] = {
   { "grind.ott_drives", "Grind OTT drives", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "OTT DRIVES: an OTT right after every drive box only (each its own, this one knob sets them all; after OTT BOXES' when both are up), so each drive's grit is pulled up before the next box. 0 = off." },
   { "grind.ott_filters", "Grind OTT filters", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "OTT FILTERS: an OTT right after every filter, EQ and phaser box only (each its own, this one knob sets them all; after OTT BOXES' when both are up). 0 = off." },
   { "grind.ott_box", "Grind OTT boxes", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "OTT BOXES: an OTT right after every box in the chain (each box its own, this one knob sets them all), so each stage's grit is pulled up before the next one hits it. 0 = off." },
+  { "grind.ott2", "Grind OTT 2 (end of chain)", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "The second OTT stacked on OTT 1: when both sit at END OF CHAIN, the sound goes through OTT 1 first, then this one. 0 = off." },
+  { "grind.ott_drives2", "Grind OTT 2 drives", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "The second OTT stacked on OTT 1 at AFTER ALL DRIVES: after each drive box, after OTT 1 there. 0 = off." },
+  { "grind.ott_filters2", "Grind OTT 2 filters", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "The second OTT stacked on OTT 1 at AFTER ALL FILTERS: after each filter, EQ and phaser box, after OTT 1 there. 0 = off." },
+  { "grind.ott_box2", "Grind OTT 2 boxes", PType::Float, 0, 1, 0, 0, 3, "", "grind", "", "The second OTT stacked on OTT 1 at AFTER EVERY BOX: after every box, after OTT 1 there. 0 = off." },
   { "grind.output", "RUIN output", PType::Float, -24, 12, 0, 0, 3, "dB", "grind", "", "RUIN's output level after the whole chain. The stages are pushed hot (more Drive is louder and denser, and hits the next stage harder); turn this down to bring the level back." },
   { "grind.slot1", "Ruin box 1", PType::Enum, 0, 32, 0, 0, 3, "", "grind", "empty|filter 1|filter 2|filter 3|filter 4|filter 5|filter 6|filter 7|filter 8|drive 1|drive 2|drive 3|drive 4|drive 5|drive 6|drive 7|drive 8|eq 1|eq 2|eq 3|eq 4|eq 5|eq 6|eq 7|eq 8|phaser 1|phaser 2|phaser 3|phaser 4|phaser 5|phaser 6|phaser 7|phaser 8", "What the RUIN chain's box 1 holds, in order left to right: a filter, a drive, an EQ, a phaser, or nothing." },
   { "grind.slot2", "Ruin box 2", PType::Enum, 0, 32, 0, 0, 3, "", "grind", "empty|filter 1|filter 2|filter 3|filter 4|filter 5|filter 6|filter 7|filter 8|drive 1|drive 2|drive 3|drive 4|drive 5|drive 6|drive 7|drive 8|eq 1|eq 2|eq 3|eq 4|eq 5|eq 6|eq 7|eq 8|phaser 1|phaser 2|phaser 3|phaser 4|phaser 5|phaser 6|phaser 7|phaser 8", "What the RUIN chain's box 2 holds, in order left to right: a filter, a drive, an EQ, a phaser, or nothing." },

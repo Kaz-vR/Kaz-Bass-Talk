@@ -344,7 +344,8 @@ struct EqBands {
 
 struct GrindStage {
   Ott otts[4];
-  Ott ottX[4];  // each box's second OTT by kind: OTT DRIVES on the drive, OTT FILTERS on filter / EQ / phaser  // OTT TYPE 1: each box's own, all set by grind.ott_box (as grind.ts)
+  Ott ottX[4];
+  Ott otts2[4], ottX2[4];  // OTT 2 stacked on the same places, right after OTT 1's (grind.ts)  // each box's second OTT by kind: OTT DRIVES on the drive, OTT FILTERS on filter / EQ / phaser  // OTT TYPE 1: each box's own, all set by grind.ott_box (as grind.ts)
   bool on = false;
   int ftype = GF_NOTCH, dtype = -1;  // (-1: the first control sets the type up, as grind.ts)
   double phase = 0, wFrom = 0, wTo = 0, wPos = 0, spd = 1, depth = 1, fLvT = 1, fLv = 1, dLvT = 1, dLv = 1;
@@ -805,6 +806,8 @@ class Grind {
       s.on = cur[gp.on] > 0.5;
       for (int q = 0; q < 4; q++) s.otts[q].set(s.on ? cur[P.grindOttBox] : 0, 0, fsOs);
       for (int q = 0; q < 4; q++) s.ottX[q].set(s.on ? cur[q == 1 ? P.grindOttDrives : P.grindOttFilters] : 0, 0, fsOs);
+      for (int q = 0; q < 4; q++) s.otts2[q].set(s.on ? cur[P.grindOttBox2] : 0, 0, fsOs);
+      for (int q = 0; q < 4; q++) s.ottX2[q].set(s.on ? cur[q == 1 ? P.grindOttDrives2 : P.grindOttFilters2] : 0, 0, fsOs);
       if (!s.on) {
         s.fcNow = -1;
         continue;
@@ -1097,6 +1100,18 @@ class Grind {
         ox.process(L, R);
         L = ox.l;
         R = ox.r;
+      }
+      Ott& ot2 = s.otts2[kind];
+      if (ot2.on()) {
+        ot2.process(L, R);
+        L = ot2.l;
+        R = ot2.r;
+      }
+      Ott& ox2 = s.ottX2[kind];
+      if (ox2.on()) {
+        ox2.process(L, R);
+        L = ox2.l;
+        R = ox2.r;
       }
       }
 

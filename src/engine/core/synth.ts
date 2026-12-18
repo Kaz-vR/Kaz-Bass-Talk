@@ -166,6 +166,7 @@ export class Synth {
   private subWaitPos = 0;
   /** GRIND's OTT, after the amp envelopes (on the voices and the noise bed, before the effects). */
   private readonly ott = new Ott();
+  private readonly ott2 = new Ott();
   /**
    * The RUIN page's taps (display only, nothing on the audio thread reads them): the signal (L + R) / 2 at
    * 0 the chain's input, 1-2 the input again (where SAT and PRE OTT were), 3-10 after boxes 1-8,
@@ -906,6 +907,7 @@ export class Synth {
     this.bus.control(cur, lead.dst, this.beatPos, this.tempo / 60, (lead.pitch + 12 * cur[P.octave] - K.KEYTRACK_CENTER) / 12, fs, BLOCK, this.rng);
     // RUIN's OTT is part of the chain: its Mix scales it too, so Mix 0 is the chain switched off
     this.ott.set(cur[P.grindOn] > 0.5 ? cur[P.grindOtt] * cur[P.grindMix] : 0, cur[P.grindLowcut], fs);
+    this.ott2.set(cur[P.grindOn] > 0.5 ? cur[P.grindOtt2] * cur[P.grindMix] : 0, cur[P.grindLowcut], fs);
 
     // The bar clock.
     this.beatPos += (this.tempo / 60) * (BLOCK / fs);
@@ -1119,11 +1121,18 @@ export class Synth {
       }
       // RUIN's OTT; while a stage is soloed or its delta heard (S / Δ on the RUIN page) it stays out
       const lm = this.listenMode, la = this.listenAt;
-      if (this.ott.on && !(lm === 2 && la === 11) && !((lm === 1 || lm === 3) && la < 11 && la > 0)) {
+      if ((this.ott.on || this.ott2.on) && !(lm === 2 && la === 11) && !((lm === 1 || lm === 3) && la < 11 && la > 0)) {
         const il = l, ir = r;
-        this.ott.process(l, r);
-        l = this.ott.l;
-        r = this.ott.r;
+        if (this.ott.on) {
+          this.ott.process(l, r);
+          l = this.ott.l;
+          r = this.ott.r;
+        }
+        if (this.ott2.on) {
+          this.ott2.process(l, r);
+          l = this.ott2.l;
+          r = this.ott2.r;
+        }
         if (lm === 3 && la === 11) {
           l -= il;
           r -= ir;
