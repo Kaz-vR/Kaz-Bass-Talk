@@ -5219,11 +5219,23 @@ export class SynthView {
       arch.value = this.grindArch[n - 1];
       arch.onchange = () => { this.grindArch[n - 1] = arch.value as BellArchetype; };
       arch.title = 'What the dice rolls: ANY picks one each time (the yoi sweep and the talker most often).';
-      // MOVES: the classic neuro filter moves, hand-made (filter-moves.ts); picking one loads it into this box
-      const moves = h('select', 'sel-name gr-arch') as HTMLSelectElement;
+      // MOVES: the owner's seven filter moves (filter-moves.ts); picking one loads it into this box. Built like the OSC page's
+      // dropdowns: the .sel box with its chevron, the dark menu in columns with a heading each, an info line under it.
+      const moves = h('select', 'sel-name') as HTMLSelectElement;
       moves.append(new Option('MOVES', ''));
-      for (const m of FILTER_MOVES) { const o = new Option(m.name, m.name); o.title = m.idea; moves.append(o); }
-      moves.title = 'Load a classic neuro-bass filter move into this box (yoi, bloom, pluck, vowel, notch sweep, comb, jumpy).';
+      for (const [title, names] of [['CROSSINGS', ['CANCEL', 'STACK UP', 'STACK DOWN', 'FOUR BANDS']], ['ENDS', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
+        const og = document.createElement('optgroup');
+        og.label = title;
+        for (const nm of names) {
+          const m = FILTER_MOVES.find((x) => x.name === nm)!;
+          const o = new Option(m.name, m.name);
+          o.dataset.info = `${m.name}: ${m.idea}`;
+          og.append(o);
+        }
+        moves.append(og);
+      }
+      const movesBox = h('div', 'sel gr-moves', moves);
+      movesBox.title = 'Load one of the seven filter moves into this box (two bands on RANDOM that cross each other, or the low / high ends).';
       moves.onchange = () => {
         const m = FILTER_MOVES.find((x) => x.name === moves.value);
         moves.value = '';
@@ -5279,7 +5291,7 @@ export class SynthView {
       this.watch([`${pre}.clock`], () => clocks.forEach((b, j) => b.classList.toggle('on', ['hz', 'sync', 'random'][j] === this.get(`${pre}.clock`))));
       sync.title = getParam(`${pre}.clock`)!.describes;
       const fk = n - 1, dk = 8 + n - 1, ek = 16 + n - 1;
-      const fhead = h('div', 'ob-head gr-row-head', partPower(fk), h('span', 'c-title', `FILTER ${n}`), h('span', 'gr-icons', moves, arch, wBox, link, dice, lock));
+      const fhead = h('div', 'ob-head gr-row-head', partPower(fk), h('span', 'c-title', `FILTER ${n}`), h('span', 'gr-icons', movesBox, arch, wBox, link, dice, lock));
       // Freq and H Range are the ball on the graph (owner's call): only Res, Depth and Rate are dials
       // BELLS (owner's call): Width and Depth make way for the selected bell's Freq / Gain / Q, as Ableton's EQ
       const wd = h('span', 'eq-set', md(`${pre}.width`, 'Width', { fmt: pct }), md(`${pre}.depth`, 'Depth', { fmt: pct }));
