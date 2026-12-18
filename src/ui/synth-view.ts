@@ -5271,7 +5271,7 @@ export class SynthView {
       // dropdowns: the .sel box with its chevron, the dark menu in columns with a heading each, an info line under it.
       const moves = h('select', 'sel-name') as HTMLSelectElement;
       moves.append(new Option('MOVES', ''));
-      for (const [title, names] of [['CROSSINGS', ['CANCEL', 'STACK UP', 'STACK DOWN', 'NOTCHES', 'BANDS', 'FOUR BANDS']], ['ONE BAND', ['BAND', 'NOTCH', 'HYPER BAND', 'HYPER NOTCH']], ['ENDS', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
+      for (const [title, names] of [['ONE BAND', ['1 BAND', '1 NOTCH', '1 HYPER BAND', '1 HYPER NOTCH']], ['CROSSING BANDS', ['PEAK AND DIP', '2 PEAKS 2 DIPS', '2 PEAKS', '2 DIPS', '2 NOTCHES', '2 BANDS']], ['EDGES', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
         const og = document.createElement('optgroup');
         og.label = title;
         for (const nm of names) {
@@ -5283,7 +5283,7 @@ export class SynthView {
         moves.append(og);
       }
       const movesBox = h('div', 'sel gr-moves', moves);
-      movesBox.title = 'Load one of the seven filter moves into this box (two bands on RANDOM that cross each other, or the low / high ends).';
+      movesBox.title = 'Load one of the filter moves into this box (two bands on RANDOM that cross each other, or the low / high ends).';
       // the box shows the move it holds (owner's call: the menu's text follows the pick) until a band or the clock is changed by hand
       let applyingMove = false;
       moves.onchange = () => {
