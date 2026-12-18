@@ -10,7 +10,7 @@
 // parameters, LFOs and drift sources and the FX chain.
 // Pure TypeScript, allocation-free after construction.
 
-import { AUX_SLOT, Biquad, BP_LOGK, clamp, Clipper, Envelope, FILTER_SAT_V, LAD_LP, LAD_LP18, Ladder, LP12_LOGK, NOTCH_K, OSC_SLOT, resCurve, Rng, SlotFilter, Svf, TWO_PI } from './dsp';
+import { AUX_SLOT, Biquad, loCutFade, SLOT_HP, BP_LOGK, clamp, Clipper, Envelope, FILTER_SAT_V, LAD_LP, LAD_LP18, Ladder, LP12_LOGK, NOTCH_K, OSC_SLOT, resCurve, Rng, SlotFilter, Svf, TWO_PI } from './dsp';
 import { Downsampler2x, OVERSAMPLE_LATENCY, Upsampler2x } from './oversample';
 import * as K from './params';
 import { Comb, KarplusString, Texture } from './voicefx';
@@ -738,6 +738,8 @@ export class Voice {
         let hz = cur[P.texFCut];
         if (cur[P.texFKey] > 0.5) hz *= Math.pow(2, (this.pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12);
         this.texF.set(kind, p24, hz, fs);
+        // its Lo cut turned fully right takes the bed away completely (owner's call, 18 Dec)
+        if (kind === SLOT_HP) this.texGain *= loCutFade(cur[P.texFCut]);
       }
       this.texSep = cur[P.texDirect] > 0.5 || cur[P.grindNoiseThru] > 0.5;
       this.texRouteN = cur[P.routeN] > 0.5 && !this.texSep;

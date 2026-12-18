@@ -278,7 +278,7 @@ export const P = {
   /** The FX page's OTT (its own, after the phaser; GRIND has another). */
   ottOn: ix('ott.on'), ottDepth: ix('ott.depth'), ottLowcut: ix('ott.lowcut'),
   /** Each modulation / space effect's own low cut: it only works above it. */
-  fxLowcut: ['chorus', 'flanger', 'phaser', 'reverb'].map((f) => ix(`${f}.lowcut`)),
+  chorusLowcut: ix('chorus.lowcut'), reverbLowcut: ix('reverb.lowcut'), hyperLowcut: ix('hyper.lowcut'),
   /** The EQ's four bands (low shelf / high-pass, two bells / notches, high shelf / low-pass) and its gain scale. */
   eq: [1, 2, 3, 4].map((n) => ({ type: ix(`eq.b${n}_type`), freq: ix(`eq.b${n}_freq`), gain: ix(`eq.b${n}_gain`), q: ix(`eq.b${n}_q`) })), eqScale: ix('eq.scale'),
   outGain: ix('output.gain'), poly: ix('voice.polyphony'),

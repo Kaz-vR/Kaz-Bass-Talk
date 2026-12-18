@@ -26,7 +26,7 @@
 // the mod matrix runs per voice, and FX targets follow the newest voice.
 
 import { PARAM_COUNT, params } from '../../schema';
-import { Biquad, clamp, Rng, Svf, TWO_PI } from './dsp';
+import { Biquad, clamp, loCutFade, LoCutSplit, Rng, Svf, TWO_PI } from './dsp';
 import { Chorus, HyperDim, OctaveDown, PitchShifter, Reverb } from './fx';
 import { DirtBus } from './bus';
 import { Ott } from './grind';
@@ -221,9 +221,13 @@ export class Synth {
   /** Each EQ band's settings as last set (type, freq, gain × scale, q), to skip unchanged ones. */
   private readonly eqLast = new Float64Array(16).fill(NaN);
   // Each modulation / space effect's own low cut (chorus, flanger, phaser, delay, reverb).
-  private readonly hpL = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
-  private readonly hpR = [new Biquad(), new Biquad(), new Biquad(), new Biquad()];
-  private readonly lastLowcut = new Float64Array(4);
+  /** The chorus', HYPER's and the reverb's Lo cuts (owner's call, 18 Dec: 24 dB/oct, gone at the dial's top). */
+  private readonly lcChorus = new LoCutSplit();
+  private readonly lcHyper = new LoCutSplit();
+  private readonly lcVerb = new LoCutSplit();
+  private chorusMix = 0;
+  private hyperMix = 0;
+  private hyperDimMix = 0;
   private readonly chorus: Chorus;
   private readonly reverb: Reverb;
   /** The reverb's -1 octave: its input shifted down before its Lo cut. */
@@ -469,8 +473,7 @@ export class Synth {
       this.noteOff(note);
       return;
     }
-    // HYPER's RETRIG: its copies' swings start again
-    if (this.cur[P.hyperRetrig] > 0.5) this.hyper.retrig(this.cur[P.hyperUnison]);
+    // (HYPER's RETRIG was removed, owner's call, 18 Dec: its copies always swing on freely; hyper.retrig is ignored)
     // the custom LFOs' RETRIGGER starts again at every note, but not a legato one (as the other LFOs)
     if (!(this.poly <= 1 && this.cur[P.legato] > 0.5 && this.voices[0].gate)) {
       this.wobStart = this.songBeat;
@@ -579,10 +582,9 @@ export class Synth {
       this.eqL[i].reset();
       this.eqR[i].reset();
     }
-    for (let k = 0; k < 4; k++) {
-      this.hpL[k].reset();
-      this.hpR[k].reset();
-    }
+    this.lcChorus.reset();
+    this.lcHyper.reset();
+    this.lcVerb.reset();
     this.chorus.reset();
     this.hyper.reset();
     this.reverb.reset();
@@ -915,7 +917,7 @@ export class Synth {
     if (this.beatPos >= 4) this.beatPos -= 4;
 
     // (the FX page's OTT was taken out again, owner's call: RUIN keeps its own)
-    this.reverbMix = clamp(cur[P.reverbMix] + dst[K.D_REVERB_MIX], 0, 1);
+    this.reverbMix = clamp(cur[P.reverbMix] + dst[K.D_REVERB_MIX], 0, 1) * loCutFade(cur[P.reverbLowcut]);
 
     // Modulated FX amounts.
     this.chorusDepth = clamp(cur[P.chorusDepth] + dst[K.D_CHORUS_DEPTH], 0, 1);
@@ -935,14 +937,14 @@ export class Synth {
 
     // FX filters: only recompute coefficients when values move.
     const lf = this.lastFx;
-    for (let k = 0; k < 4; k++) {
-      const lowcut = cur[P.fxLowcut[k]];
-      if (lowcut !== this.lastLowcut[k]) {
-        this.hpL[k].setHighpass(lowcut, Math.SQRT1_2, fs);
-        this.hpR[k].setHighpass(lowcut, Math.SQRT1_2, fs);
-        this.lastLowcut[k] = lowcut;
-      }
-    }
+    // each effect only above its Lo cut, and its amount faded out over the dial's top octave
+    this.lcChorus.set(cur[P.chorusLowcut], fs);
+    this.lcHyper.set(cur[P.hyperLowcut], fs);
+    this.lcVerb.set(cur[P.reverbLowcut], fs);
+    this.chorusMix = cur[P.chorusMix] * loCutFade(cur[P.chorusLowcut]);
+    const hf = loCutFade(cur[P.hyperLowcut]);
+    this.hyperMix = cur[P.hyperMix] * hf;
+    this.hyperDimMix = cur[P.hyperDimMix] * hf;
     // EQ: four bands (type 0 = shelf / bell, 1 = pass / notch), every gain scaled by eq.scale
     for (let b = 0; b < 4; b++) {
       const e = P.eq[b], el = this.eqLast, o = 4 * b;
@@ -1146,19 +1148,21 @@ export class Synth {
       }
 
       // Effects, each only on what is above its own low cut (the part below passes dry).
-      const hpL = this.hpL, hpR = this.hpR;
-      const cMix = cur[P.chorusMix];
+      const cMix = this.chorusMix;
       if (cMix > 1e-4) {
-        const hl = hpL[0].process(l), hr = hpR[0].process(r);
-        this.chorus.process(hl, hr, cMix, this.chorusDepth, out, cur[P.chorusMode]);
-        l += out[0] - hl;
-        r += out[1] - hr;
+        const lc = this.lcChorus;
+        lc.split(l, r);
+        this.chorus.process(lc.highL, lc.highR, cMix, this.chorusDepth, out, cur[P.chorusMode]);
+        l = lc.lowL + out[0];
+        r = lc.lowR + out[1];
       }
       // HYPER / DIMENSION (owner's call, as Serum's), on the whole sound but the clean sub
-      if (cur[P.hyperMix] > 1e-4 || cur[P.hyperDimMix] > 1e-4) {
-        this.hyper.process(l, r, cur[P.hyperRate], cur[P.hyperDetune], cur[P.hyperUnison], cur[P.hyperMix], cur[P.hyperSize], cur[P.hyperDimMix], out);
-        l = out[0];
-        r = out[1];
+      if (this.hyperMix > 1e-4 || this.hyperDimMix > 1e-4) {
+        const lc = this.lcHyper;
+        lc.split(l, r);
+        this.hyper.process(lc.highL, lc.highR, cur[P.hyperRate], cur[P.hyperDetune], cur[P.hyperUnison], this.hyperMix, cur[P.hyperSize], this.hyperDimMix, out);
+        l = lc.lowL + out[0];
+        r = lc.lowR + out[1];
       }
       // the PITCH SHIFTER (grain mode): the dry crossfaded to the shifted by Mix (repitch mode runs the whole engine
       // at another speed instead: see renderRepitch)
@@ -1174,8 +1178,12 @@ export class Synth {
         if (cur[P.reverbOct] < -0.5) {
           // an octave down first, then the Lo cut, so the deeper cloud still stays off the low end
           const sh = this.verbOct.process(0.5 * (l + r));
-          vin = 0.5 * (hpL[3].process(sh) + hpR[3].process(sh));
-        } else vin = 0.5 * (hpL[3].process(l) + hpR[3].process(r));
+          this.lcVerb.split(sh, sh);
+          vin = this.lcVerb.highL;
+        } else {
+          this.lcVerb.split(l, r);
+          vin = 0.5 * (this.lcVerb.highL + this.lcVerb.highR);
+        }
         this.reverb.process(vin, cur[P.reverbType], cur[P.reverbDecay], cur[P.reverbPre], out);
         l += out[0] * rMix;
         r += out[1] * rMix;

@@ -168,6 +168,45 @@ class Svf {
   double ic1 = 0, ic2 = 0, ca1 = 0, ca2 = 0, ca3 = 0, ck = 0;
 };
 
+/** Every Lo cut dial's top (as dsp.ts, owner's call, 18 Dec): fully right is 20 kHz, and there the effect is gone. */
+constexpr double LOCUT_MAX = 20000;
+/** How much of an effect is left at a Lo cut setting (as dsp.ts): all of it up to 10 kHz, nothing at 20 kHz. */
+inline double loCutFade(double hz) { return hz >= LOCUT_MAX ? 0.0 : std::fmin(1.0, std::log2(LOCUT_MAX / hz)); }
+
+/** A Lo cut (as dsp.ts): the part above it (two Butterworth high-passes, 24 dB/oct) goes through the effect, the rest passes dry. */
+class LoCutSplit {
+ public:
+  bool on = false;
+  double lowL = 0, lowR = 0, highL = 0, highR = 0;
+  void reset() { for (auto& x : f) x.reset(); }
+  void set(double hz, double fs) {
+    if (hz == last && fs == lastFs) return;
+    last = hz;
+    lastFs = fs;
+    const bool was = on;
+    on = hz > 21;
+    if (on && !was) reset();
+    if (on) {
+      const double g = std::tan((PI * std::fmin(hz, fs * 0.45)) / fs);
+      for (auto& x : f) x.setCoefs(g, SQRT2);
+    }
+  }
+  void split(double l, double r) {
+    if (!on) { lowL = lowR = 0; highL = l; highR = r; return; }
+    f[0].processFixed(l);
+    f[1].processFixed(f[0].hp);
+    highL = f[1].hp;
+    lowL = l - highL;
+    f[2].processFixed(r);
+    f[3].processFixed(f[2].hp);
+    highR = f[3].hp;
+    lowR = r - highR;
+  }
+ private:
+  double last = -1, lastFs = 0;
+  Svf f[4];
+};
+
 /** Direct-form-I biquad with RBJ cookbook designs. */
 class Biquad {
  public:

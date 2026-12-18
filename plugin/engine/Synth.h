@@ -161,8 +161,7 @@ class Synth {
       noteOff(note, channel);
       return;
     }
-    // HYPER's RETRIG (as synth.ts)
-    if (cur[PI_().hyperRetrig] > 0.5) hyper.retrig(cur[PI_().hyperUnison]);
+    // (HYPER's RETRIG removed, as synth.ts: the copies always swing on freely; hyper.retrig is ignored)
     if (!(poly <= 1 && cur[PI_().legato] > 0.5 && voices[0]->gate)) {
       wobStart = songBeat;
       wobNote++;
@@ -243,10 +242,9 @@ class Synth {
       eqL[i].reset();
       eqR[i].reset();
     }
-    for (int k = 0; k < 4; k++) {
-      hpL[k].reset();
-      hpR[k].reset();
-    }
+    lcChorus.reset();
+    lcHyper.reset();
+    lcVerb.reset();
     chorus.reset();
     hyper.reset();
     postDcXL = postDcYL = postDcXR = postDcYR = 0;
@@ -427,17 +425,18 @@ class Synth {
         r += texR;
       }
 
-      const double cMix = cur[P.chorusMix];
+      const double cMix = chorusMixF;
       if (cMix > 1e-4) {
-        const double hl = hpL[0].process(l), hr = hpR[0].process(r);
-        chorus.process(hl, hr, cMix, chorusDepth, out, (int)cur[P.chorusMode]);
-        l += out[0] - hl;
-        r += out[1] - hr;
+        lcChorus.split(l, r);
+        chorus.process(lcChorus.highL, lcChorus.highR, cMix, chorusDepth, out, (int)cur[P.chorusMode]);
+        l = lcChorus.lowL + out[0];
+        r = lcChorus.lowR + out[1];
       }
-      if (cur[P.hyperMix] > 1e-4 || cur[P.hyperDimMix] > 1e-4) {
-        hyper.process(l, r, cur[P.hyperRate], cur[P.hyperDetune], cur[P.hyperUnison], cur[P.hyperMix], cur[P.hyperSize], cur[P.hyperDimMix], out);
-        l = out[0];
-        r = out[1];
+      if (hyperMixF > 1e-4 || hyperDimMixF > 1e-4) {
+        lcHyper.split(l, r);
+        hyper.process(lcHyper.highL, lcHyper.highR, cur[P.hyperRate], cur[P.hyperDetune], cur[P.hyperUnison], hyperMixF, cur[P.hyperSize], hyperDimMixF, out);
+        l = lcHyper.lowL + out[0];
+        r = lcHyper.lowR + out[1];
       }
       const double sMix = shifterMix;
       if (sMix > 1e-4) {
@@ -450,8 +449,12 @@ class Synth {
         double vin;
         if (cur[P.reverbOct] < -0.5) {
           const double sh = verbOct.process(0.5 * (l + r));
-          vin = 0.5 * (hpL[3].process(sh) + hpR[3].process(sh));
-        } else vin = 0.5 * (hpL[3].process(l) + hpR[3].process(r));
+          lcVerb.split(sh, sh);
+          vin = lcVerb.highL;
+        } else {
+          lcVerb.split(l, r);
+          vin = 0.5 * (lcVerb.highL + lcVerb.highR);
+        }
         reverb.process(vin, cur[P.reverbType], cur[P.reverbDecay], cur[P.reverbPre], out);
         l += out[0] * rMix;
         r += out[1] * rMix;
@@ -918,7 +921,7 @@ class Synth {
     songBeat += (tempo / 60) * ((double)CONTROL_BLOCK / fs);
     if (beatPos >= 4) beatPos -= 4;
 
-    reverbMix = clampd(cur[P.reverbMix] + dst[D_REVERB_MIX], 0, 1);
+    reverbMix = clampd(cur[P.reverbMix] + dst[D_REVERB_MIX], 0, 1) * loCutFade(cur[P.reverbLowcut]);
 
     chorusDepth = clampd(cur[P.chorusDepth] + dst[D_CHORUS_DEPTH], 0, 1);
     const double shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
@@ -934,13 +937,15 @@ class Synth {
       panStep[2 * k + 1] = (SQRT2 * std::sin(pa) - panG[2 * k + 1]) / CONTROL_BLOCK;
     }
 
-    for (int k = 0; k < 4; k++) {
-      const double lowcut = cur[P.fxLowcut[k]];
-      if (lowcut != lastLowcut[k]) {
-        hpL[k].setHighpass(lowcut, SQRT1_2, fs);
-        hpR[k].setHighpass(lowcut, SQRT1_2, fs);
-        lastLowcut[k] = lowcut;
-      }
+    // each effect only above its Lo cut, its amount faded out over the dial's top octave (as synth.ts)
+    lcChorus.set(cur[P.chorusLowcut], fs);
+    lcHyper.set(cur[P.hyperLowcut], fs);
+    lcVerb.set(cur[P.reverbLowcut], fs);
+    chorusMixF = cur[P.chorusMix] * loCutFade(cur[P.chorusLowcut]);
+    {
+      const double hf = loCutFade(cur[P.hyperLowcut]);
+      hyperMixF = cur[P.hyperMix] * hf;
+      hyperDimMixF = cur[P.hyperDimMix] * hf;
     }
     for (int b = 0; b < 4; b++) {
       const auto& e = P.eq[b];
@@ -1067,8 +1072,8 @@ class Synth {
   bool highcutOn = false;
   std::array<bool, 4> eqOn{};
   std::array<double, 16> eqLast{};
-  Biquad hpL[4], hpR[4];
-  std::array<double, 4> lastLowcut{};
+  LoCutSplit lcChorus, lcHyper, lcVerb;
+  double chorusMixF = 0, hyperMixF = 0, hyperDimMixF = 0;
   Biquad eqL[4], eqR[4], dcL[2], dcR[2];
   double overPeak = 0;
   double outGain = 1, outGainStep = 0, outTarget = 1, lastOutDb = NAN;

@@ -26,8 +26,8 @@ class DirtBus {
     grind.reset();
     crusher.reset();
     tape.reset();
-    crushLp.fill(0);
-    tapeLp.fill(0);
+    crushLc.reset();
+    tapeLc.reset();
     for (auto& f : split) f.reset();
     upL.reset();
     upR.reset();
@@ -46,25 +46,26 @@ class DirtBus {
     if (on) grind.control(cur, dst, beatPos, bps, keyOct, fs, fsOs, n * OS, rng);
 
     const double dDrive = clampd(cur[P.dDrive] + dst[D_DIST_DRIVE], 0, 1);
-    distMix = clampd(cur[P.dMix] + dst[D_DIST_MIX], 0, 1);
+    distMix = clampd(cur[P.dMix] + dst[D_DIST_MIX], 0, 1) * loCutFade(cur[P.dSplit]);
     distOn = dDrive > 0.001 && distMix > 1e-4;
     const double dTone = clampd(cur[P.dTone] + dst[D_DIST_TONE], 0, 1);
     if (distOn) drv.control((int)cur[P.dType], dDrive, dTone, cur[P.dOut], cur[P.dBandHz], cur[P.dBandOct], fs, fsOs);
     if (cur[P.dSplit] != lastSplit) {
       const double sp = cur[P.dSplit];
-      splitG = sp > 22 ? std::tan((PI * sp) / fsOs) : 0;
+      splitG = sp > 22 ? std::tan((PI * std::fmin(sp, 0.45 * fsOs)) / fsOs) : 0;
       if (splitG > 0)
         for (auto& f : split) f.setCoefs(splitG, SQRT2);
       lastSplit = sp;
     }
 
-    crushMix = clampd(cur[P.crushMix] + dst[D_CRUSH], 0, 1);
+    crushMix = clampd(cur[P.crushMix] + dst[D_CRUSH], 0, 1) * loCutFade(cur[P.crushLowcut]);
     crushQ = std::pow(2.0, cur[P.crushBits] - 1);
     crushRate = cur[P.crushRate];
-    crushLc = cur[P.crushLowcut] > 21 ? std::exp((-TWO_PI * cur[P.crushLowcut]) / fs) : 0;
-    tapeLc = cur[P.tapeLowcut] > 21 ? std::exp((-TWO_PI * cur[P.tapeLowcut]) / fs) : 0;
+    // every Lo cut (as bus.ts): the effect only above it, gone at the top of the dial
+    crushLc.set(cur[P.crushLowcut], fs);
+    tapeLc.set(cur[P.tapeLowcut], fs);
 
-    tapeWow = clampd(cur[P.tapeWow] + dst[D_TAPE_WOW], 0, 1);
+    tapeWow = clampd(cur[P.tapeWow] + dst[D_TAPE_WOW], 0, 1) * loCutFade(cur[P.tapeLowcut]);
     tapeOn = tapeWow > 0;
   }
 
@@ -78,37 +79,17 @@ class DirtBus {
     R = dnR.process(os[1], os[3]);
 
     if (crushMix > 0) {
-      double lowL = 0, lowR = 0;
-      if (crushLc > 0) {
-        const double c = crushLc;
-        auto& s = crushLp;
-        s[0] = L + c * (s[0] - L);
-        s[1] = s[0] + c * (s[1] - s[0]);
-        s[2] = R + c * (s[2] - R);
-        s[3] = s[2] + c * (s[3] - s[2]);
-        lowL = s[1];
-        lowR = s[3];
-      }
-      crusher.process(L - lowL, R - lowR, crushMix, crushQ, crushRate, tmp);
-      L = lowL + tmp[0];
-      R = lowR + tmp[1];
+      crushLc.split(L, R);
+      crusher.process(crushLc.highL, crushLc.highR, crushMix, crushQ, crushRate, tmp);
+      L = crushLc.lowL + tmp[0];
+      R = crushLc.lowR + tmp[1];
     }
 
     if (tapeOn) {
-      double lowL = 0, lowR = 0;
-      if (tapeLc > 0) {
-        const double c = tapeLc;
-        auto& s = tapeLp;
-        s[0] = L + c * (s[0] - L);
-        s[1] = s[0] + c * (s[1] - s[0]);
-        s[2] = R + c * (s[2] - R);
-        s[3] = s[2] + c * (s[3] - s[2]);
-        lowL = s[1];
-        lowR = s[3];
-      }
-      tape.process(L - lowL, R - lowR, tapeWow, tmp);
-      L = lowL + tmp[0];
-      R = lowR + tmp[1];
+      tapeLc.split(L, R);
+      tape.process(tapeLc.highL, tapeLc.highR, tapeWow, tmp);
+      L = tapeLc.lowL + tmp[0];
+      R = tapeLc.lowR + tmp[1];
     }
     l = L;
     r = R;
@@ -153,8 +134,8 @@ class DirtBus {
   double distMix = 0, splitG = 0, lastSplit = NAN;
   Svf split[6];
   Crusher crusher;
-  double crushQ = 128, crushRate = 1, crushMix = 0, crushLc = 0, tapeLc = 0;
-  std::array<double, 4> crushLp{}, tapeLp{};
+  double crushQ = 128, crushRate = 1, crushMix = 0;
+  LoCutSplit crushLc, tapeLc;
   Tape tape;
   double tapeWow = 0;
   bool tapeOn = false;

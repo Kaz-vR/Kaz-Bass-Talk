@@ -4,7 +4,7 @@
 // Each stage's filter moves on its own: a swing restarted by every note (HZ, SYNC) or wandering at random (RANDOM), at a rate
 // in Hz (free, for life) or synced to the bar; the chain only ever sees what goes into the main filter (A / B), so the sub stays clean.
 
-import { Biquad, Rng, Svf } from './dsp';
+import { Biquad, loCutFade, Rng, Svf } from './dsp';
 import * as K from './params';
 
 const P = K.P;
@@ -978,7 +978,8 @@ export class Grind {
     const dt = n / fsOs;
     this.dcR = 1 - (TWO_PI * 10) / fsOs;
     this.autoK = 1 - Math.exp(-1 / (AUTO_TAU * fsOs));
-    this.mix = cur[P.grindMix];
+    // Lo cut fully right = the chain gone (owner's call, 18 Dec)
+    this.mix = cur[P.grindMix] * loCutFade(cur[P.grindLowcut]);
     this.outGain = Math.pow(10, cur[P.grindOut] / 20);
     const lc = cur[P.grindLowcut];
     if (lc !== this.lastLc) {
@@ -1455,6 +1456,7 @@ export class Ott {
 
   /** Control rate: Depth (0 = off) and the Lo cut. */
   set(depth: number, lowcut: number, fs: number): void {
+    depth *= loCutFade(lowcut);
     if (depth > 0 && this.amt === 0) this.reset();
     this.amt = depth;
     if (depth <= 0) return;

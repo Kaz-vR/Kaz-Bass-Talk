@@ -231,6 +231,68 @@ export class Svf {
   }
 }
 
+/** Every Lo cut dial's top (owner's call, 18 Dec): fully right is 20 kHz, and there the effect is gone. */
+export const LOCUT_MAX = 20000;
+
+/**
+ * How much of an effect is left at a Lo cut setting: all of it up to 10 kHz, then down to nothing at 20 kHz,
+ * so a Lo cut turned fully right takes the effect away completely (owner's call, 18 Dec: 100 % = all gone).
+ */
+export function loCutFade(hz: number): number {
+  return hz >= LOCUT_MAX ? 0 : Math.min(1, Math.log2(LOCUT_MAX / hz));
+}
+
+/**
+ * A Lo cut (owner's call, 18 Dec: every effect's Lo cut works the same): the part above it, 24 dB/oct (two
+ * Butterworth high-passes), goes through the effect; the rest (input − that part) passes dry, so the two always
+ * add back to exactly the input and an effect that does nothing changes nothing.
+ */
+export class LoCutSplit {
+  on = false;
+  lowL = 0;
+  lowR = 0;
+  highL = 0;
+  highR = 0;
+  private last = -1;
+  private lastFs = 0;
+  private readonly f = [new Svf(), new Svf(), new Svf(), new Svf()];
+
+  reset(): void {
+    for (const f of this.f) f.reset();
+  }
+
+  set(hz: number, fs: number): void {
+    if (hz === this.last && fs === this.lastFs) return;
+    this.last = hz;
+    this.lastFs = fs;
+    const was = this.on;
+    this.on = hz > 21;
+    if (this.on && !was) this.reset();
+    if (this.on) {
+      const g = Math.tan((Math.PI * Math.min(hz, fs * 0.45)) / fs);
+      for (const f of this.f) f.setCoefs(g, Math.SQRT2);
+    }
+  }
+
+  split(l: number, r: number): void {
+    if (!this.on) {
+      this.lowL = this.lowR = 0;
+      this.highL = l;
+      this.highR = r;
+      return;
+    }
+    const f = this.f;
+    f[0].processFixed(l);
+    f[1].processFixed(f[0].hp);
+    this.highL = f[1].hp;
+    this.lowL = l - this.highL;
+    f[2].processFixed(r);
+    f[3].processFixed(f[2].hp);
+    this.highR = f[3].hp;
+    this.lowR = r - this.highR;
+  }
+}
+
 /** Direct-form-I biquad with RBJ cookbook designs. */
 export class Biquad {
   b0 = 1;

@@ -501,6 +501,7 @@ class Voice {
         double hz = cur[P.texFCut];
         if (cur[P.texFKey] > 0.5) hz *= std::pow(2.0, (pitch + 12 * cur[P.octave] - KEYTRACK_CENTER) / 12);
         texF.set(sk.kind, sk.p24, hz, fs);
+        if (sk.kind == SLOT_HP) texGain *= loCutFade(cur[P.texFCut]);  // Lo cut fully right = the bed gone (as voice.ts)
       }
       texSep = cur[P.texDirect] > 0.5 || cur[P.grindNoiseThru] > 0.5;
       texRouteN = cur[P.routeN] > 0.5 && !texSep;

@@ -5,7 +5,7 @@
 // the base rate. RUIN's KEY and ONE SHOT follow the newest note, as the noise bed does; the matrix's
 // targets here (Dis Drive / Mix / Tone, crush, tape wow) follow the newest voice, as the FX targets do.
 
-import { clamp, Rng, Svf, TWO_PI } from './dsp';
+import { clamp, loCutFade, LoCutSplit, Rng, Svf } from './dsp';
 import { Crusher, Tape } from './fx';
 import { DriveUnit, Grind } from './grind';
 import { Downsampler2x, Upsampler2x } from './oversample';
@@ -28,10 +28,8 @@ export class DirtBus {
   private crushQ = 128;
   private crushRate = 1;
   private crushMix = 0;
-  private crushLc = 0;
-  private tapeLc = 0;
-  private readonly crushLp = new Float64Array(4);
-  private readonly tapeLp = new Float64Array(4);
+  private readonly crushLc = new LoCutSplit();
+  private readonly tapeLc = new LoCutSplit();
   private readonly tape: Tape;
   private tapeWow = 0;
   private tapeOn = false;
@@ -55,8 +53,8 @@ export class DirtBus {
     this.grind.reset();
     this.crusher.reset();
     this.tape.reset();
-    this.crushLp.fill(0);
-    this.tapeLp.fill(0);
+    this.crushLc.reset();
+    this.tapeLc.reset();
     for (const f of this.split) f.reset();
     this.upL.reset();
     this.upR.reset();
@@ -79,26 +77,27 @@ export class DirtBus {
 
     // DRIVE (the FX page's box): RUIN's drive, pushed hot, with its Output.
     const dDrive = clamp(cur[P.dDrive] + dst[K.D_DIST_DRIVE], 0, 1);
-    this.distMix = clamp(cur[P.dMix] + dst[K.D_DIST_MIX], 0, 1);
+    this.distMix = clamp(cur[P.dMix] + dst[K.D_DIST_MIX], 0, 1) * loCutFade(cur[P.dSplit]);
     this.distOn = dDrive > 0.001 && this.distMix > 1e-4;
     const dTone = clamp(cur[P.dTone] + dst[K.D_DIST_TONE], 0, 1);
     if (this.distOn) this.drv.control(cur[P.dType], dDrive, dTone, cur[P.dOut], cur[P.dBandHz], cur[P.dBandOct], fs, fsOs);
     if (cur[P.dSplit] !== this.lastSplit) {
       const split = cur[P.dSplit];
-      this.splitG = split > 22 ? Math.tan((Math.PI * split) / fsOs) : 0;
+      this.splitG = split > 22 ? Math.tan((Math.PI * Math.min(split, 0.45 * fsOs)) / fsOs) : 0;
       if (this.splitG > 0) for (const f of this.split) f.setCoefs(this.splitG, Math.SQRT2);
       this.lastSplit = split;
     }
 
     // Bitcrusher.
-    this.crushMix = clamp(cur[P.crushMix] + dst[K.D_CRUSH], 0, 1);
+    this.crushMix = clamp(cur[P.crushMix] + dst[K.D_CRUSH], 0, 1) * loCutFade(cur[P.crushLowcut]);
     this.crushQ = Math.pow(2, cur[P.crushBits] - 1);
     this.crushRate = cur[P.crushRate];
-    this.crushLc = cur[P.crushLowcut] > 21 ? Math.exp((-TWO_PI * cur[P.crushLowcut]) / fs) : 0;
-    this.tapeLc = cur[P.tapeLowcut] > 21 ? Math.exp((-TWO_PI * cur[P.tapeLowcut]) / fs) : 0;
+    // every Lo cut: the effect only above it, and gone at the top of the dial (owner's call, 18 Dec)
+    this.crushLc.set(cur[P.crushLowcut], fs);
+    this.tapeLc.set(cur[P.tapeLowcut], fs);
 
     // Tape.
-    this.tapeWow = clamp(cur[P.tapeWow] + dst[K.D_TAPE_WOW], 0, 1);
+    this.tapeWow = clamp(cur[P.tapeWow] + dst[K.D_TAPE_WOW], 0, 1) * loCutFade(cur[P.tapeLowcut]);
     this.tapeOn = this.tapeWow > 0;
   }
 
@@ -153,36 +152,20 @@ export class DirtBus {
 
     // Bitcrusher / downsampler (below its low cut the sound passes clean: split off with a one-pole pair).
     if (this.crushMix > 0) {
-      let lowL = 0, lowR = 0;
-      if (this.crushLc > 0) {
-        const c = this.crushLc, s = this.crushLp;
-        s[0] = l + c * (s[0] - l);
-        s[1] = s[0] + c * (s[1] - s[0]);
-        s[2] = r + c * (s[2] - r);
-        s[3] = s[2] + c * (s[3] - s[2]);
-        lowL = s[1];
-        lowR = s[3];
-      }
-      this.crusher.process(l - lowL, r - lowR, this.crushMix, this.crushQ, this.crushRate, this.tmp);
-      l = lowL + this.tmp[0];
-      r = lowR + this.tmp[1];
+      const lc = this.crushLc;
+      lc.split(l, r);
+      this.crusher.process(lc.highL, lc.highR, this.crushMix, this.crushQ, this.crushRate, this.tmp);
+      l = lc.lowL + this.tmp[0];
+      r = lc.lowR + this.tmp[1];
     }
 
     // Tape (wow and flutter).
     if (this.tapeOn) {
-      let lowL = 0, lowR = 0;
-      if (this.tapeLc > 0) {
-        const c = this.tapeLc, s = this.tapeLp;
-        s[0] = l + c * (s[0] - l);
-        s[1] = s[0] + c * (s[1] - s[0]);
-        s[2] = r + c * (s[2] - r);
-        s[3] = s[2] + c * (s[3] - s[2]);
-        lowL = s[1];
-        lowR = s[3];
-      }
-      this.tape.process(l - lowL, r - lowR, this.tapeWow, this.tmp);
-      l = lowL + this.tmp[0];
-      r = lowR + this.tmp[1];
+      const lc = this.tapeLc;
+      lc.split(l, r);
+      this.tape.process(lc.highL, lc.highR, this.tapeWow, this.tmp);
+      l = lc.lowL + this.tmp[0];
+      r = lc.lowR + this.tmp[1];
     }
     this.l = l;
     this.r = r;

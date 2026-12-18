@@ -190,7 +190,7 @@ struct ParamIndex {
   int amp[4], mod[4], vibDepth, vibRate, vibDelay, vibFade;
   Lfo lfo[6];
   Slot slots[SLOT_COUNT];
-  int chorusMix, chorusDepth, phaserMix, phaserRate, reverbMix, fxLowcut[4], ottOn, ottDepth, ottLowcut;
+  int chorusMix, chorusDepth, phaserMix, phaserRate, reverbMix, chorusLowcut, reverbLowcut, hyperLowcut, ottOn, ottDepth, ottLowcut;
   Eq eq[4];
   int eqScale, outGain, poly;
   int grindOn, grindMix, grindLowcut, grindKey, grindOneShot, grindOneShotUp, grindNoiseThru, grindOtt, grindOtt2, grindOttBox2, grindOttDrives2, grindOttFilters2, grindOttBox, grindOttDrives, grindOttFilters, grindOut;
@@ -274,8 +274,7 @@ struct ParamIndex {
     chorusMix = ix("chorus.mix"); chorusDepth = ix("chorus.depth"); phaserMix = ix("phaser.mix"); phaserRate = ix("phaser.rate");
     reverbMix = ix("reverb.mix");
     ottOn = ix("ott.on"); ottDepth = ix("ott.depth"); ottLowcut = ix("ott.lowcut");
-    const char* fx[4] = {"chorus", "flanger", "phaser", "reverb"};
-    for (int k = 0; k < 4; k++) fxLowcut[k] = ix(std::string(fx[k]) + ".lowcut");
+    chorusLowcut = ix("chorus.lowcut"); reverbLowcut = ix("reverb.lowcut"); hyperLowcut = ix("hyper.lowcut");
     for (int b = 0; b < 4; b++) {
       const std::string e = "eq.b" + std::to_string(b + 1) + "_";
       eq[b] = {ix(e + "type"), ix(e + "freq"), ix(e + "gain"), ix(e + "q")};

@@ -3058,6 +3058,7 @@
     "hyper.retrig": false,
     "hyper.unison": 4,
     "hyper.mix": 0.5,
+    "hyper.lowcut": 20,
     "hyper.size": 0.5,
     "hyper.dim_mix": 0,
     "phaser.on": false,

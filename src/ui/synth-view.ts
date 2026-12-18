@@ -3,7 +3,7 @@
 // wheel, and the play bar. Three knob sizes carry the weight (big for what matters most). It edits
 // the same patch as the full parameter view under it (opened with "All controls"), so both always
 // show the same values.
-import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment } from '../engine/core/dsp';
+import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment, loCutFade } from '../engine/core/dsp';
 import { fromNormalized, getParam, params, toNormalized, type ParamValue, type Patch } from '../schema';
 import { formatValue } from './params-panel';
 import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage } from './ruin-recipes';
@@ -981,21 +981,51 @@ function smoothY(pts: [number, number][], win: number): [number, number][] {
  * dark below the cut, lit above it, with a glowing tick where it cuts. Off (≤ 21 Hz) = nothing.
  */
 function loCutStrip(g: CanvasRenderingContext2D, W: number, H: number, hz: number, on: boolean, color: string): void {
+  // owner's call, 18 Dec: the Lo cut as what it does, on the print's 20 Hz-20 kHz axis (the dial's own range, so
+  // fully right reaches the right edge): a dark veil over the part the effect leaves alone (all of it at 100 %), and
+  // the 24 dB/oct cut's curve along the bottom, flat where the effect works, falling away below the cut
   if (!(hz > 21)) return;
-  const x = Math.max(1, Math.min(W - 1, (Math.log(hz / 20) / Math.log(1000)) * W));
+  const LOG = Math.log(1000), xc = Math.max(0, Math.min(1, Math.log(hz / 20) / LOG)) * W;
+  const c = on ? color : '#77777d';
   g.save();
-  g.fillStyle = 'rgba(255,255,255,0.05)';
-  g.fillRect(0, H - 3, x, 2);
-  g.fillStyle = on ? hexA(color.startsWith('#') ? color : INK, 0.35) : 'rgba(120,120,125,0.3)';
-  g.fillRect(x, H - 3, W - x, 2);
-  g.fillStyle = on ? color : '#77777d';
+  const veil = g.createLinearGradient(0, 0, Math.max(1, xc), 0);
+  veil.addColorStop(0, 'rgba(6,6,8,0.62)');
+  veil.addColorStop(1, 'rgba(6,6,8,0.38)');
+  g.fillStyle = veil;
+  g.fillRect(0, 0, xc, H);
+  // over the dial's top octave the effect fades out (as the engine, loCutFade): the whole print darkens with it
+  const fade = loCutFade(hz);
+  if (fade < 1) {
+    g.fillStyle = `rgba(6,6,8,${(0.75 * (1 - fade)).toFixed(3)})`;
+    g.fillRect(0, 0, W, H);
+  }
+  const top = H - 13, depth = 11;
+  const yAt = (px: number): number => {
+    const r = Math.pow((20 * Math.exp((px / W) * LOG)) / hz, 8), db = 10 * Math.log10(r / (1 + r));
+    return top + (1 - (1 - Math.min(1, -db / 36)) * fade) * depth;
+  };
+  g.beginPath();
+  for (let px = 0; px <= W; px += 1) px === 0 ? g.moveTo(px, yAt(px)) : g.lineTo(px, yAt(px));
+  g.lineTo(W, H);
+  g.lineTo(0, H);
+  g.closePath();
+  g.fillStyle = on ? hexA(c.startsWith('#') ? c : INK, 0.12) : 'rgba(120,120,125,0.08)';
+  g.fill();
+  g.beginPath();
+  for (let px = 0; px <= W; px += 1) px === 0 ? g.moveTo(px, yAt(px)) : g.lineTo(px, yAt(px));
+  g.strokeStyle = c;
+  g.lineWidth = 1.5;
+  g.globalAlpha = on ? 1 : 0.7;
   if (on) {
-    g.shadowColor = color;
+    g.shadowColor = c;
     g.shadowBlur = 6;
   }
-  g.fillRect(x - 0.75, H - 9, 1.5, 8);
+  g.stroke();
   g.restore();
 }
+
+/** A Lo cut's value: off, Hz, kHz. */
+const loCutFmt = (v: number): string => (v <= 21 ? 'off' : v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)} kHz` : `${Math.round(v)} Hz`);
 
 /** The dot that travels along a print while a note sounds: where in its shape the sound is now. */
 /**
@@ -4427,8 +4457,9 @@ export class SynthView {
         silver(g, wave(k * (0.02 + 0.3 * d)), lit, shade(col, 0.3 + 0.55 * m));
       }
       silver(g, wave(0), lit);
+      loCutStrip(g, W, H, this.num('hyper.lowcut'), lit, col);
     };
-    this.watch(['hyper.on', 'hyper.mix', 'hyper.unison', 'hyper.detune', 'hyper.rate'], redraw);
+    this.watch(['hyper.on', 'hyper.mix', 'hyper.unison', 'hyper.detune', 'hyper.rate', 'hyper.lowcut'], redraw);
     return cv;
   }
 
@@ -4540,15 +4571,15 @@ export class SynthView {
     const lit = (power: string, mix?: string) => () => !!this.get(power) && (!mix || this.num(mix) > 0);
     const lg = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
     const lowCut = (fx: string) => {
-      const k = lg(`${fx}.lowcut`, 'Lo cut');
-      k.title = `Low cut: the ${fx} only works above this frequency, so the low end stays clean and centred.`;
+      const k = lg(`${fx}.lowcut`, 'Lo cut', { fmt: loCutFmt });
+      k.title = `Low cut: the ${fx} only works above this frequency, so the low end stays clean and centred. Fully left = off, fully right = the ${fx} is gone.`;
       return k;
     };
     let seed = 5;
     const noise = Array.from({ length: 400 }, () => ((seed = (seed * 16807) % 2147483647) / 2147483647));
     // (every FX dial the OSC page's size, owner's call, 16 Dec)
     const md6 = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
-    const distLow = md6('dist.clean_below', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
+    const distLow = md6('dist.clean_below', 'Lo cut', { fmt: loCutFmt });
     distLow.title = 'Keeps everything below this frequency clean (the distortion only works on the part above it). Fully left = off.';
     // DRIVE: RUIN's drive on the FX page (Ableton's Overdrive layout): the band you drag, then the type,
     // Drive, Tone, Dynamics, Mix and the Lo cut below which the sound stays clean
@@ -4590,16 +4621,16 @@ export class SynthView {
       dials: [lg('chorus.mix', 'Mix'), lg('chorus.depth', 'Depth'), lowCut('chorus')],
     });
 
-    // HYPER (owner's call, as Serum's): Rate, Detune, Retrig, Unison, Mix (DIMENSION taken off the page, owner's call 16 Dec)
+    // HYPER (owner's call, as Serum's): Rate, Detune, Unison, Mix, Lo cut (DIMENSION taken off the page, owner's call 16 Dec)
     const md = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
+    // (RETRIG removed, owner's call, 18 Dec: the copies always swing on freely; a Lo cut in its place)
     const hyperUni = h('div', 'hyper-uni',
-      h('div', 'k uni-dial', this.chip('UNI', () => this.num('hyper.unison'), (v) => this.set('hyper.unison', v), 1, 7, ['hyper.unison'], 'Unison: how many copies are stacked (1-7)')),
-      this.toggle('hyper.retrig', 'RETRIG', 'small'));
+      h('div', 'k uni-dial', this.chip('UNI', () => this.num('hyper.unison'), (v) => this.set('hyper.unison', v), 1, 7, ['hyper.unison'], 'Unison: how many copies are stacked (1-7)')));
     const hyper = this.obox('HYPER', 'fx-box box-hyper', {
       power: (el) => this.boolPower('hyper.on', el),
       print: this.hyperPrint(),
       dials: [md('hyper.rate', 'Rate', { fmt: (v) => `${v < 1 ? v.toFixed(2) : v.toFixed(1)} Hz` }), md('hyper.detune', 'Detune', { fmt: pct }), hyperUni,
-        md('hyper.mix', 'Mix', { fmt: pct })],
+        md('hyper.mix', 'Mix', { fmt: pct }), lowCut('hyper')],
     });
 
     // PITCH SHIFTER (owner's call, 27 Nov, in the delay's place; the delay is in archive/fx-delay.md): OCT / SEM / FIN as
@@ -4878,7 +4909,7 @@ export class SynthView {
     // two OTT knobs (owner's call, 18 Dec: four were too many, and for a neuro chain OTT DRIVES and OTT OUT are the pair that matters), at the OSC knob size
     const lgk = (id: string, label: string, opts: Parameters<SynthView['knob']>[3] = {}) => this.knob(id, label, 'lg', opts);
     const ottKnobs = [['grind.ott_drives', 'OTT DRIVES'], ['grind.ott', 'OTT OUT']].map(([id, label]) => lgk(id, label, { fmt: pct }));
-    const lowcut = lgk('grind.lowcut', 'Lo cut', { fmt: (v) => (v <= 21 ? 'off' : `${Math.round(v)} Hz`) });
+    const lowcut = lgk('grind.lowcut', 'Lo cut', { fmt: loCutFmt });
     const mix = lgk('grind.mix', 'Mix', { fmt: pct });
     const out = lgk('grind.output', 'Output', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB` });
     const lamps = h('span', 'gr-lamps gr-lamps-row', this.toggle('grind.key', 'KEY', 'small'), this.toggle('grind.noise_thru', 'NOISE THRU', 'small'));

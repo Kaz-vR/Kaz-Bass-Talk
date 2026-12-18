@@ -91,6 +91,7 @@ class Ott {
   }
   bool on() const { return amt > 0; }
   void set(double depth, double lowcut, double sr) {
+    depth *= loCutFade(lowcut);
     if (depth > 0 && amt == 0) reset();
     amt = depth;
     if (depth <= 0) return;
@@ -843,7 +844,7 @@ class Grind {
     const double dt = n / fsOs;
     dcR = 1 - (TWO_PI * 10) / fsOs;
     autoK = 1 - std::exp(-1 / (GRIND_AUTO_TAU * fsOs));
-    mix = cur[P.grindMix];
+    mix = cur[P.grindMix] * loCutFade(cur[P.grindLowcut]);  // Lo cut fully right = the chain gone (as grind.ts)
     outGain = std::pow(10.0, cur[P.grindOut] / 20);
     const double lc = cur[P.grindLowcut];
     if (lc != lastLc) {
