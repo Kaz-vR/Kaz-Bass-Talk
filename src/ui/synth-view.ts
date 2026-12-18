@@ -12,7 +12,7 @@ import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
 import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
 import { FILTER_MOVES, moveParams } from './filter-moves';
-import { BELL_ARCHETYPES, type BellArchetype, rollBells } from './bells-roll';
+import { type BellArchetype, rollBells } from './bells-roll';
 import { BANK, bankKey } from '../engine/core/wavetable';
 import { WOB_MAX_POINTS, WOB_RANDOM_STEPS, WOB_TABLE, WOB_TEMPLATES, wobPointsAt, wobSmoothRadius, wobSmoothTable, wobTableAt, type WobPoint } from '../engine/core/wobshape';
 import { toHex } from './color';
@@ -5267,21 +5267,11 @@ export class SynthView {
     // and lock; a drive: type, Drive / Tone / Dry/Wet / Bias / OTT)
     for (let n = 1; n <= 8; n++) {
       const pre = `grind${n}`;
-      const dice = h('button', 'gr-ic gr-dice');
-      dice.innerHTML = DICE_SVG;
-      dice.title = `Roll filter ${n} only: on BELLS a new set of bands and movement from the archetype on its left`;
-      dice.onclick = () => this.filterRoll(n);
-      // left of the dice (owner's call): the archetype the dice rolls from, WEIRD and LINK (BELLS only, but WEIRD)
-      const arch = h('select', 'sel-name gr-arch') as HTMLSelectElement;
-      for (const a of BELL_ARCHETYPES) arch.append(new Option(a.toUpperCase(), a));
-      arch.value = this.grindArch[n - 1];
-      arch.onchange = () => { this.grindArch[n - 1] = arch.value as BellArchetype; };
-      arch.title = 'What the dice rolls: ANY picks one each time (the yoi sweep and the talker most often).';
       // MOVES: the owner's seven filter moves (filter-moves.ts); picking one loads it into this box. Built like the OSC page's
       // dropdowns: the .sel box with its chevron, the dark menu in columns with a heading each, an info line under it.
       const moves = h('select', 'sel-name') as HTMLSelectElement;
       moves.append(new Option('MOVES', ''));
-      for (const [title, names] of [['CROSSINGS', ['CANCEL', 'STACK UP', 'STACK DOWN', 'NOTCHES', 'FOUR BANDS']], ['ONE BAND', ['BAND', 'NOTCH']], ['ENDS', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
+      for (const [title, names] of [['CROSSINGS', ['CANCEL', 'STACK UP', 'STACK DOWN', 'NOTCHES', 'BANDS', 'FOUR BANDS']], ['ONE BAND', ['BAND', 'NOTCH']], ['ENDS', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
         const og = document.createElement('optgroup');
         og.label = title;
         for (const nm of names) {
@@ -5294,25 +5284,23 @@ export class SynthView {
       }
       const movesBox = h('div', 'sel gr-moves', moves);
       movesBox.title = 'Load one of the seven filter moves into this box (two bands on RANDOM that cross each other, or the low / high ends).';
+      // the box shows the move it holds (owner's call: the menu's text follows the pick) until a band or the clock is changed by hand
+      let applyingMove = false;
       moves.onchange = () => {
         const m = FILTER_MOVES.find((x) => x.name === moves.value);
-        moves.value = '';
-        if (m) for (const [k, v] of Object.entries(moveParams(m, n))) this.set(k, v);
+        if (!m) return;
+        applyingMove = true;
+        try {
+          for (const [k, v] of Object.entries(moveParams(m, n))) this.set(k, v);
+        } finally {
+          applyingMove = false;
+        }
+        moves.value = m.name;
       };
-      const wFill = h('div', 'glide-fill');
-      const wTrack = h('div', 'glide-track gr-weird gr-fweird', wFill);
-      const wShow = () => { wFill.style.width = `${this.grindWeird * 100}%`; };
-      this.weirdViews.push(wShow);
-      wShow();
-      const wFrom = (x: number) => {
-        const r = wTrack.getBoundingClientRect();
-        this.grindWeird = Math.round(Math.max(0, Math.min(1, (x - r.left) / r.width)) * 100) / 100;
-        for (const f of this.weirdViews) f();
-      };
-      wTrack.addEventListener('pointerdown', (e) => { wTrack.setPointerCapture(e.pointerId); wFrom(e.clientX); });
-      wTrack.addEventListener('pointermove', (e) => { if (wTrack.hasPointerCapture(e.pointerId)) wFrom(e.clientX); });
-      wTrack.title = 'Weirdness of the dice (the same as RUIN\'s WEIRD): low stays near the archetype, high goes further.';
-      const wBox = h('span', 'gr-fweird-box', h('span', 'gr-fweird-n', 'WEIRD'), wTrack);
+      this.watch([`${pre}.filter`, `${pre}.bell_count`, `${pre}.bell_link`, `${pre}.clock`, `${pre}.rate`,
+        ...[1, 2, 3, 4].flatMap((i) => ['type', 'freq', 'gain', 'q', 'range', 'dir', 'vrange'].map((f) => `${pre}.bell${i}_${f}`))], () => {
+        if (!applyingMove) moves.value = '';
+      });
       const link = h('button', 'fx-kind gr-link', 'LINK');
       link.title = 'LINK: all four bands move on one path, together (a vowel talking); off, each moves on its own.';
       link.onclick = () => this.set(`${pre}.bell_link`, !this.get(`${pre}.bell_link`));
@@ -5320,20 +5308,7 @@ export class SynthView {
         link.classList.toggle('on', !!this.get(`${pre}.bell_link`));
         const bells = this.get(`${pre}.filter`) === 'bells';
         link.style.display = bells ? '' : 'none';
-        arch.style.display = bells ? '' : 'none';
       });
-      const lock = h('button', 'gr-ic gr-lock');
-      const drawLock = () => {
-        const on = this.grindLocks[n - 1];
-        lock.classList.toggle('on', on);
-        lock.innerHTML = lockSvg(on);
-        lock.title = on ? `Stage ${n} is locked: ROLL leaves it as it is. Click to unlock.` : `Lock stage ${n}: ROLL leaves it as it is.`;
-      };
-      lock.onclick = () => {
-        this.grindLocks[n - 1] = !this.grindLocks[n - 1];
-        drawLock();
-      };
-      drawLock();
       const rateFmt = (v: number) => {
         const clock = this.get(`${pre}.clock`), avg = clock === 'random' ? '~' : '';
         if (clock === 'sync') return GRIND_BEAT_NAMES[grindBeat(v)];
@@ -5349,7 +5324,7 @@ export class SynthView {
       this.watch([`${pre}.clock`], () => clocks.forEach((b, j) => b.classList.toggle('on', ['hz', 'sync', 'random'][j] === this.get(`${pre}.clock`))));
       sync.title = getParam(`${pre}.clock`)!.describes;
       const fk = n - 1, dk = 8 + n - 1, ek = 16 + n - 1;
-      const fhead = h('div', 'ob-head gr-row-head', partPower(fk), h('span', 'c-title', `FILTER ${n}`), h('span', 'gr-icons', movesBox, arch, wBox, link, dice, lock));
+      const fhead = h('div', 'ob-head gr-row-head', partPower(fk), h('span', 'c-title', `FILTER ${n}`), movesBox, h('span', 'gr-icons', link));
       // Freq and H Range are the ball on the graph (owner's call): only Res, Depth and Rate are dials
       // BELLS (owner's call): Width and Depth make way for the selected bell's Freq / Gain / Q, as Ableton's EQ
       const wd = h('span', 'eq-set', md(`${pre}.width`, 'Width', { fmt: pct }), md(`${pre}.depth`, 'Depth', { fmt: pct }));
@@ -5371,11 +5346,11 @@ export class SynthView {
         });
         const tbox = typeBox(tsel, icon);
         // its direction (owner's pick, three segments): left right (Freq moves), up down (Gain moves), cross (both)
-        const dirs = getParam(`${bp}_dir`)!.options!;
+        const dirs = getParam(`${bp}_dir`)!.options!; // (left right, up down; 'cross' stays in the engine for old patches, but has no button)
         const seg = h('div', 'gr-dir-seg');
-        const segBtns = ['↔', '↕', '✛'].map((s, j) => {
+        const segBtns = ['↔', '↕'].map((s, j) => {
           const btn = h('button', '', s);
-          btn.title = ['Left right: the band moves along the frequencies', 'Up down: the band moves in gain', 'Cross: both at once'][j];
+          btn.title = ['Left right: the band moves along the frequencies', 'Up down: the band moves in gain'][j];
           btn.onclick = () => this.set(`${bp}_dir`, dirs[j]);
           seg.append(btn);
           return btn;
@@ -6123,38 +6098,6 @@ export class SynthView {
   private grindStage(n: number, from?: Record<string, ParamValue>): GrindView {
     const v = (k: string) => (from ? from[`grind${n}.${k}`] : this.get(`grind${n}.${k}`));
     return { filter: String(v('filter')), freq: Number(v('freq')), range: Number(v('range')), res: 1 - Number(v('width')), depth: Number(v('depth')) };
-  }
-
-  /**
-   * A filter box's own dice (owner's call): only that filter changes. BELLS rolls its four bands, LINK, Rate and clock
-   * from the box's archetype (bells-roll.ts); another type keeps its type and gets a new place, width, depth and movement.
-   */
-  private filterRoll(n: number): void {
-    const pre = `grind${n}`, w = this.grindWeird, rnd = Math.random;
-    if (this.get(`${pre}.filter`) === 'bells') {
-      const r = rollBells(this.grindArch[n - 1], w);
-      r.bands.forEach((b, i) => {
-        const bp = `${pre}.bell${i + 1}`;
-        this.set(`${bp}_type`, b.type);
-        this.set(`${bp}_freq`, b.freq);
-        this.set(`${bp}_gain`, b.gain);
-        this.set(`${bp}_q`, b.q);
-        this.set(`${bp}_range`, b.range);
-      });
-      this.set(`${pre}.bell_link`, r.link);
-      this.set(`${pre}.bell_count`, 4);
-      this.set(`${pre}.rate`, r.rate);
-      this.set(`${pre}.clock`, r.clock);
-      return;
-    }
-    const round = (v: number, d = 100) => Math.round(v * d) / d;
-    this.set(`${pre}.freq`, Math.round(300 * Math.pow(10, rnd())));
-    this.set(`${pre}.width`, round(0.2 + 0.6 * rnd()));
-    this.set(`${pre}.depth`, round(0.6 + 0.4 * rnd()));
-    this.set(`${pre}.range`, round(1 + 3 * rnd(), 10));
-    const sync = rnd() < 0.55;
-    this.set(`${pre}.clock`, sync ? 'sync' : 'random');
-    this.set(`${pre}.rate`, sync ? [0.4, 0.6, 0.8][Math.floor(rnd() * 3)] : round(0.3 + 0.4 * rnd() + 0.2 * w));
   }
 
   /** A phaser box's own dice: a new set of notches and sweep, kept musical (WEIRD widens it). */
@@ -6947,9 +6890,6 @@ function ruinZone(centre: number, range: number): [number, number] {
 }
 const freqX = (f: number, W: number): number => Math.max(0, Math.min(W, (Math.log(f / 20) / Math.log(1000)) * W));
 const DICE_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.2" cy="5.2" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="10.8" cy="10.8" r="1.2" fill="currentColor"/></svg>';
-const lockSvg = (on: boolean): string =>
-  `<svg viewBox="0 0 14 16" width="11" height="13" aria-hidden="true"><path d="${on ? 'M3.5 7V4.8a3.5 3.5 0 0 1 7 0V7' : 'M3.5 7V4.8a3.5 3.5 0 0 1 6.6-1.6'}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1.5" y="7" width="11" height="8" rx="1.2" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"/></svg>`;
-
 /** a mixed towards b by t (hex in, rgb() out). */
 function mixHex(a: string, b: string, t: number): string {
   const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16), m = (sh: number) => Math.round(((p >> sh) & 255) * (1 - t) + ((q >> sh) & 255) * t);

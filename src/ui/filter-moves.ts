@@ -1,4 +1,4 @@
-// The RUIN filter box's MOVES (owner's design): ten BELLS settings, two bands each (four in FOUR BANDS), every band
+// The RUIN filter box's MOVES (owner's design): eleven BELLS settings, two bands each (four in FOUR BANDS), every band
 // on RANDOM with LINK off so the bands wander on their own paths and cross at random. Full width = range 10 octaves
 // around 632 Hz (the log middle of 20 Hz-20 kHz), full height = 36 dB up down. 80 Hz / 5 kHz and 200 Hz / 2 kHz are
 // mirrors round 632 Hz. One Q (1.5) on every bell; the same kind of idea shares a rate (crossings 0.40, ends 0.30).
@@ -10,19 +10,23 @@ export interface FilterMove { name: string; idea: string; bands: MoveBand[]; lin
 
 const MID = 632, FULL = 10, Q = 1.5, CROSS_RATE = 0.4, END_RATE = 0.3;
 const bell = (gain: number): MoveBand => ({ type: 'bell', freq: MID, gain, q: Q, range: FULL });
-const notch = (): MoveBand => ({ type: 'notch', freq: MID, gain: 0, q: Q, range: FULL });
+// the two bands of NOTCHES / BANDS sit left and right of the middle, their balls touching (the graph: 52 px an octave, a ball about 11 px)
+const TOUCH = Math.pow(2, 0.105);
+const pair = (type: string): MoveBand[] => [-1, 1].map((d) => ({ type, freq: Math.round(d < 0 ? MID / TOUCH : MID * TOUCH), gain: 0, q: Q, range: FULL, dir: 'left right' as const }));
 const cut = (type: string, freq: number, range: number): MoveBand => ({ type, freq, gain: 0, q: 0.71, range });
 const shelf = (type: string, freq: number): MoveBand => ({ type, freq, gain: 0, q: 0.71, range: 0, dir: 'up down', vrange: 36 });
 
 export const FILTER_MOVES: FilterMove[] = [
   { name: 'CANCEL', idea: 'a boost and a cut, equal and opposite, wandering the whole spectrum: flat when they meet',
     bands: [bell(12), bell(-12)], link: false, clock: 'random', rate: CROSS_RATE },
-  { name: 'STACK UP', idea: 'two boosts wandering the whole spectrum: one huge peak when they meet',
-    bands: [bell(9), bell(9)], link: false, clock: 'random', rate: CROSS_RATE },
-  { name: 'STACK DOWN', idea: 'two cuts wandering the whole spectrum: one deep hole when they meet',
-    bands: [bell(-9), bell(-9)], link: false, clock: 'random', rate: CROSS_RATE },
-  { name: 'NOTCHES', idea: 'two notches wandering the whole spectrum: they carve out whatever they pass, and one hollow when they meet',
-    bands: [notch(), notch()], link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'STACK UP', idea: 'two boosts wandering the whole spectrum: one huge peak when they meet (their balls start one on top of the other, touching)',
+    bands: [bell(7.5), bell(10.5)], link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'STACK DOWN', idea: 'two cuts wandering the whole spectrum: one deep hole when they meet (their balls start one on top of the other, touching)',
+    bands: [bell(-7.5), bell(-10.5)], link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'NOTCHES', idea: 'two notches, side by side, wandering the whole spectrum: they carve out whatever they pass, and one hollow when they meet',
+    bands: pair('notch'), link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'BANDS', idea: 'two bands wandering the whole spectrum: they let through whatever they pass, and one fat band when they meet',
+    bands: pair('band 48'), link: false, clock: 'random', rate: CROSS_RATE },
   { name: 'BAND', idea: 'one wide band-pass wandering the spectrum (from the owner\'s Band and Notch II)',
     bands: [{ type: 'band 48', freq: MID, gain: -6, q: 0.4836, range: 6.1 }], link: false, clock: 'random', rate: 0.44 },
   { name: 'NOTCH', idea: 'one very wide notch wandering the spectrum (from the owner\'s Band and Notch II)',
