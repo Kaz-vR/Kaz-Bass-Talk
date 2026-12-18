@@ -4,7 +4,7 @@
 // mirrors round 632 Hz. One Q (1.5) on every bell; the same kind of idea shares a rate (crossings 0.40, ends 0.30).
 // Sync rates (rate = step / 5): 1 BAR 0, 1/2 0.2, 1/4 0.4, 1/8 0.6, 1/16 0.8, 1/32 1.
 
-export interface MoveBand { type: string; freq: number; gain: number; q: number; range: number; dir?: 'left right' | 'up down' | 'cross'; vrange?: number }
+export interface MoveBand { type: string; freq: number; gain: number; q: number; range: number; dir?: 'left right' | 'up down'; vrange?: number }
 export interface FilterMove { name: string; idea: string; bands: MoveBand[]; link: boolean; clock: 'hz' | 'sync' | 'random'; rate: number }
 
 
@@ -39,8 +39,8 @@ export const FILTER_MOVES: FilterMove[] = [
     bands: [cut('low cut 48', 80, 4), shelf('low shelf', 80)], link: false, clock: 'random', rate: END_RATE },
   { name: 'TOP END', idea: 'a high cut wandering the top and a high shelf going fully up and down',
     bands: [cut('high cut 48', 5000, 4), shelf('high shelf', 5000)], link: false, clock: 'random', rate: END_RATE },
-  { name: 'FOUR BANDS', idea: 'boost, cut, boost, cut across the whole spectrum: neighbours cancel when they meet',
-    bands: [bell(9), bell(-9), bell(9), bell(-9)], link: false, clock: 'random', rate: CROSS_RATE },
+  { name: 'FOUR BANDS', idea: 'boost, cut, boost, cut across the whole spectrum: neighbours cancel when they meet (the two boosts start one on top of the other, touching, and so do the two cuts)',
+    bands: [bell(7.5), bell(-7.5), bell(10.5), bell(-10.5)], link: false, clock: 'random', rate: CROSS_RATE },
   { name: 'SEESAW', idea: 'a low shelf and a high shelf, each fully up and down on its own: the ends tilt and lift',
     bands: [shelf('low shelf', 200), shelf('high shelf', 2000)], link: false, clock: 'random', rate: END_RATE },
 ];

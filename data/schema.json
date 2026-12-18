@@ -9075,12 +9075,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind1.bell1_vrange",
@@ -9173,12 +9172,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind1.bell2_vrange",
@@ -9271,12 +9269,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind1.bell3_vrange",
@@ -9369,12 +9366,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind1.bell4_vrange",
@@ -10064,12 +10060,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind2.bell1_vrange",
@@ -10162,12 +10157,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind2.bell2_vrange",
@@ -10260,12 +10254,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind2.bell3_vrange",
@@ -10358,12 +10351,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind2.bell4_vrange",
@@ -11053,12 +11045,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind3.bell1_vrange",
@@ -11151,12 +11142,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind3.bell2_vrange",
@@ -11249,12 +11239,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind3.bell3_vrange",
@@ -11347,12 +11336,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind3.bell4_vrange",
@@ -12042,12 +12030,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind4.bell1_vrange",
@@ -12140,12 +12127,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind4.bell2_vrange",
@@ -12238,12 +12224,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind4.bell3_vrange",
@@ -12336,12 +12321,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind4.bell4_vrange",
@@ -27475,12 +27459,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind5.bell1_vrange",
@@ -27573,12 +27556,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind5.bell2_vrange",
@@ -27671,12 +27653,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind5.bell3_vrange",
@@ -27769,12 +27750,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind5.bell4_vrange",
@@ -28528,12 +28508,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind6.bell1_vrange",
@@ -28626,12 +28605,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind6.bell2_vrange",
@@ -28724,12 +28702,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind6.bell3_vrange",
@@ -28822,12 +28799,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind6.bell4_vrange",
@@ -29581,12 +29557,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind7.bell1_vrange",
@@ -29679,12 +29654,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind7.bell2_vrange",
@@ -29777,12 +29751,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind7.bell3_vrange",
@@ -29875,12 +29848,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind7.bell4_vrange",
@@ -30634,12 +30606,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind8.bell1_vrange",
@@ -30732,12 +30703,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind8.bell2_vrange",
@@ -30830,12 +30800,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind8.bell3_vrange",
@@ -30928,12 +30897,11 @@
       "type": "enum",
       "options": [
         "left right",
-        "up down",
-        "cross"
+        "up down"
       ],
       "default": "left right",
       "group": "grind",
-      "describes": "Which way this band moves: left right = its frequency, up down = its gain, cross = both together."
+      "describes": "Which way this band moves: left right = its frequency, up down = its gain."
     },
     {
       "id": "grind8.bell4_vrange",

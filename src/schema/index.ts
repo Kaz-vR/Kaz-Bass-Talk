@@ -124,6 +124,18 @@ function migratePitchEnv(src: Record<string, unknown>): Record<string, unknown> 
 }
 
 /**
+ * The filter bands' CROSS direction (frequency and gain on one path) is gone (owner's call, 18 Dec: a band moves left right or
+ * up down; two bands do the same job): an old patch's cross band loads as left right.
+ */
+function migrateCrossDir(src: Record<string, unknown>): Record<string, unknown> {
+  let out: Record<string, unknown> | null = null;
+  for (const k of Object.keys(src)) {
+    if (src[k] === 'cross' && /^grind\d\.bell\d_dir$/.test(k)) (out ??= { ...src })[k] = 'left right';
+  }
+  return out ?? src;
+}
+
+/**
  * The hidden white noise (`noise.level`, a dial only under "All controls", into each note's filter) became the
  * Noise box's plain white noise (owner's call, 15 Dec: one noise, per note, on the OSC page, as in Serum): mono
  * (Density 0), full range (Tone 1), through the note's filter (N), at the same loudness. A patch that already
@@ -404,7 +416,7 @@ function migrateWobOffsets(src: Record<string, unknown>): Record<string, unknown
  */
 export function validatePatch(input: unknown): ValidationResult {
   const issues: ValidationIssue[] = [];
-  const src = migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateRuinEqTypes(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>))))))))))))))));
+  const src = migrateCrossDir(migrateNoise(migrateWaves(migrateDriveTypes(migrateWobOffsets(migrateWobTargets(migrateMatrix(migrateEq(migrateRuinEqTypes(migrateGrindSlots(migrateGrindWidth(migrateGrind(migrateTexture(migrateAttackCurve(migrateReverb(migrateBreath(migratePitchEnv((input && typeof input === 'object' ? input : {}) as Record<string, unknown>)))))))))))))))));
   const rawMeta = src.meta && typeof src.meta === 'object' ? (src.meta as PatchMeta) : undefined;
   const meta: PatchMeta = { ...(rawMeta ?? {}), name: typeof rawMeta?.name === 'string' ? rawMeta.name : 'Untitled' };
   if (!rawMeta) issues.push({ param: 'meta', message: 'missing meta' });

@@ -64,15 +64,8 @@ export const notchGap = (fc: number, q: number, fsOs: number): [number, number] 
 };
 export const bandSections = (t: number): number => (t === BT_BAND48 || t === BT_HBAND ? 4 : 1);
 export const bandSectionK = (k: number, n: number): number => k / Math.sqrt(Math.pow(2, 1 / n) - 1);
-/** A band's direction (`grind<n>.bell<k>_dir`): left right, up down, cross. */
-export const BD_LR = 0, BD_UD = 1, BD_CROSS = 2;
-/**
- * CROSS (owner's call, 27 Nov: one path for both made it move only on the diagonal): the band's one position t (0..1)
- * runs along a curve through all four corners, its frequency 1.5 cycles across (0.5 - 0.5 cos 3πt) and its gain one
- * (0.5 + 0.5 sin 2πt), so random wanders the whole square; t = 0.5 is the middle. The page draws the same curve.
- */
-export const crossX = (t: number): number => 0.5 - 0.5 * Math.cos(3 * Math.PI * t);
-export const crossY = (t: number): number => 0.5 + 0.5 * Math.sin(2 * Math.PI * t);
+/** A band's direction (`grind<n>.bell<k>_dir`): left right, up down (the cross is gone, owner's call, 18 Dec: old patches load as left right). */
+export const BD_LR = 0, BD_UD = 1;
 const BW8_Q = [0.5098, 0.6013, 0.9, 2.5629];
 /** Where the page reads the bells' positions: the live value carries bell 1's Hz, the second packs bells 2-4. */
 export const packBells = (m1: number, m2: number, m3: number): number =>
@@ -1076,11 +1069,10 @@ export class Grind {
           else if (bhi > GZ_HI) { blo -= bhi - GZ_HI; bhi = GZ_HI; }
           const pos = 0.5 * (mb + 1);
           // its direction (owner's call): left right = its frequency moves, up down = its gain (± half its up down
-          // range around its Gain), cross = both, on the same path
+          // range around its Gain)
           const dir = cur[bp.dir];
-          const px = dir === BD_CROSS ? crossX(pos) : pos, py = dir === BD_CROSS ? crossY(pos) : pos;
-          const bfc = Math.min(dir === BD_UD ? Math.pow(2, Math.max(GZ_LO, Math.min(GZ_HI, bc))) : Math.pow(2, blo + (bhi - blo) * px), fs * 0.45);
-          const gain = dir === BD_LR ? cur[bp.gain] : Math.max(-18, Math.min(18, cur[bp.gain] + cur[bp.vrange] * (py - 0.5)));
+          const bfc = Math.min(dir === BD_UD ? Math.pow(2, Math.max(GZ_LO, Math.min(GZ_HI, bc))) : Math.pow(2, blo + (bhi - blo) * pos), fs * 0.45);
+          const gain = dir === BD_LR ? cur[bp.gain] : Math.max(-18, Math.min(18, cur[bp.gain] + cur[bp.vrange] * (pos - 0.5)));
           s.bM[b] = pos;
           const t = cur[bp.type], q = cur[bp.q], k = 1 / q, A = Math.pow(10, gain / 40), c = s.bC, o = 4 * b;
           if (t !== s.bT[b]) {

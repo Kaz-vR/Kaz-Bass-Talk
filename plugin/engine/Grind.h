@@ -36,9 +36,7 @@ inline void notchGap(double fc, double q, double fsOs, double& lo, double& hi) {
 }
 inline int bandSections(int t) { return (t == BT_BAND48 || t == BT_HBAND) ? 4 : 1; }
 inline double bandSectionK(double k, int n) { return k / std::sqrt(std::pow(2.0, 1.0 / n) - 1); }
-constexpr int BD_LR = 0, BD_UD = 1, BD_CROSS = 2;  // a band's direction (as grind.ts)
-inline double crossX(double t) { return 0.5 - 0.5 * std::cos(3 * PI * t); }
-inline double crossY(double t) { return 0.5 + 0.5 * std::sin(2 * PI * t); }
+constexpr int BD_LR = 0, BD_UD = 1;  // a band's direction (as grind.ts; the cross is gone)
 constexpr double BW8_Q[4] = {0.5098, 0.6013, 0.9, 2.5629};
 inline double packBells(double m1, double m2, double m3) {
   return jsRound(255 * m1) + 256 * jsRound(255 * m2) + 65536 * jsRound(255 * m3);
@@ -933,10 +931,10 @@ class Grind {
           else if (blo < gzLo) { bhi += gzLo - blo; blo = gzLo; }
           else if (bhi > gzHi) { blo -= bhi - gzHi; bhi = gzHi; }
           const double pos = 0.5 * (mb + 1);
-          // its direction (as grind.ts): left right = frequency, up down = gain, cross = both
+          // its direction (as grind.ts): left right = frequency, up down = gain
           const int dir = (int)cur[bp.dir];
-          const double bfc = std::fmin(dir == BD_UD ? std::pow(2.0, std::fmax(gzLo, std::fmin(gzHi, bc))) : std::pow(2.0, blo + (bhi - blo) * (dir == BD_CROSS ? crossX(pos) : pos)), fs * 0.45);
-          const double gain = dir == BD_LR ? cur[bp.gain] : std::fmax(-18.0, std::fmin(18.0, cur[bp.gain] + cur[bp.vrange] * ((dir == BD_CROSS ? crossY(pos) : pos) - 0.5)));
+          const double bfc = std::fmin(dir == BD_UD ? std::pow(2.0, std::fmax(gzLo, std::fmin(gzHi, bc))) : std::pow(2.0, blo + (bhi - blo) * pos), fs * 0.45);
+          const double gain = dir == BD_LR ? cur[bp.gain] : std::fmax(-18.0, std::fmin(18.0, cur[bp.gain] + cur[bp.vrange] * (pos - 0.5)));
           s.bM[b] = pos;
           const int t = (int)cur[bp.type];
           const double q = cur[bp.q], k = 1 / q, A = std::pow(10.0, gain / 40);

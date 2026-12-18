@@ -10,7 +10,7 @@ import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage
 import { corrosionTexture, frameTexture, grimmPanel, grimmWood, keyGrime, lightGrain, logoWear, panelTexture, woodTexture } from './texture';
 import { cachedTexture } from './texture-cache';
 import logoSvg from '../../design/logo.svg?raw';
-import { GRIND_BEAT_NAMES, crossX, crossY, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
+import { GRIND_BEAT_NAMES, grindBeat, grindHz, unpackBells, unpackPhaser } from '../engine/core/grind';
 import { FILTER_MOVES, moveParams } from './filter-moves';
 import { type BellArchetype, rollBells } from './bells-roll';
 import { BANK, bankKey } from '../engine/core/wavetable';
@@ -5346,7 +5346,7 @@ export class SynthView {
         });
         const tbox = typeBox(tsel, icon);
         // its direction (owner's pick, three segments): left right (Freq moves), up down (Gain moves), cross (both)
-        const dirs = getParam(`${bp}_dir`)!.options!; // (left right, up down; 'cross' stays in the engine for old patches, but has no button)
+        const dirs = getParam(`${bp}_dir`)!.options!; // (left right, up down)
         const seg = h('div', 'gr-dir-seg');
         const segBtns = ['↔', '↕'].map((s, j) => {
           const btn = h('button', '', s);
@@ -5476,11 +5476,10 @@ export class SynthView {
       const [l0, h0] = bellZone(n, 0);
       // (moving up down only, band 1's live value is an octave around its Freq, carrying its position)
       pos[0] = bellDir(n, 0) !== 0 ? Math.max(0, Math.min(1, Math.log2(live / fc[0]) + 0.5)) : h0 > l0 * 1.0001 ? Math.log(live / l0) / Math.log(h0 / l0) : 0.5;
-      // (cross: the position runs along the engine's curve through all four corners)
-      const fcs = pos.map((p, b) => { if (bellDir(n, b) === 1) return fc[b]; const [lo, hi] = bellZone(n, b); return lo * Math.pow(hi / lo, Math.max(0, Math.min(1, bellDir(n, b) === 2 ? crossX(p) : p))); });
-      return { fc: fcs, pos: pos.map((p, b) => (bellDir(n, b) === 2 ? crossY(p) : p)), live: true };
+      const fcs = pos.map((p, b) => { if (bellDir(n, b) === 1) return fc[b]; const [lo, hi] = bellZone(n, b); return lo * Math.pow(hi / lo, Math.max(0, Math.min(1, p))); });
+      return { fc: fcs, pos, live: true };
     };
-    /** A band's direction: 0 left right, 1 up down, 2 cross (owner's call). */
+    /** A band's direction: 0 left right, 1 up down (owner's call). */
     const bellDir = (n: number, b: number) => Math.max(0, getParam(`grind${n}.bell${b + 1}_dir`)!.options!.indexOf(String(this.get(`grind${n}.bell${b + 1}_dir`))));
     /** A band's gain at a position of its up down swing (± half its range around its Gain). */
     const bellGainAt = (n: number, b: number, p: number) => Math.max(-18, Math.min(18, this.num(`grind${n}.bell${b + 1}_gain`) + this.num(`grind${n}.bell${b + 1}_vrange`) * (p - 0.5)));

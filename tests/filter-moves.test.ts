@@ -16,3 +16,13 @@ describe('filter moves', () => {
     }
   });
 });
+
+describe('the cross direction is gone', () => {
+  it('an old patch with a cross band loads as left right, and the schema has no cross', async () => {
+    const { validatePatch, getParam } = await import('../src/schema');
+    const { patch } = validatePatch({ meta: { name: 'old' }, 'grind1.bell1_dir': 'cross', 'grind3.bell2_dir': 'up down' });
+    expect(patch['grind1.bell1_dir']).toBe('left right');
+    expect(patch['grind3.bell2_dir']).toBe('up down');
+    expect(getParam('grind1.bell1_dir')!.options).toEqual(['left right', 'up down']);
+  });
+});
