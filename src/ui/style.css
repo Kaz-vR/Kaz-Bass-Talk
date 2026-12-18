@@ -2014,3 +2014,13 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2 .ob-head .sel.gr-moves { width: 104px; height: 22px; flex: 0 0 auto; }
 .v2 .ob-head .sel.gr-moves .sel-name { line-height: 20px; padding: 0 18px 0 10px; font-size: 10.5px; letter-spacing: 0.1em; }
 .v2 .ob-head .sel.gr-moves::after { top: 6px; right: 9px; }
+
+/* OTT 1 / OTT 2: a knob and its place dropdown with step arrows, two rows; Lo cut, Output and Mix in one row under them */
+.v2 .gr-right .gr-ott2 { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.v2 .gr-right .gr-ott-row { display: flex; align-items: center; gap: 5px; }
+.v2 .gr-right .gr-ott-k { width: 62px; flex: none; display: flex; justify-content: center; margin-right: 6px; }
+.v2 .gr-right .gr-ott-sel { flex: 1; min-width: 0; }
+.v2 .gr-right .gr-ott-sel .sel-name { padding: 0 22px 0 9px; letter-spacing: 0.05em; font-size: 10px; }
+.v2 .gr-right .gr-ott-step { width: 20px; height: 26px; flex: none; padding: 0; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.05); color: #a4a4aa; border-radius: 2px; cursor: pointer; font-size: 13px; line-height: 1; }
+.v2 .gr-right .gr-ott-step:hover { color: #fff; border-color: rgba(255,255,255,0.18); }
+.v2 .gr-right .gr-r-row3 { display: flex; justify-content: space-between; width: 100%; padding: 0 6px; }
