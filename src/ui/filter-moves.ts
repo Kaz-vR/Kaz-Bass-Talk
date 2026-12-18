@@ -17,7 +17,7 @@ const cut = (type: string, freq: number, range: number): MoveBand => ({ type, fr
 const shelf = (type: string, freq: number): MoveBand => ({ type, freq, gain: 0, q: 0.71, range: 0, dir: 'up down', vrange: 36 });
 
 export const FILTER_MOVES: FilterMove[] = [
-  { name: 'PEAK AND DIP', idea: 'a boost and a cut, equal and opposite, wandering the whole spectrum: flat when they meet',
+  { name: '1 PEAK 1 DIP', idea: 'a boost and a cut, equal and opposite, wandering the whole spectrum: flat when they meet',
     bands: [bell(12), bell(-12)], link: false, clock: 'random', rate: CROSS_RATE },
   { name: '2 PEAKS', idea: 'two boosts wandering the whole spectrum: one huge peak when they meet (their balls start one on top of the other, touching)',
     bands: [bell(7.5), bell(10.5)], link: false, clock: 'random', rate: CROSS_RATE },

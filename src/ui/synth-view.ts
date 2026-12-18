@@ -5271,7 +5271,7 @@ export class SynthView {
       // dropdowns: the .sel box with its chevron, the dark menu in columns with a heading each, an info line under it.
       const moves = h('select', 'sel-name') as HTMLSelectElement;
       moves.append(new Option('MOVES', ''));
-      for (const [title, names] of [['ONE BAND', ['1 BAND', '1 NOTCH', '1 HYPER BAND', '1 HYPER NOTCH']], ['CROSSING BANDS', ['PEAK AND DIP', '2 PEAKS 2 DIPS', '2 PEAKS', '2 DIPS', '2 NOTCHES', '2 BANDS']], ['EDGES', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
+      for (const [title, names] of [['ONE BAND', ['1 BAND', '1 NOTCH', '1 HYPER BAND', '1 HYPER NOTCH']], ['CROSSING BANDS', ['1 PEAK 1 DIP', '2 PEAKS 2 DIPS', '2 PEAKS', '2 DIPS', '2 NOTCHES', '2 BANDS']], ['EDGES', ['LOW END', 'TOP END', 'SEESAW']]] as const) {
         const og = document.createElement('optgroup');
         og.label = title;
         for (const nm of names) {
