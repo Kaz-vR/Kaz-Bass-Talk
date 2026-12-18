@@ -2011,9 +2011,6 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2 .pp-cat-head { font: 500 10px 'LT Inter', Inter, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #a0a0a0; height: 21px; display: flex; align-items: center; padding: 0 4px; }
 
 /* the filter box's MOVES dropdown: the OSC page's dropdown box, sized for the title row */
-.v2 .ob-head .sel.gr-moves { width: 150px; height: 22px; flex: 0 0 auto; }
-.v2 .ob-head .sel.gr-moves .sel-name { line-height: 20px; padding: 0 18px 0 10px; font-size: 10.5px; letter-spacing: 0.1em; }
-.v2 .ob-head .sel.gr-moves::after { top: 6px; right: 9px; }
 
 /* OTT 1 / OTT 2 and the bottom row (owner's layout rules, 18 Dec, the OSC page's: sizes in units, 1u between neighbours, the box's own
    padding (1.25u, tab-look.ts) all round, the knob and its dropdown centred on the x axis, the three knobs centred on the x axis) */

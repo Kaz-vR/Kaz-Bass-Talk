@@ -1129,6 +1129,33 @@ function filterIconPath(type: string): string {
   return ys.map((y, i) => `${i ? 'L' : 'M'}${((i / N) * W).toFixed(1)},${(H - 1 - ((y - lo) / (hi - lo)) * (H - 2)).toFixed(1)}`).join('');
 }
 
+/** A small picture of a MOVES entry (22 x 12): the curve its bands make where it starts. */
+function moveIconPath(name: string): string {
+  const W = 22, H = 12, N = 60;
+  const sig = (z: number) => 1 / (1 + Math.exp(-z));
+  const g = (x: number, c: number, w: number, a: number) => a * Math.exp(-((x - c) ** 2) / w);
+  const f: Record<string, (x: number) => number> = {
+    '1 BAND': (x) => 0.1 + g(x, 0.5, 0.03, 0.9),
+    '1 NOTCH': (x) => 1 - g(x, 0.5, 0.012, 0.95),
+    '1 PEAK 1 DIP': (x) => 1 + g(x, 0.3, 0.008, 0.9) - g(x, 0.7, 0.008, 0.9),
+    '2 PEAKS 2 DIPS': (x) => 1 + g(x, 0.12, 0.004, 0.8) - g(x, 0.37, 0.004, 0.8) + g(x, 0.62, 0.004, 0.8) - g(x, 0.87, 0.004, 0.8),
+    '2 PEAKS': (x) => 1 + g(x, 0.3, 0.008, 0.9) + g(x, 0.7, 0.008, 0.9),
+    '2 DIPS': (x) => 1 - g(x, 0.3, 0.008, 0.9) - g(x, 0.7, 0.008, 0.9),
+    '2 NOTCHES': (x) => 1 - g(x, 0.3, 0.003, 0.95) - g(x, 0.7, 0.003, 0.95),
+    '2 BANDS': (x) => 0.1 + g(x, 0.3, 0.012, 0.9) + g(x, 0.7, 0.012, 0.9),
+    'LOW END': (x) => 0.2 + 1.4 * sig((x - 0.4) * 24),
+    'TOP END': (x) => 1.7 - 1.4 * sig((x - 0.6) * 24),
+    'SEESAW': (x) => 0.2 + 1.6 * x,
+  };
+  if (name === '1 HYPER BAND') return filterIconPath('hyper band');
+  if (name === '1 HYPER NOTCH') return filterIconPath('hyper notch');
+  const fn = f[name] ?? (() => 1);
+  const ys: number[] = [];
+  for (let i = 0; i <= N; i++) ys.push(fn(i / N));
+  const lo = Math.min(...ys), hi = Math.max(...ys, lo + 0.5);
+  return ys.map((y, i) => `${i ? 'L' : 'M'}${((i / N) * W).toFixed(1)},${(H - 1 - ((y - lo) / (hi - lo)) * (H - 2)).toFixed(1)}`).join('');
+}
+
 /** BELLS: a band's types, as EQ Eight's (grind<n>.bell<b>_type order). */
 const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 12', 'comb', 'phaser', 'band 48', 'hyper notch', 'hyper band', 'notch 48'];
 /** A band type with no gain (the cuts and the notch). */
@@ -5230,6 +5257,7 @@ export class SynthView {
           const m = FILTER_MOVES.find((x) => x.name === nm)!;
           const o = new Option(m.name, m.name);
           o.dataset.info = `${m.name}: ${m.idea}`;
+          o.dataset.icon = moveIconPath(m.name);
           og.append(o);
         }
         moves.append(og);
