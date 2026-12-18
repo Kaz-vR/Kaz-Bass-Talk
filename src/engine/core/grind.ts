@@ -187,6 +187,10 @@ export class EqBands {
   readonly t = new Int8Array(4).fill(-1);
   readonly k4 = new Float64Array(16).fill(1);
   readonly c = new Float64Array(16);
+  /** The output mix and 1/Q glide over the control block like the corner (a stepped mix zippers: lines at the block rate). */
+  readonly cStep = new Float64Array(16);
+  readonly kStep = new Float64Array(4);
+  private readonly cT = new Float64Array(4);
   readonly on = new Uint8Array(4);
   readonly comb = Array.from({ length: 8 }, () => new Float32Array(COMB_LEN));
   readonly delay = new Float64Array(4).fill(100);
@@ -208,8 +212,8 @@ export class EqBands {
 
   /** Band b's type, frequency (Hz), gain (dB) and Q, gliding there over n samples at the rate fsOs. */
   set(b: number, t: number, fc: number, gain: number, q: number, fsOs: number, n: number): void {
-    const k = 1 / q, A = Math.pow(10, gain / 40), c = this.c, o = 4 * b;
-    if (t !== this.t[b]) {
+    const k = 1 / q, A = Math.pow(10, gain / 40), c = this.cT, o = 0, snap = t !== this.t[b];
+    if (snap) {
       this.t[b] = t;
       for (let j = 0; j < 8; j++) { this.svf[(Math.floor(j / 4) * 4 + b) * 4 + (j % 4)].reset(); this.svfH[(Math.floor(j / 4) * 4 + b) * 4 + (j % 4)].reset(); }
       this.comb[b].fill(0);
@@ -225,8 +229,7 @@ export class EqBands {
     const gw = Math.tan((Math.PI * (gap ? gap[0] : fc)) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
     this.gStep[b] = (gw - this.g[b]) / n;
     this.g2Step[b] = gap ? (Math.tan((Math.PI * gap[1]) / fsOs) - this.g2[b]) / n : 0;
-    this.k[b] = k;
-    c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
+    c[0] = c[1] = c[2] = c[3] = 0;
     switch (t) {
       case BT_LC12: c[o + 3] = 1; break;
       case BT_HC12: c[o + 2] = 1; break;
@@ -235,12 +238,17 @@ export class EqBands {
       case BT_HS: c[o] = A * A; c[o + 1] = k * (1 - A) * A; c[o + 2] = 1 - A * A; break;
       case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
       case BT_BAND: c[o + 1] = k; break;
-      case BT_BAND48: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); break;
-      case BT_HBAND: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
-      case BT_HNOTCH: case BT_NOTCH48: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / BW8_Q[j]; c[o] = t === BT_HNOTCH ? A * A : 1; break;
+      case BT_BAND48: for (let j = 0; j < 4; j++) this.k4[4 * b + j] = bandSectionK(k, bandSections(t)); break;
+      case BT_HBAND: for (let j = 0; j < 4; j++) this.k4[4 * b + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
+      case BT_HNOTCH: case BT_NOTCH48: for (let j = 0; j < 4; j++) this.k4[4 * b + j] = 1 / BW8_Q[j]; c[o] = t === BT_HNOTCH ? A * A : 1; break;
       case BT_COMB: case BT_PHASER: break;
-      default: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
+      default: for (let j = 0; j < 4; j++) this.k4[4 * b + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
     }
+    for (let j = 0; j < 4; j++) {
+      if (snap) { this.c[4 * b + j] = c[j]; this.cStep[4 * b + j] = 0; }
+      else this.cStep[4 * b + j] = (c[j] - this.c[4 * b + j]) / n;
+    }
+    if (snap) { this.k[b] = k; this.kStep[b] = 0; } else this.kStep[b] = (k - this.k[b]) / n;
   }
 
   /** One sample of one channel through the bands that are on. */
@@ -307,6 +315,8 @@ export class EqBands {
     for (let b = 0; b < 4; b++) {
       this.g[b] += this.gStep[b];
       this.g2[b] += this.g2Step[b];
+      this.k[b] += this.kStep[b];
+      for (let j = 4 * b; j < 4 * b + 4; j++) this.c[j] += this.cStep[j];
       if (this.t[b] === BT_COMB) this.delay[b] += this.delayStep[b];
     }
     this.pos = (this.pos + 1) & (COMB_LEN - 1);
@@ -427,6 +437,11 @@ class Stage {
   readonly bT = new Int8Array(GRIND_BELLS).fill(BT_BELL);
   readonly bK4 = new Float64Array(4 * GRIND_BELLS).fill(1);
   readonly bC = new Float64Array(4 * GRIND_BELLS);
+  /** The output mix and 1/Q glide over the control block like the corner (owner's bug, 18 Dec: a moving shelf stepped
+   * its mix every 16 samples, and the steps put lines at 3 kHz ± the note, 6 kHz ± the note ... into a silent top). */
+  readonly bCStep = new Float64Array(4 * GRIND_BELLS);
+  readonly bKStep = new Float64Array(GRIND_BELLS);
+  readonly bCT = new Float64Array(4);
   /** How many bands are used (grind<n>.bell_count); per band its comb delay and feedback, its phaser's all-passes. */
   bN = GRIND_BELLS;
   readonly bComb = Array.from({ length: 2 * GRIND_BELLS }, () => new Float32Array(COMB_LEN));
@@ -1074,8 +1089,8 @@ export class Grind {
           const bfc = Math.min(dir === BD_UD ? Math.pow(2, Math.max(GZ_LO, Math.min(GZ_HI, bc))) : Math.pow(2, blo + (bhi - blo) * pos), fs * 0.45);
           const gain = dir === BD_LR ? cur[bp.gain] : Math.max(-18, Math.min(18, cur[bp.gain] + cur[bp.vrange] * (pos - 0.5)));
           s.bM[b] = pos;
-          const t = cur[bp.type], q = cur[bp.q], k = 1 / q, A = Math.pow(10, gain / 40), c = s.bC, o = 4 * b;
-          if (t !== s.bT[b]) {
+          const t = cur[bp.type], q = cur[bp.q], k = 1 / q, A = Math.pow(10, gain / 40), c = s.bCT, o = 0, ob = 4 * b, snap = t !== s.bT[b];
+          if (snap) {
             s.bT[b] = t;
             for (let j = 0; j < 8; j++) { s.bSvf[(Math.floor(j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); s.bSvfH[(Math.floor(j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); }
             s.bComb[b].fill(0);
@@ -1091,8 +1106,7 @@ export class Grind {
           const gw = Math.tan((Math.PI * (gap ? gap[0] : bfc)) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
           s.bGStep[b] = (gw - s.bG[b]) / n;
           s.bG2Step[b] = gap ? (Math.tan((Math.PI * gap[1]) / fsOs) - s.bG2[b]) / n : 0;
-          s.bK[b] = k;
-          c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
+          c[0] = c[1] = c[2] = c[3] = 0;
           switch (t) {
             case BT_LC12: c[o + 3] = 1; break;
             case BT_HC12: c[o + 2] = 1; break;
@@ -1101,12 +1115,17 @@ export class Grind {
             case BT_HS: c[o] = A * A; c[o + 1] = k * (1 - A) * A; c[o + 2] = 1 - A * A; break;
             case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
             case BT_BAND: c[o + 1] = k; break; // only the band round Freq, its centre at 0 dB
-            case BT_BAND48: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
-            case BT_HBAND: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
-            case BT_HNOTCH: case BT_NOTCH48: for (let j = 0; j < 4; j++) s.bK4[o + j] = 1 / BW8_Q[j]; c[o] = t === BT_HNOTCH ? A * A : 1; break;
+            case BT_BAND48: for (let j = 0; j < 4; j++) s.bK4[ob + j] = bandSectionK(k, bandSections(t)); break;
+            case BT_HBAND: for (let j = 0; j < 4; j++) s.bK4[ob + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
+            case BT_HNOTCH: case BT_NOTCH48: for (let j = 0; j < 4; j++) s.bK4[ob + j] = 1 / BW8_Q[j]; c[o] = t === BT_HNOTCH ? A * A : 1; break;
             case BT_COMB: case BT_PHASER: break;
-            default: for (let j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
+            default: for (let j = 0; j < 4; j++) s.bK4[ob + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
           }
+          for (let j = 0; j < 4; j++) {
+            if (snap) { s.bC[ob + j] = c[j]; s.bCStep[ob + j] = 0; }
+            else s.bCStep[ob + j] = (c[j] - s.bC[ob + j]) / n;
+          }
+          if (snap) { s.bK[b] = k; s.bKStep[b] = 0; } else s.bKStep[b] = (k - s.bK[b]) / n;
           // (moving up down only, band 1's live value carries its position: an octave around its Freq, for the page)
           // (up down and cross: band 1's live value carries its position t, an octave around its Freq, for the page)
           if (b === 0) s.fcNow = dir !== BD_LR ? Math.pow(2, bc + pos - 0.5) : bfc;
@@ -1264,6 +1283,8 @@ export class Grind {
         else if (s.ftype === GF_BELLS) for (let b = 0; b < GRIND_BELLS; b++) {
           s.bG[b] += s.bGStep[b];
           s.bG2[b] += s.bG2Step[b];
+          s.bK[b] += s.bKStep[b];
+          for (let j = 4 * b; j < 4 * b + 4; j++) s.bC[j] += s.bCStep[j];
           if (s.bT[b] === BT_COMB) s.bDelay[b] += s.bDelayStep[b];
         }
         if (s.phOn) for (let j = 0; j < s.phN; j++) {

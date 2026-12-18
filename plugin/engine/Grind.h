@@ -245,6 +245,8 @@ struct EqBands {
   std::array<float, GRIND_COMB_LEN> comb[8] = {};
   double delay[4] = {100, 100, 100, 100}, delayStep[4] = {}, fb[4] = {}, ap[2 * 4 * 5] = {};
   double g[4] = {0.05, 0.05, 0.05, 0.05}, gStep[4] = {}, k[4] = {1, 1, 1, 1};
+  // the output mix and 1/Q glide over the control block like the corner (a stepped mix zippers)
+  double cStep[16] = {}, kStep[4] = {};
   int pos = 0;
 
   void reset() {
@@ -258,7 +260,8 @@ struct EqBands {
   void set(int b, int tp, double fc, double gain, double q, double fsOs, int n) {
     const double kk = 1 / q, A = std::pow(10.0, gain / 40);
     const int o = 4 * b;
-    if (tp != t[b]) {
+    const bool snap = tp != t[b];
+    if (snap) {
       t[b] = tp;
       for (int j = 0; j < 8; j++) { svf[((j / 4) * 4 + b) * 4 + (j % 4)].reset(); svfH[((j / 4) * 4 + b) * 4 + (j % 4)].reset(); }
       comb[b].fill(0);
@@ -277,7 +280,7 @@ struct EqBands {
     const double gw = std::tan((PI * gapLo) / fsOs) * (tp == BT_LS ? 1 / std::sqrt(A) : tp == BT_HS ? std::sqrt(A) : 1.0);
     gStep[b] = (gw - g[b]) / n;
     g2Step[b] = gap ? (std::tan((PI * gapHi) / fsOs) - g2[b]) / n : 0.0;
-    k[b] = kk;
+    const double prev[4] = {c[o], c[o + 1], c[o + 2], c[o + 3]};
     c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
     switch (tp) {
       case BT_LC12: c[o + 3] = 1; break;
@@ -293,6 +296,11 @@ struct EqBands {
       case BT_COMB: case BT_PHASER: break;
       default: for (int j = 0; j < 4; j++) k4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
     }
+    for (int j = 0; j < 4; j++) {
+      if (snap) cStep[o + j] = 0;
+      else { cStep[o + j] = (c[o + j] - prev[j]) / n; c[o + j] = prev[j]; }
+    }
+    if (snap) { k[b] = kk; kStep[b] = 0; } else kStep[b] = (kk - k[b]) / n;
   }
 
   double process(double x, int ch) {
@@ -366,6 +374,8 @@ struct EqBands {
     for (int b = 0; b < 4; b++) {
       g[b] += gStep[b];
       g2[b] += g2Step[b];
+      k[b] += kStep[b];
+      for (int j = 4 * b; j < 4 * b + 4; j++) c[j] += cStep[j];
       if (t[b] == BT_COMB) delay[b] += delayStep[b];
     }
     pos = (pos + 1) & (GRIND_COMB_LEN - 1);
@@ -417,6 +427,9 @@ struct GrindStage {
   std::array<float, GRIND_COMB_LEN> bComb[2 * GRIND_BELLS] = {};
   double bDelay[GRIND_BELLS] = {100, 100, 100, 100}, bDelayStep[GRIND_BELLS] = {}, bFb[GRIND_BELLS] = {}, bAp[2 * GRIND_BELLS * 5] = {};
   double bG[GRIND_BELLS] = {0.05, 0.05, 0.05, 0.05}, bGStep[GRIND_BELLS] = {}, bK[GRIND_BELLS] = {1, 1, 1, 1};
+  // owner's bug, 18 Dec (as grind.ts): the band mix and 1/Q glide per sample like the corner;
+  // stepped every block, a moving shelf put lines at 3 kHz ± the note into a silent top
+  double bCStep[4 * GRIND_BELLS] = {}, bKStep[GRIND_BELLS] = {};
   double bFrom[GRIND_BELLS] = {0, 0.2, 0.8, 0.45}, bTo[GRIND_BELLS] = {0, 0.7, 0.3, 0.95}, bPos[GRIND_BELLS] = {0, 0.33, 0.66, 0.15}, bSpd[GRIND_BELLS] = {1, 0.8, 1.25, 0.95};
   double bM[GRIND_BELLS] = {};
   double ap[10] = {};
@@ -940,7 +953,8 @@ class Grind {
           const double q = cur[bp.q], k = 1 / q, A = std::pow(10.0, gain / 40);
           double* c = s.bC;
           const int o = 4 * b;
-          if (t != s.bT[b]) {
+          const bool snap = t != s.bT[b];
+          if (snap) {
             s.bT[b] = t;
             for (int j = 0; j < 8; j++) { s.bSvf[((j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); s.bSvfH[((j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); }
             s.bComb[b].fill(0);
@@ -958,7 +972,7 @@ class Grind {
           const double gw = std::tan((PI * gapLo) / fsOs) * (t == BT_LS ? 1 / std::sqrt(A) : t == BT_HS ? std::sqrt(A) : 1.0);
           s.bGStep[b] = (gw - s.bG[b]) / n;
           s.bG2Step[b] = gap ? (std::tan((PI * gapHi) / fsOs) - s.bG2[b]) / n : 0.0;
-          s.bK[b] = k;
+          const double prev[4] = {c[o], c[o + 1], c[o + 2], c[o + 3]};
           c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
           switch (t) {
             case BT_LC12: c[o + 3] = 1; break;
@@ -974,6 +988,11 @@ class Grind {
             case BT_COMB: case BT_PHASER: break;
             default: for (int j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
           }
+          for (int j = 0; j < 4; j++) {
+            if (snap) s.bCStep[o + j] = 0;
+            else { s.bCStep[o + j] = (c[o + j] - prev[j]) / n; c[o + j] = prev[j]; }
+          }
+          if (snap) { s.bK[b] = k; s.bKStep[b] = 0; } else s.bKStep[b] = (k - s.bK[b]) / n;
           if (b == 0) s.fcNow = dir != BD_LR ? std::pow(2.0, bc + pos - 0.5) : bfc;
         }
         s.resNow = packBells(s.bM[1], s.bM[2], s.bM[3]);
@@ -1189,6 +1208,8 @@ class Grind {
         for (int b = 0; b < GRIND_BELLS; b++) {
           s.bG[b] += s.bGStep[b];
           s.bG2[b] += s.bG2Step[b];
+          s.bK[b] += s.bKStep[b];
+          for (int j = 4 * b; j < 4 * b + 4; j++) s.bC[j] += s.bCStep[j];
           if (s.bT[b] == BT_COMB) s.bDelay[b] += s.bDelayStep[b];
         }
       if (s.phOn)
