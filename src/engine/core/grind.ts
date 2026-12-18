@@ -50,7 +50,14 @@ export const BT_BAND = 8, BT_COMB = 9, BT_PHASER = 10;
  * side, each section's 1/Q widened (k / √(2^(1/n) - 1)) so the top keeps band 12's width at the same Q; 0 dB at the centre.
  */
 export const BT_BAND48 = 11;
-export const bandSections = (t: number): number => (t === BT_BAND48 ? 4 : 1);
+/**
+ * HYPER NOTCH and HYPER BAND (owner's call, 18 Dec): their Gain is the lift. Hyper notch = a bell (Gain, three times
+ * the notch's width) into a notch, so the gap stays and the areas right and left of it are lifted. Hyper band = band 48
+ * with its centre lifted by Gain (a level on the whole band).
+ */
+export const BT_HNOTCH = 12, BT_HBAND = 13;
+export const hyperBellK = (k: number): number => 3 * k;
+export const bandSections = (t: number): number => (t === BT_BAND48 || t === BT_HBAND ? 4 : 1);
 export const bandSectionK = (k: number, n: number): number => k / Math.sqrt(Math.pow(2, 1 / n) - 1);
 /** A band's direction (`grind<n>.bell<k>_dir`): left right, up down, cross. */
 export const BD_LR = 0, BD_UD = 1, BD_CROSS = 2;
@@ -224,6 +231,8 @@ export class EqBands {
       case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
       case BT_BAND: c[o + 1] = k; break;
       case BT_BAND48: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); break;
+      case BT_HBAND: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
+      case BT_HNOTCH: this.k4[o] = hyperBellK(k); this.k4[o + 1] = k; c[o + 1] = (A * A - 1) * hyperBellK(k); break;
       case BT_COMB: case BT_PHASER: break;
       default: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
     }
@@ -255,12 +264,19 @@ export class EqBands {
         }
         s[so + 4] = w;
         v = ((1 - fb) / (2 - fb)) * (v + w);
-      } else if (t === BT_BAND48) {
+      } else if (t === BT_BAND48 || t === BT_HBAND) {
         for (let j = 0, ns = bandSections(t); j < ns; j++) {
           const f = this.svf[o + j], kk = this.k4[4 * b + j];
           f.process(v, g, kk);
           v = kk * f.bp;
         }
+        if (t === BT_HBAND) v *= this.c[4 * b];
+      } else if (t === BT_HNOTCH) {
+        const f0 = this.svf[o], f1 = this.svf[o + 1];
+        f0.process(v, g, this.k4[4 * b]);
+        v += this.c[4 * b + 1] * f0.bp;
+        f1.process(v, g, this.k4[4 * b + 1]);
+        v = f1.lp + f1.hp;
       } else if (t === BT_LC48 || t === BT_HC48) {
         for (let j = 0; j < 4; j++) {
           const f = this.svf[o + j];
@@ -735,12 +751,19 @@ class Stage {
             }
             s[so + 4] = w;
             v = ((1 - fb) / (2 - fb)) * (v + w);
-          } else if (t === BT_BAND48) {
+          } else if (t === BT_BAND48 || t === BT_HBAND) {
             for (let j = 0, ns = bandSections(t); j < ns; j++) {
               const f = this.bSvf[o + j], kk = this.bK4[4 * b + j];
               f.process(v, g, kk);
               v = kk * f.bp;
             }
+            if (t === BT_HBAND) v *= this.bC[4 * b];
+          } else if (t === BT_HNOTCH) {
+            const f0 = this.bSvf[o], f1 = this.bSvf[o + 1];
+            f0.process(v, g, this.bK4[4 * b]);
+            v += this.bC[4 * b + 1] * f0.bp;
+            f1.process(v, g, this.bK4[4 * b + 1]);
+            v = f1.lp + f1.hp;
           } else if (t === BT_LC48 || t === BT_HC48) {
             for (let j = 0; j < 4; j++) {
               const f = this.bSvf[o + j];
@@ -1057,6 +1080,8 @@ export class Grind {
             case BT_BELL: c[o] = 1; c[o + 1] = (A * A - 1) * k; break;
             case BT_BAND: c[o + 1] = k; break; // only the band round Freq, its centre at 0 dB
             case BT_BAND48: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
+            case BT_HBAND: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
+            case BT_HNOTCH: s.bK4[o] = hyperBellK(k); s.bK4[o + 1] = k; c[o + 1] = (A * A - 1) * hyperBellK(k); break;
             case BT_COMB: case BT_PHASER: break;
             default: for (let j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
           }

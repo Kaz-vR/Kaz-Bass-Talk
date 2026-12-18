@@ -1114,7 +1114,8 @@ function filterIconPath(type: string): string {
     if (BELL_TYPES.includes(type) || type === 'bells') {
       ys.push(type === 'low cut 48' ? sig((x - 0.4) * 40) : type === 'low cut 12' ? sig((x - 0.4) * 14) : type === 'low shelf' ? 1.6 - 0.6 * sig((x - 0.45) * 18)
         : type === 'bell' ? 1 + 0.9 * Math.exp(-(d * d) / 0.01) : type === 'notch' ? 1 - Math.exp(-(d * d) / 0.004)
-        : type === 'band 12' ? 0.15 + 0.85 * Math.exp(-(d * d) / 0.03) : type === 'band 48' ? 0.05 + 0.95 * Math.exp(-((d * d) ** 1.5) / 0.0006) : type === 'comb' ? 0.55 + 0.45 * Math.cos(x * Math.PI * 8)
+        : type === 'band 12' ? 0.15 + 0.85 * Math.exp(-(d * d) / 0.03) : type === 'band 48' ? 0.05 + 0.95 * Math.exp(-((d * d) ** 1.5) / 0.0006)
+        : type === 'hyper notch' ? (1 + 0.7 * Math.exp(-(d * d) / 0.02)) * (1 - Math.exp(-(d * d) / 0.002)) : type === 'hyper band' ? 0.05 + 1.5 * Math.exp(-((d * d) ** 1.5) / 0.0006) : type === 'comb' ? 0.55 + 0.45 * Math.cos(x * Math.PI * 8)
         : type === 'phaser' ? 1 - 0.8 * Math.exp(-((x - 0.33) ** 2) / 0.003) - 0.8 * Math.exp(-((x - 0.66) ** 2) / 0.003)
         : type === 'high shelf' ? 1 + 0.6 * sig((x - 0.55) * 18) : type === 'high cut 12' ? sig((0.6 - x) * 14) : type === 'high cut 48' ? sig((0.6 - x) * 40)
         : 1 + 0.5 * Math.exp(-((x - 0.2) ** 2) / 0.003) - 0.6 * Math.exp(-((x - 0.45) ** 2) / 0.002) + 0.5 * Math.exp(-((x - 0.7) ** 2) / 0.004));
@@ -1129,13 +1130,13 @@ function filterIconPath(type: string): string {
 }
 
 /** BELLS: a band's types, as EQ Eight's (grind<n>.bell<b>_type order). */
-const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 12', 'comb', 'phaser', 'band 48'];
+const BELL_TYPES = ['low cut 48', 'low cut 12', 'low shelf', 'bell', 'notch', 'high shelf', 'high cut 12', 'high cut 48', 'band 12', 'comb', 'phaser', 'band 48', 'hyper notch', 'hyper band'];
 /** A band type with no gain (the cuts and the notch). */
 /** The FX boxes with a Mix (owner's call, 17 Dec): Mix at 0 is the box off, as a level on the OSC page. */
 const MIX_POWER: Record<string, string> = { 'grind.mix': 'grind.on', 'dist.mix': 'dist.on', 'crush.mix': 'crush.on', 'chorus.mix': 'chorus.on', 'hyper.mix': 'hyper.on', 'shifter.mix': 'shifter.on', 'reverb.mix': 'reverb.on' };
 const MIX_OF: Record<string, string> = Object.fromEntries(Object.entries(MIX_POWER).map(([m, o]) => [o, m]));
 /** The band types' menu (owner's call: EQ Eight's eight plus the old filters), in four columns; the filter's and the EQ's bands. */
-const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band 12', 'band 48']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['RUIN', ['comb', 'phaser']]];
+const BAND_TYPE_GROUPS: [string, string[]][] = [['LOW', ['low cut 48', 'low cut 12', 'low shelf']], ['MID', ['bell', 'notch', 'band 12', 'band 48']], ['HIGH', ['high shelf', 'high cut 12', 'high cut 48']], ['SPECIAL', ['comb', 'phaser']], ['RUIN', ['hyper notch', 'hyper band']]];
 const bellNoGain = (t: string): boolean => t.includes('cut') || t === 'notch' || t.startsWith('band') || t === 'phaser';
 /** A band type with no Q (the comb: its Gain is how hard it rings). */
 const bellNoQ = (t: string): boolean => t === 'comb';
@@ -5353,7 +5354,8 @@ export class SynthView {
       const bellSets = [1, 2, 3, 4].map((b) => {
         const bp = `${pre}.bell${b}`;
         // the band's type in a box on the left of its dials (owner's call), as EQ Eight's eight
-        const tsel = this.selector(`${bp}_type`, { groups: BAND_TYPE_GROUPS, only: true });
+        const tsel = this.selector(`${bp}_type`, { groups: BAND_TYPE_GROUPS, only: true, after: (v) => { if (v.startsWith('hyper') && this.num(`${bp}_gain`) <= 0) this.set(`${bp}_gain`, 6); } });
+        // (a hyper type's Gain is its lift: picking one on a cut or flat gain starts it at +6 dB)
         for (const o of tsel.querySelectorAll('option')) o.dataset.icon = filterIconPath(o.value);
         // (owner's call: a small clean box with only the type's picture, "BAND n:" beside it on the left)
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -5414,7 +5416,8 @@ export class SynthView {
         const noGain = () => bellNoGain(String(this.get(`${bp}_type`)));
         const noQ = () => bellNoQ(String(this.get(`${bp}_type`)));
         // (owner's call, as the filter's bands: "BAND n:" and a small box with the type's picture)
-        const tsel = this.selector(`${bp}_type`, { groups: BAND_TYPE_GROUPS, only: true });
+        const tsel = this.selector(`${bp}_type`, { groups: BAND_TYPE_GROUPS, only: true, after: (v) => { if (v.startsWith('hyper') && this.num(`${bp}_gain`) <= 0) this.set(`${bp}_gain`, 6); } });
+        // (a hyper type's Gain is its lift: picking one on a cut or flat gain starts it at +6 dB)
         const eqIcon = (t: string) => filterIconPath(t);
         for (const o of tsel.querySelectorAll('option')) o.dataset.icon = eqIcon(o.value);
         const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -6862,10 +6865,16 @@ function bellMag(t: string, db: number, q: number, w: number): number {
     const v = cdiv(ap4, [1 - fb * ap4[0], -fb * ap4[1]]), c = (1 - fb) / (2 - fb);
     return cabs([c * (1 + v[0]), c * v[1]]);
   }
-  if (t === 'band 48') {
-    // four band-passes in a row, each widened so the top keeps band 12's width (as the engine)
+  if (t === 'band 48' || t === 'hyper band') {
+    // four band-passes in a row, each widened so the top keeps band 12's width (as the engine); hyper band lifts it by Gain
     const ns = 4, ks = k / Math.sqrt(Math.pow(2, 1 / ns) - 1);
-    return Math.pow(cabs(sec(w, ks)[1]) * ks, ns);
+    return Math.pow(cabs(sec(w, ks)[1]) * ks, ns) * (t === 'hyper band' ? A * A : 1);
+  }
+  if (t === 'hyper notch') {
+    // a bell (Gain, three times the notch's width) into the notch: the gap stays, its two sides are lifted
+    const kw = 3 * k, [, bw] = sec(w, kw), [lp, , hp] = sec(w, k);
+    const bell: Cx = [1 + (A * A - 1) * kw * bw[0], (A * A - 1) * kw * bw[1]];
+    return cabs(cmul(bell, [lp[0] + hp[0], lp[1] + hp[1]]));
   }
   const w2 = t === 'low shelf' ? w * Math.sqrt(A) : t === 'high shelf' ? w / Math.sqrt(A) : w;
   const [lp, bp, hp] = sec(w2, k);
