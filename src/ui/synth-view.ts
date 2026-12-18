@@ -3,7 +3,7 @@
 // wheel, and the play bar. Three knob sizes carry the weight (big for what matters most). It edits
 // the same patch as the full parameter view under it (opened with "All controls"), so both always
 // show the same values.
-import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment, loCutFade } from '../engine/core/dsp';
+import { Biquad, ENV_ATTACK_BEND, ENV_FALL_BEND, envSegment } from '../engine/core/dsp';
 import { fromNormalized, getParam, params, toNormalized, type ParamValue, type Patch } from '../schema';
 import { formatValue } from './params-panel';
 import { DRIVE_FAMILIES, RUIN_RECIPES, recipeParams, stageParams, type RuinStage } from './ruin-recipes';
@@ -981,46 +981,19 @@ function smoothY(pts: [number, number][], win: number): [number, number][] {
  * dark below the cut, lit above it, with a glowing tick where it cuts. Off (≤ 21 Hz) = nothing.
  */
 function loCutStrip(g: CanvasRenderingContext2D, W: number, H: number, hz: number, on: boolean, color: string): void {
-  // owner's call, 18 Dec: the Lo cut as what it does, on the print's 20 Hz-20 kHz axis (the dial's own range, so
-  // fully right reaches the right edge): a dark veil over the part the effect leaves alone (all of it at 100 %), and
-  // the 24 dB/oct cut's curve along the bottom, flat where the effect works, falling away below the cut
   if (!(hz > 21)) return;
-  const LOG = Math.log(1000), xc = Math.max(0, Math.min(1, Math.log(hz / 20) / LOG)) * W;
-  const c = on ? color : '#77777d';
+  const x = Math.max(1, Math.min(W - 1, (Math.log(hz / 20) / Math.log(1000)) * W));
   g.save();
-  const veil = g.createLinearGradient(0, 0, Math.max(1, xc), 0);
-  veil.addColorStop(0, 'rgba(6,6,8,0.62)');
-  veil.addColorStop(1, 'rgba(6,6,8,0.38)');
-  g.fillStyle = veil;
-  g.fillRect(0, 0, xc, H);
-  // over the dial's top octave the effect fades out (as the engine, loCutFade): the whole print darkens with it
-  const fade = loCutFade(hz);
-  if (fade < 1) {
-    g.fillStyle = `rgba(6,6,8,${(0.75 * (1 - fade)).toFixed(3)})`;
-    g.fillRect(0, 0, W, H);
-  }
-  const top = H - 13, depth = 11;
-  const yAt = (px: number): number => {
-    const r = Math.pow((20 * Math.exp((px / W) * LOG)) / hz, 8), db = 10 * Math.log10(r / (1 + r));
-    return top + (1 - (1 - Math.min(1, -db / 36)) * fade) * depth;
-  };
-  g.beginPath();
-  for (let px = 0; px <= W; px += 1) px === 0 ? g.moveTo(px, yAt(px)) : g.lineTo(px, yAt(px));
-  g.lineTo(W, H);
-  g.lineTo(0, H);
-  g.closePath();
-  g.fillStyle = on ? hexA(c.startsWith('#') ? c : INK, 0.12) : 'rgba(120,120,125,0.08)';
-  g.fill();
-  g.beginPath();
-  for (let px = 0; px <= W; px += 1) px === 0 ? g.moveTo(px, yAt(px)) : g.lineTo(px, yAt(px));
-  g.strokeStyle = c;
-  g.lineWidth = 1.5;
-  g.globalAlpha = on ? 1 : 0.7;
+  g.fillStyle = 'rgba(255,255,255,0.05)';
+  g.fillRect(0, H - 3, x, 2);
+  g.fillStyle = on ? hexA(color.startsWith('#') ? color : INK, 0.35) : 'rgba(120,120,125,0.3)';
+  g.fillRect(x, H - 3, W - x, 2);
+  g.fillStyle = on ? color : '#77777d';
   if (on) {
-    g.shadowColor = c;
+    g.shadowColor = color;
     g.shadowBlur = 6;
   }
-  g.stroke();
+  g.fillRect(x - 0.75, H - 9, 1.5, 8);
   g.restore();
 }
 
