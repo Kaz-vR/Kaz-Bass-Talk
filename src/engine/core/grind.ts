@@ -51,12 +51,17 @@ export const BT_BAND = 8, BT_COMB = 9, BT_PHASER = 10;
  */
 export const BT_BAND48 = 11;
 /**
- * HYPER NOTCH and HYPER BAND (owner's call, 18 Dec): their Gain is the lift. Hyper notch = a bell (Gain, three times
- * the notch's width) into a notch, so the gap stays and the areas right and left of it are lifted. Hyper band = band 48
- * with its centre lifted by Gain (a level on the whole band).
+ * NOTCH 48, HYPER NOTCH 48 and HYPER BAND 48 (owner's call, 18 Dec). Notch 48 is a steep band-stop: a low-pass and a
+ * high-pass (48 dB/oct each, in parallel) with a flat, deep gap between them; Q sets the gap's width, from 1 octave (Q 18)
+ * to 10 octaves (Q 0.1), Freq its middle. Hyper notch 48 lifts the two areas outside the gap by Gain; hyper band 48 is
+ * band 48 with its band lifted by Gain. (The plain "notch" stays the 12 dB one; the menu calls it NOTCH 12.)
  */
-export const BT_HNOTCH = 12, BT_HBAND = 13;
-export const hyperBellK = (k: number): number => 3 * k;
+export const BT_HNOTCH = 12, BT_HBAND = 13, BT_NOTCH48 = 14;
+/** The gap of a steep notch: Freq's octave-wide span from Q (Q 18 = 1 octave ... Q 0.1 = 10 octaves), as the two corners (Hz). */
+export const notchGap = (fc: number, q: number, fsOs: number): [number, number] => {
+  const bw = 10 * Math.pow(10 * Math.max(0.1, Math.min(18, q)), -0.4435), half = Math.pow(2, bw / 2);
+  return [Math.max(5, fc / half), Math.min(fsOs * 0.45, fc * half)];
+};
 export const bandSections = (t: number): number => (t === BT_BAND48 || t === BT_HBAND ? 4 : 1);
 export const bandSectionK = (k: number, n: number): number => k / Math.sqrt(Math.pow(2, 1 / n) - 1);
 /** A band's direction (`grind<n>.bell<k>_dir`): left right, up down, cross. */
@@ -182,6 +187,10 @@ const TWO_PI = 2 * Math.PI;
  */
 export class EqBands {
   readonly svf = Array.from({ length: 2 * 4 * 4 }, () => new Svf());
+  /** The high-pass half of the steep notches (notch 48, hyper notch 48), with its own corner (g2). */
+  readonly svfH = Array.from({ length: 2 * 4 * 4 }, () => new Svf());
+  readonly g2 = new Float64Array(4).fill(0.05);
+  readonly g2Step = new Float64Array(4);
   readonly t = new Int8Array(4).fill(-1);
   readonly k4 = new Float64Array(16).fill(1);
   readonly c = new Float64Array(16);
@@ -198,6 +207,7 @@ export class EqBands {
 
   reset(): void {
     for (const f of this.svf) f.reset();
+    for (const f of this.svfH) f.reset();
     for (const b of this.comb) b.fill(0);
     this.ap.fill(0);
     this.t.fill(-1);
@@ -208,7 +218,7 @@ export class EqBands {
     const k = 1 / q, A = Math.pow(10, gain / 40), c = this.c, o = 4 * b;
     if (t !== this.t[b]) {
       this.t[b] = t;
-      for (let j = 0; j < 8; j++) this.svf[(Math.floor(j / 4) * 4 + b) * 4 + (j % 4)].reset();
+      for (let j = 0; j < 8; j++) { this.svf[(Math.floor(j / 4) * 4 + b) * 4 + (j % 4)].reset(); this.svfH[(Math.floor(j / 4) * 4 + b) * 4 + (j % 4)].reset(); }
       this.comb[b].fill(0);
       this.comb[4 + b].fill(0);
       for (let j = 0; j < 5; j++) this.ap[b * 5 + j] = this.ap[(4 + b) * 5 + j] = 0;
@@ -218,8 +228,10 @@ export class EqBands {
       this.delayStep[b] = (Math.min(fsOs / fc, COMB_LEN - 2) - this.delay[b]) / n;
       this.fb[b] = 0.92 * Math.max(-1, Math.min(1, gain / 18));
     } else if (t === BT_PHASER) this.fb[b] = 0.85 * Math.min(1, Math.log2(1 + q) / Math.log2(19));
-    const gw = Math.tan((Math.PI * fc) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
+    const gap = t === BT_NOTCH48 || t === BT_HNOTCH ? notchGap(fc, q, fsOs) : null;
+    const gw = Math.tan((Math.PI * (gap ? gap[0] : fc)) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
     this.gStep[b] = (gw - this.g[b]) / n;
+    this.g2Step[b] = gap ? (Math.tan((Math.PI * gap[1]) / fsOs) - this.g2[b]) / n : 0;
     this.k[b] = k;
     c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
     switch (t) {
@@ -232,7 +244,7 @@ export class EqBands {
       case BT_BAND: c[o + 1] = k; break;
       case BT_BAND48: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); break;
       case BT_HBAND: for (let j = 0; j < 4; j++) this.k4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
-      case BT_HNOTCH: this.k4[o] = hyperBellK(k); this.k4[o + 1] = k; c[o + 1] = (A * A - 1) * hyperBellK(k); break;
+      case BT_HNOTCH: case BT_NOTCH48: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / BW8_Q[j]; c[o] = t === BT_HNOTCH ? A * A : 1; break;
       case BT_COMB: case BT_PHASER: break;
       default: for (let j = 0; j < 4; j++) this.k4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
     }
@@ -271,12 +283,17 @@ export class EqBands {
           v = kk * f.bp;
         }
         if (t === BT_HBAND) v *= this.c[4 * b];
-      } else if (t === BT_HNOTCH) {
-        const f0 = this.svf[o], f1 = this.svf[o + 1];
-        f0.process(v, g, this.k4[4 * b]);
-        v += this.c[4 * b + 1] * f0.bp;
-        f1.process(v, g, this.k4[4 * b + 1]);
-        v = f1.lp + f1.hp;
+      } else if (t === BT_HNOTCH || t === BT_NOTCH48) {
+        // the gap: a low-pass (below it) and a high-pass (above it), 48 dB/oct each, side by side; hyper lifts both by Gain
+        let yl = v, yh = v;
+        for (let j = 0; j < 4; j++) {
+          const fl = this.svf[o + j], fh = this.svfH[o + j], kk = this.k4[4 * b + j];
+          fl.process(yl, g, kk);
+          yl = fl.lp;
+          fh.process(yh, this.g2[b], kk);
+          yh = fh.hp;
+        }
+        v = (yl + yh) * this.c[4 * b];
       } else if (t === BT_LC48 || t === BT_HC48) {
         for (let j = 0; j < 4; j++) {
           const f = this.svf[o + j];
@@ -296,6 +313,7 @@ export class EqBands {
   step(): void {
     for (let b = 0; b < 4; b++) {
       this.g[b] += this.gStep[b];
+      this.g2[b] += this.g2Step[b];
       if (this.t[b] === BT_COMB) this.delay[b] += this.delayStep[b];
     }
     this.pos = (this.pos + 1) & (COMB_LEN - 1);
@@ -409,6 +427,9 @@ class Stage {
   }
   /** BELLS: per bell its filter (per channel), coefficient (stepped per sample), 1/Q and gain - 1. */
   readonly bSvf = Array.from({ length: 2 * GRIND_BELLS * 4 }, () => new Svf());
+  readonly bSvfH = Array.from({ length: 2 * GRIND_BELLS * 4 }, () => new Svf());
+  readonly bG2 = new Float64Array(GRIND_BELLS).fill(0.05);
+  readonly bG2Step = new Float64Array(GRIND_BELLS);
   /** Per bell: its type, its four sections' 1/Q (the 48 dB cuts) and its output mix c0..c3. */
   readonly bT = new Int8Array(GRIND_BELLS).fill(BT_BELL);
   readonly bK4 = new Float64Array(4 * GRIND_BELLS).fill(1);
@@ -758,12 +779,17 @@ class Stage {
               v = kk * f.bp;
             }
             if (t === BT_HBAND) v *= this.bC[4 * b];
-          } else if (t === BT_HNOTCH) {
-            const f0 = this.bSvf[o], f1 = this.bSvf[o + 1];
-            f0.process(v, g, this.bK4[4 * b]);
-            v += this.bC[4 * b + 1] * f0.bp;
-            f1.process(v, g, this.bK4[4 * b + 1]);
-            v = f1.lp + f1.hp;
+          } else if (t === BT_HNOTCH || t === BT_NOTCH48) {
+            // the gap: a low-pass and a high-pass, 48 dB/oct each, side by side; hyper lifts both by Gain
+            let yl = v, yh = v;
+            for (let j = 0; j < 4; j++) {
+              const fl = this.bSvf[o + j], fh = this.bSvfH[o + j], kk = this.bK4[4 * b + j];
+              fl.process(yl, g, kk);
+              yl = fl.lp;
+              fh.process(yh, this.bG2[b], kk);
+              yh = fh.hp;
+            }
+            v = (yl + yh) * this.bC[4 * b];
           } else if (t === BT_LC48 || t === BT_HC48) {
             for (let j = 0; j < 4; j++) {
               const f = this.bSvf[o + j];
@@ -904,6 +930,7 @@ export class Grind {
     for (const s of this.stages) {
       for (const f of s.svf) f.reset();
       for (const f of s.bSvf) f.reset();
+      for (const f of s.bSvfH) f.reset();
       for (const c of s.bComb) c.fill(0);
       s.bAp.fill(0);
       for (const f of s.phSvf) f.reset();
@@ -1015,6 +1042,7 @@ export class Grind {
         s.ftype = ftype;
         for (const f of s.svf) f.reset();
         for (const f of s.bSvf) f.reset();
+        for (const f of s.bSvfH) f.reset();
         s.ap.fill(0);
       }
       if (ftype === GF_BELLS) {
@@ -1057,7 +1085,7 @@ export class Grind {
           const t = cur[bp.type], q = cur[bp.q], k = 1 / q, A = Math.pow(10, gain / 40), c = s.bC, o = 4 * b;
           if (t !== s.bT[b]) {
             s.bT[b] = t;
-            for (let j = 0; j < 8; j++) s.bSvf[(Math.floor(j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset();
+            for (let j = 0; j < 8; j++) { s.bSvf[(Math.floor(j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); s.bSvfH[(Math.floor(j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); }
             s.bComb[b].fill(0);
             s.bComb[GRIND_BELLS + b].fill(0);
             for (let j = 0; j < 5; j++) s.bAp[b * 5 + j] = s.bAp[(GRIND_BELLS + b) * 5 + j] = 0;
@@ -1067,8 +1095,10 @@ export class Grind {
             s.bFb[b] = 0.92 * Math.max(-1, Math.min(1, gain / 18));
           } else if (t === BT_PHASER) s.bFb[b] = 0.85 * Math.min(1, Math.log2(1 + q) / Math.log2(19));
           // the shelves' corner moves with the gain (Simper's shelves), so the gain's middle sits at Freq
-          const gw = Math.tan((Math.PI * bfc) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
+          const gap = t === BT_NOTCH48 || t === BT_HNOTCH ? notchGap(bfc, q, fsOs) : null;
+          const gw = Math.tan((Math.PI * (gap ? gap[0] : bfc)) / fsOs) * (t === BT_LS ? 1 / Math.sqrt(A) : t === BT_HS ? Math.sqrt(A) : 1);
           s.bGStep[b] = (gw - s.bG[b]) / n;
+          s.bG2Step[b] = gap ? (Math.tan((Math.PI * gap[1]) / fsOs) - s.bG2[b]) / n : 0;
           s.bK[b] = k;
           c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
           switch (t) {
@@ -1081,7 +1111,7 @@ export class Grind {
             case BT_BAND: c[o + 1] = k; break; // only the band round Freq, its centre at 0 dB
             case BT_BAND48: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
             case BT_HBAND: for (let j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
-            case BT_HNOTCH: s.bK4[o] = hyperBellK(k); s.bK4[o + 1] = k; c[o + 1] = (A * A - 1) * hyperBellK(k); break;
+            case BT_HNOTCH: case BT_NOTCH48: for (let j = 0; j < 4; j++) s.bK4[o + j] = 1 / BW8_Q[j]; c[o] = t === BT_HNOTCH ? A * A : 1; break;
             case BT_COMB: case BT_PHASER: break;
             default: for (let j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j === 3 ? q / 0.7071 : 1));
           }
@@ -1241,6 +1271,7 @@ export class Grind {
         if (s.ftype === GF_COMB) s.delay += s.delayStep;
         else if (s.ftype === GF_BELLS) for (let b = 0; b < GRIND_BELLS; b++) {
           s.bG[b] += s.bGStep[b];
+          s.bG2[b] += s.bG2Step[b];
           if (s.bT[b] === BT_COMB) s.bDelay[b] += s.bDelayStep[b];
         }
         if (s.phOn) for (let j = 0; j < s.phN; j++) {

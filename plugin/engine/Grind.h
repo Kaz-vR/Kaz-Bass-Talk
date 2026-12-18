@@ -27,8 +27,13 @@ constexpr int BT_BAND = 8, BT_COMB = 9, BT_PHASER = 10;
 // band 48 (as grind.ts): four band-passes in a row, 24 dB/oct each side, each section widened; BT_BAND is band 12
 constexpr int BT_BAND48 = 11;
 // HYPER NOTCH / HYPER BAND (owner's call, 18 Dec; grind.ts): Gain is the lift
-constexpr int BT_HNOTCH = 12, BT_HBAND = 13;
-inline double hyperBellK(double k) { return 3 * k; }
+constexpr int BT_HNOTCH = 12, BT_HBAND = 13, BT_NOTCH48 = 14;
+// the steep notches' gap (grind.ts notchGap): Q 18 = 1 octave ... Q 0.1 = 10 octaves around Freq; the two corners in Hz
+inline void notchGap(double fc, double q, double fsOs, double& lo, double& hi) {
+  const double bw = 10 * std::pow(10 * std::fmax(0.1, std::fmin(18.0, q)), -0.4435), half = std::pow(2.0, bw / 2);
+  lo = std::fmax(5.0, fc / half);
+  hi = std::fmin(fsOs * 0.45, fc * half);
+}
 inline int bandSections(int t) { return (t == BT_BAND48 || t == BT_HBAND) ? 4 : 1; }
 inline double bandSectionK(double k, int n) { return k / std::sqrt(std::pow(2.0, 1.0 / n) - 1); }
 constexpr int BD_LR = 0, BD_UD = 1, BD_CROSS = 2;  // a band's direction (as grind.ts)
@@ -234,6 +239,8 @@ inline double ampCurveIntegral(double u) { return tanhIntegral(AMP_GAIN * u + AM
 // The EQ part's four bands (owner's call, 16 Dec): the moving filter's eleven band types, held still (as grind.ts EqBands).
 struct EqBands {
   Svf svf[2 * 4 * 4];
+  Svf svfH[2 * 4 * 4];  // the steep notches' high-pass half, with its own corner g2
+  double g2[4] = {0.05, 0.05, 0.05, 0.05}, g2Step[4] = {};
   int t[4] = {-1, -1, -1, -1};
   double k4[16] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}, c[16] = {};
   bool on[4] = {};
@@ -244,6 +251,7 @@ struct EqBands {
 
   void reset() {
     for (auto& f : svf) f.reset();
+    for (auto& f : svfH) f.reset();
     for (auto& b : comb) b.fill(0);
     std::fill(std::begin(ap), std::end(ap), 0.0);
     for (int& x : t) x = -1;
@@ -254,7 +262,7 @@ struct EqBands {
     const int o = 4 * b;
     if (tp != t[b]) {
       t[b] = tp;
-      for (int j = 0; j < 8; j++) svf[((j / 4) * 4 + b) * 4 + (j % 4)].reset();
+      for (int j = 0; j < 8; j++) { svf[((j / 4) * 4 + b) * 4 + (j % 4)].reset(); svfH[((j / 4) * 4 + b) * 4 + (j % 4)].reset(); }
       comb[b].fill(0);
       comb[4 + b].fill(0);
       for (int j = 0; j < 5; j++) ap[b * 5 + j] = ap[(4 + b) * 5 + j] = 0;
@@ -265,8 +273,12 @@ struct EqBands {
       fb[b] = 0.92 * std::fmax(-1.0, std::fmin(1.0, gain / 18));
     } else if (tp == BT_PHASER)
       fb[b] = 0.85 * std::fmin(1.0, std::log2(1 + q) / std::log2(19.0));
-    const double gw = std::tan((PI * fc) / fsOs) * (tp == BT_LS ? 1 / std::sqrt(A) : tp == BT_HS ? std::sqrt(A) : 1.0);
+    double gapLo = fc, gapHi = fc;
+    const bool gap = tp == BT_NOTCH48 || tp == BT_HNOTCH;
+    if (gap) notchGap(fc, q, fsOs, gapLo, gapHi);
+    const double gw = std::tan((PI * gapLo) / fsOs) * (tp == BT_LS ? 1 / std::sqrt(A) : tp == BT_HS ? std::sqrt(A) : 1.0);
     gStep[b] = (gw - g[b]) / n;
+    g2Step[b] = gap ? (std::tan((PI * gapHi) / fsOs) - g2[b]) / n : 0.0;
     k[b] = kk;
     c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
     switch (tp) {
@@ -279,7 +291,7 @@ struct EqBands {
       case BT_BAND: c[o + 1] = kk; break;
       case BT_BAND48: for (int j = 0; j < 4; j++) k4[o + j] = bandSectionK(kk, bandSections(tp)); break;
       case BT_HBAND: for (int j = 0; j < 4; j++) k4[o + j] = bandSectionK(kk, bandSections(tp)); c[o] = A * A; break;
-      case BT_HNOTCH: k4[o] = hyperBellK(kk); k4[o + 1] = kk; c[o + 1] = (A * A - 1) * hyperBellK(kk); break;
+      case BT_HNOTCH: case BT_NOTCH48: for (int j = 0; j < 4; j++) k4[o + j] = 1 / BW8_Q[j]; c[o] = tp == BT_HNOTCH ? A * A : 1.0; break;
       case BT_COMB: case BT_PHASER: break;
       default: for (int j = 0; j < 4; j++) k4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
     }
@@ -323,13 +335,19 @@ struct EqBands {
           v = kk * f.bp;
         }
         if (tp == BT_HBAND) v *= c[4 * b];
-      } else if (tp == BT_HNOTCH) {
-        Svf& f0 = svf[o];
-        Svf& f1 = svf[o + 1];
-        f0.process(v, gb, k4[4 * b]);
-        v += c[4 * b + 1] * f0.bp;
-        f1.process(v, gb, k4[4 * b + 1]);
-        v = f1.lp + f1.hp;
+      } else if (tp == BT_HNOTCH || tp == BT_NOTCH48) {
+        // the gap: a low-pass and a high-pass, 48 dB/oct each, side by side; hyper lifts both by Gain
+        double yl = v, yh = v;
+        for (int j = 0; j < 4; j++) {
+          Svf& fl = svf[o + j];
+          Svf& fh = svfH[o + j];
+          const double kk = k4[4 * b + j];
+          fl.process(yl, gb, kk);
+          yl = fl.lp;
+          fh.process(yh, g2[b], kk);
+          yh = fh.hp;
+        }
+        v = (yl + yh) * c[4 * b];
       } else if (tp == BT_LC48 || tp == BT_HC48) {
         for (int j = 0; j < 4; j++) {
           Svf& f = svf[o + j];
@@ -349,6 +367,7 @@ struct EqBands {
   void step() {
     for (int b = 0; b < 4; b++) {
       g[b] += gStep[b];
+      g2[b] += g2Step[b];
       if (t[b] == BT_COMB) delay[b] += delayStep[b];
     }
     pos = (pos + 1) & (GRIND_COMB_LEN - 1);
@@ -372,6 +391,8 @@ struct GrindStage {
   Svf svf[2];
   // BELLS: per bell its filter (per channel), stepped coefficient, 1/Q, gain - 1; bells 2-4's own wander; positions
   Svf bSvf[2 * GRIND_BELLS * 4];
+  Svf bSvfH[2 * GRIND_BELLS * 4];
+  double bG2[GRIND_BELLS] = {0.05, 0.05, 0.05, 0.05}, bG2Step[GRIND_BELLS] = {};
   // PHASER
   bool phOn = false;
   int phN = 4;
@@ -660,13 +681,19 @@ struct GrindStage {
               v = kk * f.bp;
             }
             if (t == BT_HBAND) v *= bC[4 * b];
-          } else if (t == BT_HNOTCH) {
-            Svf& f0 = bSvf[o];
-            Svf& f1 = bSvf[o + 1];
-            f0.process(v, gb, bK4[4 * b]);
-            v += bC[4 * b + 1] * f0.bp;
-            f1.process(v, gb, bK4[4 * b + 1]);
-            v = f1.lp + f1.hp;
+          } else if (t == BT_HNOTCH || t == BT_NOTCH48) {
+            // the gap: a low-pass and a high-pass, 48 dB/oct each, side by side; hyper lifts both by Gain
+            double yl = v, yh = v;
+            for (int j = 0; j < 4; j++) {
+              Svf& fl = bSvf[o + j];
+              Svf& fh = bSvfH[o + j];
+              const double kk = bK4[4 * b + j];
+              fl.process(yl, gb, kk);
+              yl = fl.lp;
+              fh.process(yh, bG2[b], kk);
+              yh = fh.hp;
+            }
+            v = (yl + yh) * bC[4 * b];
           } else if (t == BT_LC48 || t == BT_HC48) {
             for (int j = 0; j < 4; j++) {
               Svf& f = bSvf[o + j];
@@ -774,6 +801,7 @@ class Grind {
     for (auto& s : stages) {
       for (auto& f : s.svf) f.reset();
       for (auto& f : s.bSvf) f.reset();
+      for (auto& f : s.bSvfH) f.reset();
       for (auto& c : s.bComb) c.fill(0);
       for (double& a : s.bAp) a = 0;
       for (auto& f : s.phSvf) f.reset();
@@ -873,6 +901,7 @@ class Grind {
         s.ftype = ftype;
         for (auto& f : s.svf) f.reset();
         for (auto& f : s.bSvf) f.reset();
+        for (auto& f : s.bSvfH) f.reset();
         for (double& a : s.ap) a = 0;
       }
       if (ftype == GF_BELLS) {
@@ -915,7 +944,7 @@ class Grind {
           const int o = 4 * b;
           if (t != s.bT[b]) {
             s.bT[b] = t;
-            for (int j = 0; j < 8; j++) s.bSvf[((j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset();
+            for (int j = 0; j < 8; j++) { s.bSvf[((j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); s.bSvfH[((j / 4) * GRIND_BELLS + b) * 4 + (j % 4)].reset(); }
             s.bComb[b].fill(0);
             s.bComb[GRIND_BELLS + b].fill(0);
             for (int j = 0; j < 5; j++) s.bAp[b * 5 + j] = s.bAp[(GRIND_BELLS + b) * 5 + j] = 0;
@@ -925,8 +954,12 @@ class Grind {
             s.bFb[b] = 0.92 * std::fmax(-1.0, std::fmin(1.0, gain / 18));
           } else if (t == BT_PHASER)
             s.bFb[b] = 0.85 * std::fmin(1.0, std::log2(1 + q) / std::log2(19.0));
-          const double gw = std::tan((PI * bfc) / fsOs) * (t == BT_LS ? 1 / std::sqrt(A) : t == BT_HS ? std::sqrt(A) : 1.0);
+          double gapLo = bfc, gapHi = bfc;
+          const bool gap = t == BT_NOTCH48 || t == BT_HNOTCH;
+          if (gap) notchGap(bfc, q, fsOs, gapLo, gapHi);
+          const double gw = std::tan((PI * gapLo) / fsOs) * (t == BT_LS ? 1 / std::sqrt(A) : t == BT_HS ? std::sqrt(A) : 1.0);
           s.bGStep[b] = (gw - s.bG[b]) / n;
+          s.bG2Step[b] = gap ? (std::tan((PI * gapHi) / fsOs) - s.bG2[b]) / n : 0.0;
           s.bK[b] = k;
           c[o] = c[o + 1] = c[o + 2] = c[o + 3] = 0;
           switch (t) {
@@ -939,7 +972,7 @@ class Grind {
             case BT_BAND: c[o + 1] = k; break;
             case BT_BAND48: for (int j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); break;
             case BT_HBAND: for (int j = 0; j < 4; j++) s.bK4[o + j] = bandSectionK(k, bandSections(t)); c[o] = A * A; break;
-            case BT_HNOTCH: s.bK4[o] = hyperBellK(k); s.bK4[o + 1] = k; c[o + 1] = (A * A - 1) * hyperBellK(k); break;
+            case BT_HNOTCH: case BT_NOTCH48: for (int j = 0; j < 4; j++) s.bK4[o + j] = 1 / BW8_Q[j]; c[o] = t == BT_HNOTCH ? A * A : 1.0; break;
             case BT_COMB: case BT_PHASER: break;
             default: for (int j = 0; j < 4; j++) s.bK4[o + j] = 1 / (BW8_Q[j] * (j == 3 ? q / 0.7071 : 1.0));
           }
@@ -1157,6 +1190,7 @@ class Grind {
       else if (s.ftype == GF_BELLS)
         for (int b = 0; b < GRIND_BELLS; b++) {
           s.bG[b] += s.bGStep[b];
+          s.bG2[b] += s.bG2Step[b];
           if (s.bT[b] == BT_COMB) s.bDelay[b] += s.bDelayStep[b];
         }
       if (s.phOn)

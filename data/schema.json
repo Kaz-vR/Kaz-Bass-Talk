@@ -9014,7 +9014,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind1",
@@ -9111,7 +9112,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind1",
@@ -9208,7 +9210,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind1",
@@ -9305,7 +9308,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind1",
@@ -9563,7 +9567,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind1",
@@ -9623,7 +9628,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind1",
@@ -9683,7 +9689,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind1",
@@ -9743,7 +9750,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind1",
@@ -9995,7 +10003,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind2",
@@ -10092,7 +10101,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind2",
@@ -10189,7 +10199,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind2",
@@ -10286,7 +10297,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind2",
@@ -10544,7 +10556,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind2",
@@ -10604,7 +10617,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind2",
@@ -10664,7 +10678,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind2",
@@ -10724,7 +10739,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind2",
@@ -10976,7 +10992,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind3",
@@ -11073,7 +11090,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind3",
@@ -11170,7 +11188,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind3",
@@ -11267,7 +11286,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind3",
@@ -11525,7 +11545,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind3",
@@ -11585,7 +11606,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind3",
@@ -11645,7 +11667,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind3",
@@ -11705,7 +11728,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind3",
@@ -11957,7 +11981,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind4",
@@ -12054,7 +12079,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind4",
@@ -12151,7 +12177,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind4",
@@ -12248,7 +12275,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind4",
@@ -12506,7 +12534,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind4",
@@ -12566,7 +12595,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind4",
@@ -12626,7 +12656,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind4",
@@ -12686,7 +12717,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind4",
@@ -27382,7 +27414,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind5",
@@ -27479,7 +27512,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind5",
@@ -27576,7 +27610,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind5",
@@ -27673,7 +27708,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind5",
@@ -27931,7 +27967,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind5",
@@ -27991,7 +28028,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind5",
@@ -28051,7 +28089,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind5",
@@ -28111,7 +28150,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind5",
@@ -28427,7 +28467,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind6",
@@ -28524,7 +28565,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind6",
@@ -28621,7 +28663,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind6",
@@ -28718,7 +28761,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind6",
@@ -28976,7 +29020,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind6",
@@ -29036,7 +29081,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind6",
@@ -29096,7 +29142,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind6",
@@ -29156,7 +29203,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind6",
@@ -29472,7 +29520,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind7",
@@ -29569,7 +29618,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind7",
@@ -29666,7 +29716,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind7",
@@ -29763,7 +29814,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind7",
@@ -30021,7 +30073,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind7",
@@ -30081,7 +30134,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind7",
@@ -30141,7 +30195,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind7",
@@ -30201,7 +30256,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind7",
@@ -30517,7 +30573,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind8",
@@ -30614,7 +30671,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind8",
@@ -30711,7 +30769,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind8",
@@ -30808,7 +30867,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind8",
@@ -31066,7 +31126,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "low shelf",
       "group": "grind8",
@@ -31126,7 +31187,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind8",
@@ -31186,7 +31248,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "bell",
       "group": "grind8",
@@ -31246,7 +31309,8 @@
         "phaser",
         "band 48",
         "hyper notch",
-        "hyper band"
+        "hyper band",
+        "notch 48"
       ],
       "default": "high shelf",
       "group": "grind8",
