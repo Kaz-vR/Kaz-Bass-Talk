@@ -3443,8 +3443,9 @@ export class SynthView {
     const rate = this.knob(`${L}.rate`, 'Rate', 'lg');
     // Synced: the note value sits where the rate dial was, with the same label.
     const note = h('div', 'k k-lg note-cell', this.selector(id, { label: (o) => o }), h('div', 'k-label', 'Rate'));
-    // VIBRATO has its own Rate (3-12 Hz) and Depth (±0-50 cents): realistic only (owner's call)
-    const vibRateK = this.knob(`${L}.vib_rate`, 'Rate', 'lg', { fmt: (v) => `${v.toFixed(1)} Hz` });
+    // VIBRATO has its own Rate (1-100 Hz, log: up to 100 so a vibrato under REPITCH -1 / -2 / -3 can be sped back up,
+    // owner's call, 22 Dec) and Depth (±0-50 cents)
+    const vibRateK = this.knob(`${L}.vib_rate`, 'Rate', 'lg', { fmt: (v) => `${v < 10 ? v.toFixed(1) : Math.round(v)} Hz` });
     // in cents on a pitch target (±50 at most), in % on the others
     const vibDepK = this.knob(`${L}.vib_depth`, 'Depth', 'lg', { fmt: (v) => (String(this.get(`mod${n}.dest`)).endsWith('pitch') ? `±${Math.round(v * 50)}¢` : `${Math.round(v * 100)}%`), deps: [`mod${n}.dest`] });
     this.watch([id, `${L}.shape`], () => {
@@ -4640,6 +4641,40 @@ export class SynthView {
       md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` })];
     // REPITCH plays the whole synth at another speed (no grains, no dry / wet): its dials go away
     this.watch(['shifter.mode'], () => shDials.forEach((d) => { d.style.display = shRep() ? 'none' : ''; }));
+    // MIDI COMPENSATE (owner's design, 22 Dec) in the dials' place in REPITCH: every played note is moved by its OCT and SEM
+    // before it reaches the synth, so a REPITCH -1 oct can still be played at the right note. LINK (on in new patches) keeps
+    // them the shift turned round; moving OCT or SEM by hand switches LINK off. OCT and SEM sit right under the shift's.
+    const linked = () => !!this.get('shifter.midi_link');
+    const mOct = () => (linked() ? -this.num('shifter.oct') : this.num('shifter.midi_oct'));
+    const mSem = () => (linked() ? -this.num('shifter.semi') : this.num('shifter.midi_semi'));
+    const byHand = (id: string, v: number) => {
+      if (linked()) {
+        this.set('shifter.midi_oct', mOct());
+        this.set('shifter.midi_semi', mSem());
+        this.set('shifter.midi_link', false);
+      }
+      this.set(id, v);
+    };
+    const midDeps = ['shifter.midi_link', 'shifter.midi_oct', 'shifter.midi_semi', 'shifter.oct', 'shifter.semi'];
+    const midiLink = h('button', 'fx-kind gr-link midi-link');
+    midiLink.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3"/><path d="M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8"/><path d="M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8"/></svg><span>LINK</span>';
+    midiLink.title = 'LINK: the notes always move against the shift (OCT and SEM), so you hear the note you play';
+    midiLink.onclick = () => {
+      // switching LINK off keeps the values it showed
+      if (linked()) { this.set('shifter.midi_oct', mOct()); this.set('shifter.midi_semi', mSem()); }
+      this.set('shifter.midi_link', !linked());
+    };
+    this.watch(['shifter.midi_link'], () => midiLink.classList.toggle('on', linked()));
+    const finGhost = this.chip('FIN', () => 0, () => {}, 0, 0, []);
+    finGhost.style.visibility = 'hidden';
+    const midi = h('div', 'midi-comp',
+      h('div', 'midi-comp-left', h('span', 'midi-comp-label', 'MIDI COMPENSATE:'), midiLink),
+      h('div', 'ob-chips',
+        this.chip('OCT', mOct, (v) => byHand('shifter.midi_oct', v), -3, 3, midDeps, 'Moves every played note by octaves'),
+        this.chip('SEM', mSem, (v) => byHand('shifter.midi_semi', v), -12, 12, midDeps, 'Moves every played note by semitones'),
+        finGhost));
+    this.watch(['shifter.mode'], () => { midi.style.display = shRep() ? '' : 'none'; });
+
     const shifter = this.obox('PITCH', 'fx-box box-shifter', {
       power: (el) => this.boolPower('shifter.on', el),
       head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
@@ -4658,7 +4693,7 @@ export class SynthView {
         const y = Math.sin(2 * Math.PI * cyc * x) + (f > 0 ? 0.35 * f * Math.sin(6 * Math.PI * cyc * x) : 0) - (f < 0 ? 0.3 * f * Math.sin(Math.PI * cyc * x) : 0);
         return 0.82 * win * Math.max(-1.1, Math.min(1.1, y));
       }),
-      dials: shDials,
+      dials: [...shDials, midi],
     });
 
     // The tail as it is: pre-delay as a gap, each type's build-up (a room's early reflections, a

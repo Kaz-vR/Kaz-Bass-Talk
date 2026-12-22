@@ -54,6 +54,7 @@ class Synth {
       raw[i] = target[i] = cur[i] = PARAMS[i].def;
     }
     dstMask.fill(1);
+    clearNoteMap();
     liveGrind.fill(-1);
     livePhaser.fill(-1);
     const float* table = getWavetable().data();
@@ -156,11 +157,47 @@ class Synth {
   }
 
   // ---------------------------------------------------------------- notes
+  /** MIDI COMPENSATE (as synth.ts): with PITCH on in REPITCH, every played note moves so the note heard is the note played. */
+  int midiOffset() const {
+    const auto& P = PI_();
+    if (!(cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5)) return 0;
+    return cur[P.shifterMidiLink] > 0.5 ? -(int)std::lround(12 * cur[P.shifterOct] + cur[P.shifterSemi])
+                                        : (int)std::lround(12 * cur[P.shifterMidiOct] + cur[P.shifterMidiSemi]);
+  }
+
   void noteOn(int note, double velocity = 0.8, int channel = -1) {
     if (velocity <= 0) {
       noteOff(note, channel);
       return;
     }
+    if (note >= 0 && note < 128) {
+      const int ch = std::max(0, std::min(16, channel + 1));
+      const int moved = std::max(0, std::min(127, note + midiOffset()));
+      if (noteMap[ch][note] >= 0 && noteMap[ch][note] != moved) noteOffMoved(noteMap[ch][note], channel);
+      noteMap[ch][note] = (int16_t)moved;
+      note = moved;
+    }
+    noteOnMoved(note, velocity, channel);
+  }
+
+  void noteOff(int note, int channel = -1) {
+    if (note >= 0 && note < 128) {
+      const int ch = std::max(0, std::min(16, channel + 1));
+      if (noteMap[ch][note] >= 0) {
+        const int moved = noteMap[ch][note];
+        noteMap[ch][note] = -1;
+        note = moved;
+      }
+    }
+    noteOffMoved(note, channel);
+  }
+
+ private:
+  /** Where each played key went, per MIDI channel (-1 = index 0). */
+  int16_t noteMap[17][128];
+  void clearNoteMap() { for (auto& c : noteMap) for (auto& n : c) n = -1; }
+
+  void noteOnMoved(int note, double velocity, int channel) {
     // (HYPER's RETRIG removed, as synth.ts: the copies always swing on freely; hyper.retrig is ignored)
     if (!(poly <= 1 && cur[PI_().legato] > 0.5 && voices[0]->gate)) {
       wobStart = songBeat;
@@ -217,7 +254,7 @@ class Synth {
     }
   }
 
-  void noteOff(int note, int channel = -1) {
+  void noteOffMoved(int note, int channel) {
     if (poly <= 1) {
       const bool wasCurrent = stackLen > 0 && stack[stackLen - 1] == note;
       removeFromStack(note);
@@ -230,8 +267,11 @@ class Synth {
       if (v->gate && v->note == note && (channel < 0 || v->channel == channel)) v->release();
   }
 
+
+ public:
   void allNotesOff() {
     stackLen = 0;
+    clearNoteMap();
     for (auto& v : voices) v->release();
   }
 

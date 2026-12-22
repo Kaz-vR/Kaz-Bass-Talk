@@ -96,7 +96,9 @@ constexpr int LFO_COUNT = 6;
 /** wobble.shape option indices with their own handling (the rest are WOB_TEMPLATE_ARRAYS). */
 constexpr int WOB_RANDOM = 6, WOB_CUSTOM = 7;
 constexpr int SLOT_COUNT = 9;  // the mod matrix's rows
-constexpr double SYNC_BEATS[16] = {0, 16, 8, 4, 2, 3, 1, 1.5, 2.0 / 3, 0.5, 0.75, 1.0 / 3, 0.25, 0.375, 1.0 / 6, 0.125};
+// the LFO note values (lfo<n>.sync's options, as params.ts): down to 1/128, straight, dotted and triplet (owner's call, 22 Dec)
+constexpr double SYNC_BEATS[26] = {0, 16, 8, 4, 8.0 / 3, 2, 3, 4.0 / 3, 1, 1.5, 2.0 / 3, 0.5, 0.75, 1.0 / 3, 0.25, 0.375, 1.0 / 6,
+                                   0.125, 0.1875, 1.0 / 12, 0.0625, 0.09375, 1.0 / 24, 1.0 / 32, 3.0 / 64, 1.0 / 48};
 
 constexpr int SRC_LFO1 = 1, SRC_LFO2 = 2, SRC_MOD_ENV = 3, SRC_AMP_ENV = 4, SRC_VEL = 5, SRC_KEY = 6, SRC_MODWHEEL = 7,
               SRC_LFO3 = 8, SRC_LFO4 = 9, SRC_LFO5 = 10, SRC_LFO6 = 11;
@@ -184,7 +186,7 @@ struct ParamIndex {
   // the four custom LFOs: 'wobble.*' and 'wobble2.*' .. 'wobble4.*'
   struct Wob { int on, rate, free, hz, shape, pts, phase, smooth, oneShot, master, dests[4], amts[4], offs[4], x[32], y[32], s[32]; };
   Wob wob[4];
-  int flangerMix, flangerRate, flangerFb, shifterOct, shifterSemi, shifterFine, shifterMix, shifterFb, shifterGrain, shifterFormant;
+  int flangerMix, flangerRate, flangerFb, shifterMidiOct, shifterMidiSemi, shifterMidiLink, shifterOct, shifterSemi, shifterFine, shifterMix, shifterFb, shifterGrain, shifterFormant;
   int hyperOn, hyperRate, hyperDetune, hyperRetrig, hyperUnison, hyperMix, hyperSize, hyperDimMix;
   int reverbType, reverbDecay, reverbPre, reverbOct, eqHighcut;
   int amp[4], mod[4], vibDepth, vibRate, vibDelay, vibFade;
@@ -253,6 +255,7 @@ struct ParamIndex {
     flangerMix = ix("flanger.mix"); flangerRate = ix("flanger.rate"); flangerFb = ix("flanger.feedback");
     hyperOn = ix("hyper.on"); hyperRate = ix("hyper.rate"); hyperDetune = ix("hyper.detune"); hyperRetrig = ix("hyper.retrig");
     hyperUnison = ix("hyper.unison"); hyperMix = ix("hyper.mix"); hyperSize = ix("hyper.size"); hyperDimMix = ix("hyper.dim_mix");
+    shifterMidiOct = ix("shifter.midi_oct"); shifterMidiSemi = ix("shifter.midi_semi"); shifterMidiLink = ix("shifter.midi_link");
     shifterOct = ix("shifter.oct"); shifterSemi = ix("shifter.semi"); shifterFine = ix("shifter.fine"); shifterMix = ix("shifter.mix");
     shifterFb = ix("shifter.feedback"); shifterGrain = ix("shifter.grain"); shifterFormant = ix("shifter.formant");
     reverbType = ix("reverb.type"); reverbDecay = ix("reverb.decay"); reverbPre = ix("reverb.predelay"); reverbOct = ix("reverb.octave");

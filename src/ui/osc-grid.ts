@@ -712,6 +712,37 @@ export class OscGrid {
         }
       };
       fits.push(chipFit);
+      // --- PITCH in REPITCH: MIDI COMPENSATE in the knobs' place (owner's design, 22 Dec). Its OCT and SEM take the header
+      // chips' columns exactly (a hidden FIN keeps the third), their values on the knob labels' line; the caption's ink on
+      // the title's, its labels' line; LINK under the caption, on the values' line.
+      const midi = qo('.midi-comp', p);
+      const midiFit = (): void => {
+        if (!midi || !chips) return;
+        this.ac(midi, 'gk-contents');
+        const left = q('.midi-comp-left', midi); this.ac(left, 'gk-contents');
+        const mc = q('.ob-chips', midi);
+        for (const [k2, v2] of [['position', 'absolute'], ['left', `${PSH * u - cl}px`], ['top', `${PSH * u - ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none'], ['display', 'block']]) imp(mc, k2, v2);
+        const T2 = OSC_TEXT, LFS = T2.cl.size, VFS = T2.cv.size;
+        const bLab = baselineOf(p, T2.cl.fam, String(T2.cl.w), LFS, T2.cl.ls, LFS), bVal = baselineOf(p, T2.cv.fam, String(T2.cv.w), VFS, T2.cv.ls, VFS);
+        const top = GRID_BOTTOM - bVal - 4.9 - LFS;      // the value's baseline on the knob labels' line
+        const hs = qa('.chip', chips), ms = qa('.chip', mc);
+        ms.forEach((c, i) => {
+          const hc = hs[i]; if (!hc) return;
+          for (const sel of ['.chip-label', '.chip-val']) {
+            const from = q(sel, hc), to = q(sel, c);
+            for (const k2 of ['font-family', 'font-weight', 'font-size', 'letter-spacing', 'line-height', 'margin', 'padding']) imp(to, k2, from.style.getPropertyValue(k2));
+          }
+          Object.assign(c.style, { position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0', whiteSpace: 'nowrap', pointerEvents: c.style.visibility === 'hidden' ? 'none' : 'auto', flex: 'none' });
+          for (const [k2, v2] of [['gap', '4.9px'], ['border', '0'], ['background', 'transparent'], ['margin', '0'], ['width', hc.style.getPropertyValue('width')], ['height', 'auto'], ['left', hc.style.getPropertyValue('left')], ['top', `${top}px`], ['translate', 'none']]) imp(c, k2, v2);
+        });
+        const cap = q('.midi-comp-label', midi);
+        line(cap, { fam: T2.cl.fam, w: T2.cl.w, fs: T2.cl.size, ls: T2.cl.ls, x: 3 * u, base: top + bLab });
+        const link = q('.midi-link', midi);
+        Object.assign(link.style, { position: 'absolute', width: 'auto', height: 'auto', margin: '0', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', translate: 'none' });
+        const valMid = GRID_BOTTOM - VFS * 0.36;          // the middle of the values' capitals
+        link.style.left = `${3 * u - 1 + PSH * u - cl}px`; link.style.top = `${valMid - link.offsetHeight / 2 + PSH * u - ct}px`;
+      };
+      fits.push(midiFit);
       // --- the picture: 1 unit in from each side of the grid, its middle on the middle of row 7
       const pr = qo('.ob-print', p);
       if (pr) { pos(pr, 2.5, 8 - 3.75, 22, 7.5); imp(pr, 'padding', '0'); imp(pr, 'display', 'block'); const c = qo('canvas.disp', pr); if (c) Object.assign(c.style, { width: '100%', height: '100%', position: 'static', display: 'block' }); }
@@ -785,7 +816,7 @@ export class OscGrid {
         const shown = slots.length, c0 = (5 - shown) / 2;
         slots.forEach((grp, i) => grp.forEach((kk) => knobCol(kk, c0 + i)));
       }
-      const refit = (): void => { headFit(); chipFit(); labFits.forEach((f) => f()); ledFit(); };
+      const refit = (): void => { headFit(); chipFit(); midiFit(); labFits.forEach((f) => f()); ledFit(); };
       // --- lights: positioned by their centre on the unit grid
       const ledFit = (): void => {
         const at = (btn: HTMLElement | null, cx: number, cy: number, right = false, leftEdge = false): void => {
@@ -811,7 +842,7 @@ export class OscGrid {
       fits.push(...[refit]);
       const sel2 = sn; if (sel2) { const mo = new MutationObserver(refit); mo.observe(sel2, { childList: true, subtree: true }); sel2.addEventListener('change', refit); this.undo.push(() => { mo.disconnect(); sel2.removeEventListener('change', refit); }); }
       // the chips' values change (OCT -1 to 0): their row is placed by its ink again
-      const ch2 = chips; if (ch2) { const mo = new MutationObserver(() => chipFit()); mo.observe(ch2, { childList: true, subtree: true, characterData: true }); this.undo.push(() => mo.disconnect()); }
+      const ch2 = chips; if (ch2) { const mo = new MutationObserver(() => { chipFit(); midiFit(); }); mo.observe(ch2, { childList: true, subtree: true, characterData: true }); this.undo.push(() => mo.disconnect()); }
     };
     this.layBox = layPanel;
     for (const k of Object.keys(PANELS) as PanelKey[]) layPanel(panels[k], k);

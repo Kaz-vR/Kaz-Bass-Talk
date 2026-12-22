@@ -108,7 +108,9 @@ export const lfoPerNote = (shape: number): boolean => (shape >= LFO_BLOOM && sha
 export const lfoBendPow = (bend: number): number => Math.pow(4, 2 * bend - 1);
 export const LFO_COUNT = 6;
 export const SLOT_COUNT = 9; // the mod matrix's rows
-export const SYNC_BEATS = [0, 16, 8, 4, 2, 3, 1, 1.5, 2 / 3, 0.5, 0.75, 1 / 3, 0.25, 0.375, 1 / 6, 0.125];
+// the LFO note values, in lfo<n>.sync's order: down to 1/128, straight, dotted and triplet (owner's call, 22 Dec)
+export const SYNC_BEATS = [0, 16, 8, 4, 8 / 3, 2, 3, 4 / 3, 1, 1.5, 2 / 3, 0.5, 0.75, 1 / 3, 0.25, 0.375, 1 / 6,
+  0.125, 0.1875, 1 / 12, 0.0625, 0.09375, 1 / 24, 1 / 32, 3 / 64, 1 / 48];
 
 // Mod matrix sources / destinations (schema option order).
 export const SRC_LFO1 = 1, SRC_LFO2 = 2, SRC_MOD_ENV = 3, SRC_AMP_ENV = 4, SRC_VEL = 5, SRC_KEY = 6, SRC_MODWHEEL = 7,
@@ -262,7 +264,7 @@ export const P = {
   }),
   flangerMix: ix('flanger.mix'), flangerRate: ix('flanger.rate'), flangerFb: ix('flanger.feedback'),
   hyperOn: ix('hyper.on'), hyperRate: ix('hyper.rate'), hyperDetune: ix('hyper.detune'), hyperRetrig: ix('hyper.retrig'), hyperUnison: ix('hyper.unison'), hyperMix: ix('hyper.mix'), hyperSize: ix('hyper.size'), hyperDimMix: ix('hyper.dim_mix'),
-  shifterOct: ix('shifter.oct'), shifterSemi: ix('shifter.semi'), shifterFine: ix('shifter.fine'), shifterMix: ix('shifter.mix'),
+  shifterOct: ix('shifter.oct'), shifterSemi: ix('shifter.semi'), shifterMidiOct: ix('shifter.midi_oct'), shifterMidiSemi: ix('shifter.midi_semi'), shifterMidiLink: ix('shifter.midi_link'), shifterFine: ix('shifter.fine'), shifterMix: ix('shifter.mix'),
   shifterFb: ix('shifter.feedback'), shifterGrain: ix('shifter.grain'), shifterFormant: ix('shifter.formant'),
   reverbType: ix('reverb.type'), reverbDecay: ix('reverb.decay'), reverbPre: ix('reverb.predelay'), reverbOct: ix('reverb.octave'), eqHighcut: ix('eq.highcut'),
   amp: [ix('amp_env.attack'), ix('amp_env.decay'), ix('amp_env.sustain'), ix('amp_env.release')],

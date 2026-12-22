@@ -468,11 +468,43 @@ export class Synth {
     this.modWheel = clamp(v, 0, 1);
   }
 
+  /**
+   * MIDI COMPENSATE (owner's call, 22 Dec): with PITCH on in REPITCH mode, every played note is moved before it reaches
+   * the synth, so the note heard is the note played (REPITCH -1 oct + MIDI +1 oct = the right note, with the -1 sound).
+   * LINK = always the shift turned round (Oct and Sem, not Fine); else the box's own OCT and SEM.
+   */
+  private midiOffset(): number {
+    const c = this.cur;
+    if (!(c[P.shifterOn] >= 0.5 && c[P.shifterMode] >= 0.5)) return 0;
+    return c[P.shifterMidiLink] > 0.5 ? -Math.round(12 * c[P.shifterOct] + c[P.shifterSemi]) : Math.round(12 * c[P.shifterMidiOct] + c[P.shifterMidiSemi]);
+  }
+  /** Where each played key went (so its note off finds it even if the box changed while it was held). */
+  private readonly noteMap = new Int16Array(128).fill(-1);
+
   noteOn(note: number, velocity = 0.8): void {
     if (velocity <= 0) {
       this.noteOff(note);
       return;
     }
+    if (note >= 0 && note < 128) {
+      const moved = Math.max(0, Math.min(127, note + this.midiOffset()));
+      if (this.noteMap[note] >= 0 && this.noteMap[note] !== moved) this.noteOffMoved(this.noteMap[note]);
+      this.noteMap[note] = moved;
+      note = moved;
+    }
+    this.noteOnMoved(note, velocity);
+  }
+
+  noteOff(note: number): void {
+    if (note >= 0 && note < 128 && this.noteMap[note] >= 0) {
+      const moved = this.noteMap[note];
+      this.noteMap[note] = -1;
+      note = moved;
+    }
+    this.noteOffMoved(note);
+  }
+
+  private noteOnMoved(note: number, velocity: number): void {
     // (HYPER's RETRIG was removed, owner's call, 18 Dec: its copies always swing on freely; hyper.retrig is ignored)
     // the custom LFOs' RETRIGGER starts again at every note, but not a legato one (as the other LFOs)
     if (!(this.poly <= 1 && this.cur[P.legato] > 0.5 && this.voices[0].gate)) {
@@ -525,7 +557,7 @@ export class Synth {
     }
   }
 
-  noteOff(note: number): void {
+  private noteOffMoved(note: number): void {
     if (this.poly <= 1) {
       const wasCurrent = this.stackLen > 0 && this.stack[this.stackLen - 1] === note;
       this.removeFromStack(note);
@@ -571,6 +603,7 @@ export class Synth {
 
   allNotesOff(): void {
     this.stackLen = 0;
+    this.noteMap.fill(-1);
     for (const v of this.voices) v.release();
   }
 

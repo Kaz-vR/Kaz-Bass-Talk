@@ -2029,3 +2029,10 @@ html.in-plugin .v2 .zoom { display: none; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott4 .k { width: calc(var(--u) * 11) !important; margin: 0 !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-ott4 .k .k-label, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 .k .k-label { white-space: normal; margin: 0; text-align: center; line-height: 1.35; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg .gr-right .gr-r-row3 .k { width: calc(var(--u) * 4) !important; margin: 0 !important; }
+/* PITCH in REPITCH: MIDI COMPENSATE in the dials' place (owner's design, 22 Dec): the caption with LINK under it on the
+   left, OCT and SEM right under the shift's (a hidden FIN keeps the columns) */
+.v2 .box-shifter .midi-comp { flex: 1; align-self: stretch; display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 4px; }
+.v2 .box-shifter .midi-comp-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.v2 .box-shifter .midi-comp-label { font-size: 10px; letter-spacing: 0.1em; color: #7c7c82; line-height: 1; }
+.v2 .box-shifter .midi-link { padding: 0 !important; display: flex; align-items: center; gap: 5px; letter-spacing: 0.18em !important; font-size: 9.5px !important; line-height: 1; }
+.v2 .box-shifter .midi-link svg { flex: none; }
