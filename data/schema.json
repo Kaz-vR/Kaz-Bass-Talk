@@ -146,8 +146,8 @@
       "id": "osc1.semi",
       "label": "Osc 1 semitones",
       "type": "int",
-      "min": -24,
-      "max": 24,
+      "min": -36,
+      "max": 36,
       "default": 0,
       "unit": "st",
       "group": "osc1",
@@ -311,8 +311,8 @@
       "id": "osc2.semi",
       "label": "Osc 2 semitones",
       "type": "int",
-      "min": -24,
-      "max": 24,
+      "min": -36,
+      "max": 36,
       "default": 0,
       "unit": "st",
       "group": "osc2",
@@ -7930,13 +7930,13 @@
       "id": "shifter.semi",
       "label": "Pitch shifter semitones",
       "type": "int",
-      "min": -11,
-      "max": 11,
+      "min": -12,
+      "max": 12,
       "default": 0,
       "curve": "linear",
       "unit": "st",
       "group": "fx",
-      "describes": "The shift in semitones on top of the octaves, 11 down to 11 up."
+      "describes": "The shift in semitones on top of the octaves, 12 down to 12 up."
     },
     {
       "id": "shifter.fine",
@@ -8961,7 +8961,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind1",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind1.clock",
@@ -9518,7 +9518,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind1.ph_clock",
@@ -9946,7 +9946,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind2",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind2.clock",
@@ -10503,7 +10503,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind2.ph_clock",
@@ -10931,7 +10931,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind3",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind3.clock",
@@ -11488,7 +11488,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind3.ph_clock",
@@ -11916,7 +11916,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind4",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind4.clock",
@@ -12473,7 +12473,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind4.ph_clock",
@@ -27345,7 +27345,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind5",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind5.clock",
@@ -27902,7 +27902,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind5.ph_clock",
@@ -28394,7 +28394,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind6",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind6.clock",
@@ -28951,7 +28951,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind6.ph_clock",
@@ -29443,7 +29443,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind7",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind7.clock",
@@ -30000,7 +30000,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind7.ph_clock",
@@ -30492,7 +30492,7 @@
       "curve": "linear",
       "unit": "",
       "group": "grind8",
-      "describes": "How fast the filter moves: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the filter moves: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind8.clock",
@@ -31049,7 +31049,7 @@
       "default": 0.45,
       "curve": "linear",
       "unit": "",
-      "describes": "How fast the notches sweep: 0.1-25 Hz, or 1 bar to 1/32 when synced."
+      "describes": "How fast the notches sweep: 0 Hz (still, fully left) to 25 Hz, or 1 bar to 1/32 when synced."
     },
     {
       "id": "grind8.ph_clock",

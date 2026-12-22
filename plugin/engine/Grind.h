@@ -44,7 +44,8 @@ inline double packBells(double m1, double m2, double m3) {
 constexpr int GC_HZ = 0, GC_SYNC = 1, GC_RANDOM = 2;
 constexpr double GRIND_BEATS[6] = {4, 2, 1, 0.5, 0.25, 0.125};
 inline double grindRandomSpeed(Rng& rng) { return std::pow(2.0, 1.5 * rng.next()); }
-inline double grindHz(double rate) { return 0.1 * std::pow(2.0, rate * 8); }
+// Rate fully left = 0 Hz, the filter standing still (as grind.ts)
+inline double grindHz(double rate) { return 0.1 * std::pow(2.0, rate * 8) - 0.1 * std::pow(1 - std::fmin(1.0, std::fmax(0.0, rate)), 8); }
 inline int grindBeat(double rate) { return (int)jsRound(std::fmin(1, std::fmax(0, rate)) * 5); }
 /** grind<n>.drive_type / dist.type option order (as grind.ts: five groups, 17 types). */
 constexpr int GD_TRANS = 0, GD_SOFT = 1, GD_HARD = 2, GD_TRIODE = 3, GD_OD = 4, GD_TRANSISTOR = 5, GD_PENTODE = 6, GD_DIST = 7, GD_AMP = 8,

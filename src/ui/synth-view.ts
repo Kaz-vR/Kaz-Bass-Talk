@@ -383,6 +383,17 @@ function centerIn(list: Element | null, el: HTMLElement): void {
   l.scrollTop = el.offsetTop - l.offsetTop - (l.clientHeight - el.offsetHeight) / 2;
 }
 
+/**
+ * Bring `el` into view in its list only if it is out of view (owner's bug, 22 Dec: picking a preset while
+ * scrolled down moved the list; a row you just clicked is already in view, so nothing moves).
+ */
+function revealIn(list: Element | null, el: HTMLElement): void {
+  if (!list) return;
+  const lr = list.getBoundingClientRect(), er = el.getBoundingClientRect();
+  if (er.top >= lr.top - 1 && er.bottom <= lr.bottom + 1) return;
+  centerIn(list, el);
+}
+
 /** Small line icons for the header (drawn in SVG so they stay sharp at every zoom). */
 function icon(kind: 'prev' | 'next' | 'undo' | 'redo' | 'save'): SVGSVGElement {
   const paths: Record<typeof kind, string> = {
@@ -2664,9 +2675,24 @@ export class SynthView {
   private oscStrip(n: 1 | 2): HTMLElement {
     const o = `osc${n}`;
     const semiP = getParam(`${o}.semi`)!;
-    const oct = () => Math.trunc(this.num(`${o}.semi`) / 12);
-    const sem = () => this.num(`${o}.semi`) - 12 * oct();
-    const setSemi = (v: number) => this.set(`${o}.semi`, Math.max(semiP.min!, Math.min(semiP.max!, v)));
+    // OCT and SEM are one stored value (osc<n>.semi, in semitones); the page keeps how they were split, so a number
+    // never jumps to the other chip (owner's bug, 22 Dec: OCT 1 + SEM -5 turned into OCT 0 + SEM 7). Only a value
+    // that comes from elsewhere (a preset, undo) is split afresh: whole octaves on OCT, the rest on SEM.
+    const split = { oct: 0, sem: 0 };
+    const total = () => this.num(`${o}.semi`);
+    const resplit = () => {
+      const t = total();
+      if (12 * split.oct + split.sem === t) return;
+      split.oct = Math.max(-2, Math.min(2, Math.trunc(t / 12)));
+      split.sem = t - 12 * split.oct;
+    };
+    const oct = () => (resplit(), split.oct);
+    const sem = () => (resplit(), split.sem);
+    const setSplit = (oc: number, se: number) => {
+      split.oct = oc;
+      split.sem = se;
+      this.set(`${o}.semi`, Math.max(semiP.min!, Math.min(semiP.max!, 12 * oc + se)));
+    };
     // Shape = pulse width on pulse / pwm saw, position on the wavetable, dimmed otherwise.
     const pw = this.knob(`${o}.pulse_width`, 'Shape', 'lg', { disabled: () => !['pulse', 'pwm_saw'].includes(String(this.get(`${o}.wave`))), deps: [`${o}.wave`] });
     const wt = this.knob(`${o}.wt_pos`, 'Shape', 'lg');
@@ -2682,8 +2708,8 @@ export class SynthView {
     return this.obox(n === 1 ? 'OSC A' : 'OSC B', `c-src osc box-osc${n === 1 ? 'a' : 'b'}`, {
       power: (el) => this.levelPower(`${o}.level`, el),
       head: [waveSel, h('div', 'ob-chips',
-        this.chip('OCT', oct, (v) => setSemi(12 * v + sem()), -2, 2, [`${o}.semi`], 'Octave'),
-        this.chip('SEM', sem, (v) => setSemi(12 * oct() + v), -11, 11, [`${o}.semi`], 'Semitones'),
+        this.chip('OCT', oct, (v) => setSplit(v, sem()), -2, 2, [`${o}.semi`], 'Octave'),
+        this.chip('SEM', sem, (v) => setSplit(oct(), v), -12, 12, [`${o}.semi`], 'Semitones'),
         this.chip('FIN', () => this.num(`${o}.fine`), (v) => this.set(`${o}.fine`, v), -100, 100, [`${o}.fine`], 'Fine tune (cents)'),
       )],
       print: this.wavePrint(n, PRINT_W, PRINT_H),
@@ -4618,7 +4644,7 @@ export class SynthView {
       power: (el) => this.boolPower('shifter.on', el),
       head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
         this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves'),
-        this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -11, 11, ['shifter.semi'], 'Shift in semitones'),
+        this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -12, 12, ['shifter.semi'], 'Shift in semitones'),
         this.chip('FIN', () => this.num('shifter.fine'), (v) => this.set('shifter.fine', v), -100, 100, ['shifter.fine'], 'Fine shift (cents)'))],
       print: this.fxLine(shDeps, lit('shifter.on', 'shifter.mix'), (x) => {
         const st = 12 * this.num('shifter.oct') + this.num('shifter.semi') + this.num('shifter.fine') / 100;
@@ -6224,6 +6250,8 @@ export class SynthView {
   private renderPresetPage(): void {
     const src = this.presets;
     if (!src) return;
+    // a redraw of the same shelf keeps where its list was scrolled to
+    const keepShelf = this.pageShelf, keepTop = this.presetPage.querySelector<HTMLElement>('.pp-list')?.scrollTop ?? 0;
     const shelves = src.shelves();
     const rollPage = this.pageShelf === 'randomizer' || this.pageShelf === 'user';
     // the Randomizer's box locks (in "All controls") show while it is open
@@ -6325,6 +6353,8 @@ export class SynthView {
     // the detail
     const right = h('div', 'pp-col pp-detail');
     this.presetPage.replaceChildren(left, mid, right);
+    const kept = this.presetPage.querySelector<HTMLElement>('.pp-list');
+    if (kept && this.pageShelf === keepShelf) kept.scrollTop = keepTop;
     this.markCurrent();
   }
 
@@ -6344,7 +6374,7 @@ export class SynthView {
       r.classList.toggle('on', on);
       if (on) {
         found = true;
-        centerIn(r.closest('.pp-list'), r);
+        revealIn(r.closest('.pp-list'), r);
       }
     });
     const right = this.presetPage.querySelector('.pp-detail');
@@ -6492,7 +6522,7 @@ export class SynthView {
       r.classList.toggle('on', on);
       if (on) {
         found = true;
-        centerIn(r.closest('.pp-list'), r);
+        revealIn(r.closest('.pp-list'), r);
       }
     });
     const right = this.presetPage.querySelector('.pp-detail');

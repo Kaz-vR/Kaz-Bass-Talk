@@ -88,7 +88,9 @@ const randomSpeed = (rng: Rng): number => Math.pow(2, 1.5 * rng.next());
 export const GRIND_BEATS = [4, 2, 1, 0.5, 0.25, 0.125];
 export const GRIND_BEAT_NAMES = ['1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'];
 /** A stage's rate in Hz (when not synced): 0.1 Hz … 25.6 Hz. */
-export const grindHz = (rate: number): number => 0.1 * Math.pow(2, rate * 8);
+// owner's call, 22 Dec: Rate fully left = 0 Hz, the filter standing still; the small term only bends the very bottom
+// of the dial down to 0 (at the default 0.64 it moves the rate by 0.01 %)
+export const grindHz = (rate: number): number => 0.1 * Math.pow(2, rate * 8) - 0.1 * Math.pow(1 - Math.min(1, Math.max(0, rate)), 8);
 export const grindBeat = (rate: number): number => Math.round(Math.min(1, Math.max(0, rate)) * 5);
 /**
  * grind<n>.drive_type / dist.type option order (owner's call, 27 Nov: the drive types rebuilt in five groups, each
