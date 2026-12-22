@@ -6,7 +6,7 @@ struct ParamSpec {
   const char* id; const char* label; PType type; double min, max, def; int curve; double exponent;
   const char* unit; const char* group; const char* options; const char* describes;
 };
-constexpr int PARAM_COUNT = 1415;
+constexpr int PARAM_COUNT = 1413;
 inline const ParamSpec PARAMS[PARAM_COUNT] = {
   { "voice.polyphony", "Polyphony", PType::Int, 1, 8, 1, 0, 3, "voices", "voice", "", "1 = monophonic (legato and glide work, the bass default). 2-8 = that many notes at once, for pads, keys and chords; the oldest note is taken over when more are played." },
   { "voice.legato", "Legato", PType::Bool, 0, 1, 0, 0, 3, "", "voice", "", "On: overlapping notes slide without retriggering the envelopes (303-style). Off: every note retriggers." },
@@ -237,9 +237,7 @@ inline const ParamSpec PARAMS[PARAM_COUNT] = {
   { "shifter.oct", "Pitch shifter octave", PType::Int, -3, 3, -1, 0, 3, "oct", "fx", "", "The shift in octaves, 3 down to 3 up." },
   { "shifter.semi", "Pitch shifter semitones", PType::Int, -12, 12, 0, 0, 3, "st", "fx", "", "The shift in semitones on top of the octaves, 12 down to 12 up." },
   { "shifter.fine", "Pitch shifter fine", PType::Float, -100, 100, 0, 0, 3, "ct", "fx", "", "The shift in cents on top: a few cents up or down thickens it (micro-shift)." },
-  { "shifter.midi_oct", "Pitch MIDI compensate octaves", PType::Int, -3, 3, 0, 0, 3, "", "fx", "", "MIDI COMPENSATE (REPITCH only): every played note is moved this many octaves before it reaches the synth, so the note heard is the note played." },
-  { "shifter.midi_semi", "Pitch MIDI compensate semitones", PType::Int, -12, 12, 0, 0, 3, "", "fx", "", "MIDI COMPENSATE (REPITCH only): every played note is moved this many semitones too." },
-  { "shifter.midi_link", "Pitch MIDI compensate link", PType::Bool, 0, 1, 1, 0, 3, "", "fx", "", "LINK: MIDI COMPENSATE always undoes the shift's Oct and Sem (REPITCH -1 oct plays notes +1 oct), so the note heard is the note played; moving its OCT or SEM switches LINK off." },
+  { "shifter.keep_pitch", "Pitch keep pitch", PType::Bool, 0, 1, 1, 0, 3, "", "fx", "", "KEEP PITCH (REPITCH only, owner's call, 22 Dec): every played note is moved against the shift's Oct and Sem before it reaches the synth, so the note heard is the note played while the sound keeps its repitched character (Fine is not compensated)." },
   { "shifter.mix", "Pitch shifter mix", PType::Float, 0, 1, 0.5, 0, 3, "", "fx", "", "Dry / wet: the sound as it was against the shifted one (above the low cut)." },
   { "shifter.feedback", "Pitch shifter feedback", PType::Float, 0, 1, 0, 0, 3, "", "fx", "", "The shifted sound back in: each pass shifts again, so it keeps climbing (shimmer) or falling (the abyss)." },
   { "shifter.grain", "Pitch shifter grain", PType::Float, 0, 1, 0.2, 0, 3, "", "fx", "", "From smooth (long, even grains) to granular and warbly (short grains whose starts jitter): the old digital shifter's character." },

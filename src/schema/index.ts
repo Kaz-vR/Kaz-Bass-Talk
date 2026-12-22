@@ -436,11 +436,11 @@ export function validatePatch(input: unknown): ValidationResult {
   if (!rawMeta) issues.push({ param: 'meta', message: 'missing meta' });
 
   const patch: Patch = { meta };
-  // MIDI COMPENSATE's LINK (owner's call, 22 Dec) is on in new patches, but a patch saved before it keeps its notes
-  // where they were (its REPITCH would otherwise suddenly play in another octave)
-  if (src['shifter.mode'] === 'repitch' && !('shifter.midi_link' in src)) patch['shifter.midi_link'] = false;
+  // KEEP PITCH (owner's call, 22 Dec) is on in new patches, but a patch saved before it keeps its notes where they were
+  // (its REPITCH would otherwise suddenly play in another octave)
+  if (src['shifter.mode'] === 'repitch' && !('shifter.keep_pitch' in src)) patch['shifter.keep_pitch'] = false;
   for (const p of params) {
-    if (p.id === 'shifter.midi_link' && p.id in patch) continue;
+    if (p.id === 'shifter.keep_pitch' && p.id in patch) continue;
     // Older patches had one shared FX low cut: each effect takes it as its own.
     const old = p.id.endsWith('.lowcut') && !(p.id in src) && 'fx.lowcut' in src ? 'fx.lowcut' : p.id;
     // The wobble's one target became two lamps: volume alone, otherwise cutoff.

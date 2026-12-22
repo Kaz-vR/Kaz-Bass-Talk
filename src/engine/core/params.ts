@@ -264,7 +264,7 @@ export const P = {
   }),
   flangerMix: ix('flanger.mix'), flangerRate: ix('flanger.rate'), flangerFb: ix('flanger.feedback'),
   hyperOn: ix('hyper.on'), hyperRate: ix('hyper.rate'), hyperDetune: ix('hyper.detune'), hyperRetrig: ix('hyper.retrig'), hyperUnison: ix('hyper.unison'), hyperMix: ix('hyper.mix'), hyperSize: ix('hyper.size'), hyperDimMix: ix('hyper.dim_mix'),
-  shifterOct: ix('shifter.oct'), shifterSemi: ix('shifter.semi'), shifterMidiOct: ix('shifter.midi_oct'), shifterMidiSemi: ix('shifter.midi_semi'), shifterMidiLink: ix('shifter.midi_link'), shifterFine: ix('shifter.fine'), shifterMix: ix('shifter.mix'),
+  shifterOct: ix('shifter.oct'), shifterSemi: ix('shifter.semi'), shifterKeepPitch: ix('shifter.keep_pitch'), shifterFine: ix('shifter.fine'), shifterMix: ix('shifter.mix'),
   shifterFb: ix('shifter.feedback'), shifterGrain: ix('shifter.grain'), shifterFormant: ix('shifter.formant'),
   reverbType: ix('reverb.type'), reverbDecay: ix('reverb.decay'), reverbPre: ix('reverb.predelay'), reverbOct: ix('reverb.octave'), eqHighcut: ix('eq.highcut'),
   amp: [ix('amp_env.attack'), ix('amp_env.decay'), ix('amp_env.sustain'), ix('amp_env.release')],

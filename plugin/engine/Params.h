@@ -186,7 +186,7 @@ struct ParamIndex {
   // the four custom LFOs: 'wobble.*' and 'wobble2.*' .. 'wobble4.*'
   struct Wob { int on, rate, free, hz, shape, pts, phase, smooth, oneShot, master, dests[4], amts[4], offs[4], x[32], y[32], s[32]; };
   Wob wob[4];
-  int flangerMix, flangerRate, flangerFb, shifterMidiOct, shifterMidiSemi, shifterMidiLink, shifterOct, shifterSemi, shifterFine, shifterMix, shifterFb, shifterGrain, shifterFormant;
+  int flangerMix, flangerRate, flangerFb, shifterKeepPitch, shifterOct, shifterSemi, shifterFine, shifterMix, shifterFb, shifterGrain, shifterFormant;
   int hyperOn, hyperRate, hyperDetune, hyperRetrig, hyperUnison, hyperMix, hyperSize, hyperDimMix;
   int reverbType, reverbDecay, reverbPre, reverbOct, eqHighcut;
   int amp[4], mod[4], vibDepth, vibRate, vibDelay, vibFade;
@@ -255,7 +255,7 @@ struct ParamIndex {
     flangerMix = ix("flanger.mix"); flangerRate = ix("flanger.rate"); flangerFb = ix("flanger.feedback");
     hyperOn = ix("hyper.on"); hyperRate = ix("hyper.rate"); hyperDetune = ix("hyper.detune"); hyperRetrig = ix("hyper.retrig");
     hyperUnison = ix("hyper.unison"); hyperMix = ix("hyper.mix"); hyperSize = ix("hyper.size"); hyperDimMix = ix("hyper.dim_mix");
-    shifterMidiOct = ix("shifter.midi_oct"); shifterMidiSemi = ix("shifter.midi_semi"); shifterMidiLink = ix("shifter.midi_link");
+    shifterKeepPitch = ix("shifter.keep_pitch");
     shifterOct = ix("shifter.oct"); shifterSemi = ix("shifter.semi"); shifterFine = ix("shifter.fine"); shifterMix = ix("shifter.mix");
     shifterFb = ix("shifter.feedback"); shifterGrain = ix("shifter.grain"); shifterFormant = ix("shifter.formant");
     reverbType = ix("reverb.type"); reverbDecay = ix("reverb.decay"); reverbPre = ix("reverb.predelay"); reverbOct = ix("reverb.octave");

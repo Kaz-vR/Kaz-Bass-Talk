@@ -157,12 +157,11 @@ class Synth {
   }
 
   // ---------------------------------------------------------------- notes
-  /** MIDI COMPENSATE (as synth.ts): with PITCH on in REPITCH, every played note moves so the note heard is the note played. */
+  /** KEEP PITCH (as synth.ts): with PITCH on in REPITCH, every played note moves against the shift (Oct, Sem). */
   int midiOffset() const {
     const auto& P = PI_();
-    if (!(cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5)) return 0;
-    return cur[P.shifterMidiLink] > 0.5 ? -(int)std::lround(12 * cur[P.shifterOct] + cur[P.shifterSemi])
-                                        : (int)std::lround(12 * cur[P.shifterMidiOct] + cur[P.shifterMidiSemi]);
+    if (!(cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5 && cur[P.shifterKeepPitch] > 0.5)) return 0;
+    return -(int)std::lround(12 * cur[P.shifterOct] + cur[P.shifterSemi]);
   }
 
   void noteOn(int note, double velocity = 0.8, int channel = -1) {

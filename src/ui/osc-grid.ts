@@ -712,35 +712,14 @@ export class OscGrid {
         }
       };
       fits.push(chipFit);
-      // --- PITCH in REPITCH: MIDI COMPENSATE in the knobs' place (owner's design, 22 Dec). Its OCT and SEM take the header
-      // chips' columns exactly (a hidden FIN keeps the third), their values on the knob labels' line; the caption's ink on
-      // the title's, its labels' line; LINK under the caption, on the values' line.
-      const midi = qo('.midi-comp', p);
+      // --- PITCH in REPITCH: KEEP PITCH in the knobs' place (owner's pick, design 2, 22 Dec): centred on the box's grid,
+      // its middle on the knobs' middle
+      const keep = qo('.keep-pitch', p);
       const midiFit = (): void => {
-        if (!midi || !chips) return;
-        this.ac(midi, 'gk-contents');
-        const left = q('.midi-comp-left', midi); this.ac(left, 'gk-contents');
-        const mc = q('.ob-chips', midi);
-        for (const [k2, v2] of [['position', 'absolute'], ['left', `${PSH * u - cl}px`], ['top', `${PSH * u - ct}px`], ['width', '0px'], ['height', '0px'], ['margin', '0'], ['translate', 'none'], ['transform', 'none'], ['right', 'auto'], ['bottom', 'auto'], ['overflow', 'visible'], ['pointer-events', 'none'], ['display', 'block']]) imp(mc, k2, v2);
-        const T2 = OSC_TEXT, LFS = T2.cl.size, VFS = T2.cv.size;
-        const bLab = baselineOf(p, T2.cl.fam, String(T2.cl.w), LFS, T2.cl.ls, LFS), bVal = baselineOf(p, T2.cv.fam, String(T2.cv.w), VFS, T2.cv.ls, VFS);
-        const top = GRID_BOTTOM - bVal - 4.9 - LFS;      // the value's baseline on the knob labels' line
-        const hs = qa('.chip', chips), ms = qa('.chip', mc);
-        ms.forEach((c, i) => {
-          const hc = hs[i]; if (!hc) return;
-          for (const sel of ['.chip-label', '.chip-val']) {
-            const from = q(sel, hc), to = q(sel, c);
-            for (const k2 of ['font-family', 'font-weight', 'font-size', 'letter-spacing', 'line-height', 'margin', 'padding']) imp(to, k2, from.style.getPropertyValue(k2));
-          }
-          Object.assign(c.style, { position: 'absolute', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '0', whiteSpace: 'nowrap', pointerEvents: c.style.visibility === 'hidden' ? 'none' : 'auto', flex: 'none' });
-          for (const [k2, v2] of [['gap', '4.9px'], ['border', '0'], ['background', 'transparent'], ['margin', '0'], ['width', hc.style.getPropertyValue('width')], ['height', 'auto'], ['left', hc.style.getPropertyValue('left')], ['top', `${top}px`], ['translate', 'none']]) imp(c, k2, v2);
-        });
-        const cap = q('.midi-comp-label', midi);
-        line(cap, { fam: T2.cl.fam, w: T2.cl.w, fs: T2.cl.size, ls: T2.cl.ls, x: 3 * u, base: top + bLab });
-        const link = q('.midi-link', midi);
-        Object.assign(link.style, { position: 'absolute', width: 'auto', height: 'auto', margin: '0', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', translate: 'none' });
-        const valMid = GRID_BOTTOM - VFS * 0.36;          // the middle of the values' capitals
-        link.style.left = `${3 * u - 1 + PSH * u - cl}px`; link.style.top = `${valMid - link.offsetHeight / 2 + PSH * u - ct}px`;
+        if (!keep) return;
+        Object.assign(keep.style, { position: 'absolute', margin: '0', translate: 'none' });
+        const w = keep.offsetWidth, hh = keep.offsetHeight;
+        keep.style.left = `${13.5 * u - w / 2 + PSH * u - cl}px`; keep.style.top = `${14.5 * u - hh / 2 + PSH * u - ct}px`;
       };
       fits.push(midiFit);
       // --- the picture: 1 unit in from each side of the grid, its middle on the middle of row 7

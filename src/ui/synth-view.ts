@@ -4641,38 +4641,12 @@ export class SynthView {
       md6('shifter.formant', 'Formant', { fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} st` })];
     // REPITCH plays the whole synth at another speed (no grains, no dry / wet): its dials go away
     this.watch(['shifter.mode'], () => shDials.forEach((d) => { d.style.display = shRep() ? 'none' : ''; }));
-    // MIDI COMPENSATE (owner's design, 22 Dec) in the dials' place in REPITCH: every played note is moved by its OCT and SEM
-    // before it reaches the synth, so a REPITCH -1 oct can still be played at the right note. LINK (on in new patches) keeps
-    // them the shift turned round; moving OCT or SEM by hand switches LINK off. OCT and SEM sit right under the shift's.
-    const linked = () => !!this.get('shifter.midi_link');
-    const mOct = () => (linked() ? -this.num('shifter.oct') : this.num('shifter.midi_oct'));
-    const mSem = () => (linked() ? -this.num('shifter.semi') : this.num('shifter.midi_semi'));
-    const byHand = (id: string, v: number) => {
-      if (linked()) {
-        this.set('shifter.midi_oct', mOct());
-        this.set('shifter.midi_semi', mSem());
-        this.set('shifter.midi_link', false);
-      }
-      this.set(id, v);
-    };
-    const midDeps = ['shifter.midi_link', 'shifter.midi_oct', 'shifter.midi_semi', 'shifter.oct', 'shifter.semi'];
-    const midiLink = h('button', 'fx-kind gr-link midi-link');
-    midiLink.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3"/><path d="M7 4.5l1.2-1.2a2.5 2.5 0 0 1 3.5 3.5L10.5 8"/><path d="M9 11.5l-1.2 1.2a2.5 2.5 0 0 1-3.5-3.5L5.5 8"/></svg><span>LINK</span>';
-    midiLink.title = 'LINK: the notes always move against the shift (OCT and SEM), so you hear the note you play';
-    midiLink.onclick = () => {
-      // switching LINK off keeps the values it showed
-      if (linked()) { this.set('shifter.midi_oct', mOct()); this.set('shifter.midi_semi', mSem()); }
-      this.set('shifter.midi_link', !linked());
-    };
-    this.watch(['shifter.midi_link'], () => midiLink.classList.toggle('on', linked()));
-    const finGhost = this.chip('FIN', () => 0, () => {}, 0, 0, []);
-    finGhost.style.visibility = 'hidden';
-    const midi = h('div', 'midi-comp',
-      h('div', 'midi-comp-left', h('span', 'midi-comp-label', 'MIDI COMPENSATE:'), midiLink),
-      h('div', 'ob-chips',
-        this.chip('OCT', mOct, (v) => byHand('shifter.midi_oct', v), -3, 3, midDeps, 'Moves every played note by octaves'),
-        this.chip('SEM', mSem, (v) => byHand('shifter.midi_semi', v), -12, 12, midDeps, 'Moves every played note by semitones'),
-        finGhost));
+    // KEEP PITCH (owner's pick, design 2, 22 Dec) in the dials' place in REPITCH: one pill button; on, every played note
+    // moves against the shift so the note heard is the note played (on in new patches)
+    const midi = h('button', 'keep-pitch', 'KEEP PITCH');
+    midi.title = 'Keep pitch: the notes move against the shift (Oct and Sem), so you hear the note you play with the repitched sound';
+    midi.onclick = () => this.set('shifter.keep_pitch', !this.get('shifter.keep_pitch'));
+    this.watch(['shifter.keep_pitch'], () => midi.classList.toggle('on', !!this.get('shifter.keep_pitch')));
     this.watch(['shifter.mode'], () => { midi.style.display = shRep() ? '' : 'none'; });
 
     const shifter = this.obox('PITCH', 'fx-box box-shifter', {

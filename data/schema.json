@@ -8011,36 +8011,12 @@
       "describes": "The shift in cents on top: a few cents up or down thickens it (micro-shift)."
     },
     {
-      "id": "shifter.midi_oct",
-      "label": "Pitch MIDI compensate octaves",
-      "type": "int",
-      "min": -3,
-      "max": 3,
-      "default": 0,
-      "curve": "linear",
-      "unit": "",
-      "group": "fx",
-      "describes": "MIDI COMPENSATE (REPITCH only): every played note is moved this many octaves before it reaches the synth, so the note heard is the note played."
-    },
-    {
-      "id": "shifter.midi_semi",
-      "label": "Pitch MIDI compensate semitones",
-      "type": "int",
-      "min": -12,
-      "max": 12,
-      "default": 0,
-      "curve": "linear",
-      "unit": "",
-      "group": "fx",
-      "describes": "MIDI COMPENSATE (REPITCH only): every played note is moved this many semitones too."
-    },
-    {
-      "id": "shifter.midi_link",
-      "label": "Pitch MIDI compensate link",
+      "id": "shifter.keep_pitch",
+      "label": "Pitch keep pitch",
       "type": "bool",
       "default": true,
       "group": "fx",
-      "describes": "LINK: MIDI COMPENSATE always undoes the shift's Oct and Sem (REPITCH -1 oct plays notes +1 oct), so the note heard is the note played; moving its OCT or SEM switches LINK off."
+      "describes": "KEEP PITCH (REPITCH only, owner's call, 22 Dec): every played note is moved against the shift's Oct and Sem before it reaches the synth, so the note heard is the note played while the sound keeps its repitched character (Fine is not compensated)."
     },
     {
       "id": "shifter.mix",

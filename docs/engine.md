@@ -106,13 +106,12 @@ HYPER and before the reverb, the **PITCH SHIFTER** (`shifter.*`), with a **Mode*
   is capped at -36 / +12 st. Mix, Grain, Feedback and Formant do nothing in this mode (their dials hide). Oct down
   (`voice.halfspeed`) uses the same resampler (ratio 0.5), and the two multiply. Switching mode, power or Oct / Sem
   happens at the bottom of the engine's duck (no click); Fine glides.
-  **MIDI COMPENSATE** (owner's call, 22 Dec; `shifter.midi_oct` ±3, `shifter.midi_semi` ±12, `shifter.midi_link`): with
-  PITCH on in REPITCH, every played note is moved before it reaches the synth (`Synth.noteOn`, `midiOffset`), so the
-  note heard is the note played while the sound keeps its slowed-down character. **LINK** (on in new patches; a patch
-  saved before it with REPITCH loads with it off, so its notes stay where they were) = always the shift's Oct and Sem
-  turned round (Fine is not compensated); without LINK the box's own OCT and SEM. Each key remembers where it went
-  (`noteMap`, per MIDI channel in the plugin), so its note off finds its voice even if the shift changed while it was
-  held: nothing sticks. Both engines.
+  **KEEP PITCH** (owner's call, 22 Dec; `shifter.keep_pitch`, one button): with PITCH on in REPITCH, every played note
+  is moved against the shift's Oct and Sem before it reaches the synth (`Synth.noteOn`, `midiOffset`), so the note heard
+  is the note played while the sound keeps its slowed-down character (Fine is not compensated). On in new patches; a
+  patch saved before it with REPITCH loads with it off, so its notes stay where they were. Each key remembers where it
+  went (`noteMap`, per MIDI channel in the plugin), so its note off finds its voice even if the shift changed while it
+  was held: nothing sticks. Both engines.
 
 ### The WAVETABLE column cut to five (owner's call, 27 Nov)
 

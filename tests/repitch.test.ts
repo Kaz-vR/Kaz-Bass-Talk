@@ -18,7 +18,7 @@ const sine = {
   'filter.cutoff': 20000, 'filter.keytrack': 0, 'filter.resonance': 0,
   'amp_env.attack': 1, 'amp_env.sustain': 1,
 };
-const rep = (oct: number, semi = 0, fine = 0) => ({ ...sine, 'shifter.on': true, 'shifter.mode': 'repitch', 'shifter.oct': oct, 'shifter.semi': semi, 'shifter.fine': fine, 'shifter.midi_link': false });
+const rep = (oct: number, semi = 0, fine = 0) => ({ ...sine, 'shifter.on': true, 'shifter.mode': 'repitch', 'shifter.oct': oct, 'shifter.semi': semi, 'shifter.fine': fine, 'shifter.keep_pitch': false });
 
 describe('pitch shifter, repitch mode', () => {
   it('plays an octave down, a fifth up and an octave up at the right pitches', () => {
@@ -41,29 +41,28 @@ describe('pitch shifter, repitch mode', () => {
   });
 });
 
-describe('MIDI COMPENSATE (REPITCH)', () => {
-  it('LINK plays the note you press: REPITCH -1 oct and -1 oct +3 sem still sound at the played pitch', () => {
+describe('KEEP PITCH (REPITCH)', () => {
+  it('plays the note you press: REPITCH -1 oct and -1 oct +3 sem still sound at the played pitch', () => {
     for (const [o, s] of [[-1, 0], [-1, 3], [1, -5]]) {
-      const r = renderPatch({ ...rep(o, s), 'shifter.midi_link': true }, heldNote(69, 4), { seconds: 3 });
+      const r = renderPatch({ ...rep(o, s), 'shifter.keep_pitch': true }, heldNote(69, 4), { seconds: 3 });
       expect(Math.abs(zc(r.left, FS, FS * 2) - 440)).toBeLessThan(440 * 0.01 + 2);
     }
   });
-  it('new patches have LINK on; an old REPITCH patch loads with it off (its notes stay where they were)', () => {
-    expect(validatePatch({ meta: { name: 'n' } }).patch['shifter.midi_link']).toBe(true);
-    expect(validatePatch({ meta: { name: 'o' }, 'shifter.mode': 'repitch' }).patch['shifter.midi_link']).toBe(false);
+  it('new patches have it on; an old REPITCH patch loads with it off (its notes stay where they were)', () => {
+    expect(validatePatch({ meta: { name: 'n' } }).patch['shifter.keep_pitch']).toBe(true);
+    expect(validatePatch({ meta: { name: 'o' }, 'shifter.mode': 'repitch' }).patch['shifter.keep_pitch']).toBe(false);
   });
-  it('by hand: OCT +1 SEM -2 moves every note, and only in REPITCH with PITCH on', () => {
-    const hand = { ...rep(-1), 'shifter.midi_oct': 1, 'shifter.midi_semi': -2 };
-    const r = renderPatch(hand, heldNote(69, 4), { seconds: 3 });
-    expect(Math.abs(zc(r.left, FS, FS * 2) - 440 * Math.pow(2, -2 / 12))).toBeLessThan(10);
-    const off = renderPatch({ ...hand, 'shifter.on': false }, heldNote(69, 4), { seconds: 3 });
+  it('only in REPITCH with PITCH on, and off plays the shifted pitch', () => {
+    const off = renderPatch({ ...rep(-1), 'shifter.keep_pitch': true, 'shifter.on': false }, heldNote(69, 4), { seconds: 3 });
     expect(Math.abs(zc(off.left, FS, FS * 2) - 440)).toBeLessThan(10);
+    const free = renderPatch({ ...rep(-1), 'shifter.keep_pitch': false }, heldNote(69, 4), { seconds: 3 });
+    expect(Math.abs(zc(free.left, FS, FS * 2) - 220)).toBeLessThan(10);
   });
   it('a held key still lets go after the box changed (no stuck notes)', () => {
     const s = new Synth(FS);
-    s.setParams(patchToArray(validatePatch({ ...rep(-1), 'shifter.midi_link': true, 'amp_env.release': 0.01 }).patch), true);
+    s.setParams(patchToArray(validatePatch({ ...rep(-1), 'shifter.keep_pitch': true, 'amp_env.release': 0.01 }).patch), true);
     s.noteOn(60, 1);
-    s.setParams(patchToArray(validatePatch({ ...rep(-2), 'shifter.midi_link': true, 'amp_env.release': 0.01 }).patch), true);
+    s.setParams(patchToArray(validatePatch({ ...rep(-2), 'shifter.keep_pitch': true, 'amp_env.release': 0.01 }).patch), true);
     s.noteOff(60);
     expect(s.heldNotes).toBe(0);
   });

@@ -469,14 +469,13 @@ export class Synth {
   }
 
   /**
-   * MIDI COMPENSATE (owner's call, 22 Dec): with PITCH on in REPITCH mode, every played note is moved before it reaches
-   * the synth, so the note heard is the note played (REPITCH -1 oct + MIDI +1 oct = the right note, with the -1 sound).
-   * LINK = always the shift turned round (Oct and Sem, not Fine); else the box's own OCT and SEM.
+   * KEEP PITCH (owner's call, 22 Dec): with PITCH on in REPITCH, every played note is moved against the shift's Oct and
+   * Sem before it reaches the synth, so the note heard is the note played, with the repitched sound (Fine is left).
    */
   private midiOffset(): number {
     const c = this.cur;
-    if (!(c[P.shifterOn] >= 0.5 && c[P.shifterMode] >= 0.5)) return 0;
-    return c[P.shifterMidiLink] > 0.5 ? -Math.round(12 * c[P.shifterOct] + c[P.shifterSemi]) : Math.round(12 * c[P.shifterMidiOct] + c[P.shifterMidiSemi]);
+    if (!(c[P.shifterOn] >= 0.5 && c[P.shifterMode] >= 0.5 && c[P.shifterKeepPitch] > 0.5)) return 0;
+    return -Math.round(12 * c[P.shifterOct] + c[P.shifterSemi]);
   }
   /** Where each played key went (so its note off finds it even if the box changed while it was held). */
   private readonly noteMap = new Int16Array(128).fill(-1);
