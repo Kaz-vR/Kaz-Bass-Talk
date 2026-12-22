@@ -29,6 +29,14 @@ describe('moving filter at Rate 0', () => {
       expect(Math.abs(Math.log2(f / 700))).toBeLessThan(0.01);
     });
   }
+  it('near the edges too (the zone slid inside 20 Hz-20 kHz): exactly on Freq', () => {
+    for (const [f, r] of [[15000, 4], [40, 6]]) {
+      const b = liveAfter({ ...base, 'grind1.filter': 'bells', 'grind1.clock': 'hz', 'grind1.bell1_freq': f, 'grind1.bell1_range': r, 'grind1.bell1_dir': 'left right' });
+      expect(Math.abs(Math.log2(b / f))).toBeLessThan(0.01);
+      const o = liveAfter({ ...base, 'grind1.filter': 'notch', 'grind1.clock': 'random', 'grind1.freq': f, 'grind1.range': r });
+      expect(Math.abs(Math.log2(o / Math.min(f, 12000)))).toBeLessThan(0.01);   // the other filters' Freq stops at 12 kHz
+    }
+  });
   it('a Rate above 0 still moves', () => {
     const a = liveAfter({ ...base, 'grind1.filter': 'notch', 'grind1.clock': 'hz', 'grind1.freq': 700, 'grind1.rate': 0.5 }, 0.3);
     const b = liveAfter({ ...base, 'grind1.filter': 'notch', 'grind1.clock': 'hz', 'grind1.freq': 700, 'grind1.rate': 0.5 }, 0.45);

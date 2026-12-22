@@ -1050,6 +1050,8 @@ export class Grind {
       if (hi - lo >= GZ_HI - GZ_LO) { lo = GZ_LO; hi = GZ_HI; }
       else if (lo < GZ_LO) { hi += GZ_LO - lo; lo = GZ_LO; }
       else if (hi > GZ_HI) { lo -= hi - GZ_HI; hi = GZ_HI; }
+      // standing still: exactly on Freq, also where the zone was slid inside 20 Hz-20 kHz (its middle is not Freq there)
+      if (still) m = hi > lo ? Math.max(-1, Math.min(1, (2 * (Math.max(GZ_LO, Math.min(GZ_HI, c)) - lo)) / (hi - lo) - 1)) : 0;
       const fc = Math.min(Math.pow(2, lo + (hi - lo) * 0.5 * (m + 1)), fs * 0.45);
       s.fcNow = fc;
       const ftype = cur[gp.filter];
@@ -1090,7 +1092,8 @@ export class Grind {
           if (bhi - blo >= GZ_HI - GZ_LO) { blo = GZ_LO; bhi = GZ_HI; }
           else if (blo < GZ_LO) { bhi += GZ_LO - blo; blo = GZ_LO; }
           else if (bhi > GZ_HI) { blo -= bhi - GZ_HI; bhi = GZ_HI; }
-          const pos = 0.5 * (mb + 1);
+          // standing still (Rate 0): exactly on its Freq (left right), its Gain (up down)
+          const pos = still && cur[bp.dir] !== BD_UD && bhi > blo ? Math.max(0, Math.min(1, (Math.max(GZ_LO, Math.min(GZ_HI, bc)) - blo) / (bhi - blo))) : 0.5 * (mb + 1);
           // its direction (owner's call): left right = its frequency moves, up down = its gain (± half its up down
           // range around its Gain)
           const dir = cur[bp.dir];

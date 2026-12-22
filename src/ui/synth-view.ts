@@ -5490,10 +5490,13 @@ export class SynthView {
     };
     const eqCount = (n: number) => Math.max(1, Math.min(4, Math.round(this.num(`grind${n}.eq_count`))));
     // ---- BELLS: four bands, each a numbered dot (Freq / Gain) and a wing (where it moves: drag its round ends)
+    /** Rate fully left on HZ or RAND: the stage's filter stands still on its Freq (owner's call, 22 Dec). */
+    const ruinStill = (n: number) => this.num(`grind${n}.rate`) <= 0 && this.get(`grind${n}.clock`) !== 'sync';
     const bellZone = (n: number, b: number) => ruinZone(this.num(`grind${n}.bell${b + 1}_freq`) * this.ruinKey(), this.num(`grind${n}.bell${b + 1}_range`));
     /** Where each bell is: the engine's live positions while a note sounds, its Freq at rest. */
     const bellsNow = (n: number): { fc: number[]; pos: number[]; live: boolean } => {
-      const live = this.noteSounding() ? this.grindLive[n - 1] : 0;
+      // standing still (Rate 0): the filter is on the knobs, drawn straight from them so it never lags (owner's call)
+      const live = this.noteSounding() && !ruinStill(n) ? this.grindLive[n - 1] : 0;
       const fc = [0, 1, 2, 3].map((b) => this.num(`grind${n}.bell${b + 1}_freq`) * this.ruinKey());
       if (!(live > 0)) return { fc, pos: [0.5, 0.5, 0.5, 0.5], live: false };
       const pos = [0, ...unpackBells(this.grindLiveRes[n - 1])];
@@ -5699,7 +5702,7 @@ export class SynthView {
         paintBells(gg, GW, GH, n, col, mini, fY, bm);
       } else if (kindOf(k) === 'filter' && stageOn(n) && this.get(`grind${n}.filter_on`)) {
         // while a note sounds the engine's real filter; at rest it sits at the ball (owner's call)
-        const st = this.grindStage(n), live = this.noteSounding() ? this.grindLive[n - 1] : 0;
+        const st = this.grindStage(n), live = this.noteSounding() && !ruinStill(n) ? this.grindLive[n - 1] : 0;
         const fc = live > 0 ? live : st.freq * this.ruinKey(), res = live > 0 ? this.grindLiveRes[n - 1] : st.res;
         const s2 = { ...st, res: Math.max(0, Math.min(1, res)) };
         const pts: [number, number][] = [];

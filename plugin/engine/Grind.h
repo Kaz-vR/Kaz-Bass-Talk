@@ -910,6 +910,7 @@ class Grind {
       if (hi - lo >= gzHi - gzLo) { lo = gzLo; hi = gzHi; }
       else if (lo < gzLo) { hi += gzLo - lo; lo = gzLo; }
       else if (hi > gzHi) { lo -= hi - gzHi; hi = gzHi; }
+      if (still) m = hi > lo ? std::fmax(-1.0, std::fmin(1.0, 2 * (std::fmax(gzLo, std::fmin(gzHi, c)) - lo) / (hi - lo) - 1)) : 0.0;   // exactly on Freq (as grind.ts)
       const double fc = std::fmin(std::pow(2.0, lo + (hi - lo) * 0.5 * (m + 1)), fs * 0.45);
       s.fcNow = fc;
       const int ftype = (int)cur[gp.filter];
@@ -949,7 +950,8 @@ class Grind {
           if (bhi - blo >= gzHi - gzLo) { blo = gzLo; bhi = gzHi; }
           else if (blo < gzLo) { bhi += gzLo - blo; blo = gzLo; }
           else if (bhi > gzHi) { blo -= bhi - gzHi; bhi = gzHi; }
-          const double pos = 0.5 * (mb + 1);
+          // standing still (Rate 0): exactly on its Freq (left right), its Gain (up down), as grind.ts
+          const double pos = still && (int)cur[bp.dir] != BD_UD && bhi > blo ? std::fmax(0.0, std::fmin(1.0, (std::fmax(gzLo, std::fmin(gzHi, bc)) - blo) / (bhi - blo))) : 0.5 * (mb + 1);
           // its direction (as grind.ts): left right = frequency, up down = gain
           const int dir = (int)cur[bp.dir];
           const double bfc = std::fmin(dir == BD_UD ? std::pow(2.0, std::fmax(gzLo, std::fmin(gzHi, bc))) : std::pow(2.0, blo + (bhi - blo) * pos), fs * 0.45);
