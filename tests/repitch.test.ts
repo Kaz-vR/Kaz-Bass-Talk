@@ -72,6 +72,23 @@ describe('KEEP PITCH (REPITCH)', () => {
   });
 });
 
+describe('REPITCH -8 … +2 octaves (owner call, 22 Dec)', () => {
+  it('plays -6 oct and +2 oct at the right pitch, -8 safely', () => {
+    for (const [o, note, hz] of [[-6, 93, 440 * Math.pow(2, (93 - 69) / 12) / 64], [2, 45, 440]] as const) {
+      const r = renderPatch(rep(o), heldNote(note, 8), { seconds: 4 });
+      const n = zc(r.left, FS, FS * 3) / 2;
+      expect(Math.abs(n - hz)).toBeLessThan(hz * 0.02 + 1);
+    }
+    const deep = renderPatch(rep(-8), heldNote(100, 4), { seconds: 2 });
+    expect(Number.isFinite(peak(deep.left))).toBe(true);
+    expect(peak(deep.left)).toBeLessThan(2);
+  });
+  it('KEEP PITCH reaches past MIDI 127: REPITCH -6 oct, a played A1 still sounds A1', () => {
+    const r = renderPatch({ ...rep(-6), 'shifter.keep_pitch': true }, heldNote(33, 8), { seconds: 4 });
+    expect(Math.abs(zc(r.left, FS, FS * 3) / 2 - 55)).toBeLessThan(1.5);
+  });
+});
+
 describe('LFO note values', () => {
   it('reach 1/128 with dotted and triplet, each with its right length', () => {
     const opts = getParam('lfo1.sync')!.options!;

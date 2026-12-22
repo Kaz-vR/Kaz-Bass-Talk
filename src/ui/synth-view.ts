@@ -2270,7 +2270,8 @@ export class SynthView {
   }
 
   /** A small number box you drag up/down (or scroll). */
-  private chip(label: string, get: () => number, set: (v: number) => void, min: number, max: number, ids: string[], title = '', reset?: number): HTMLElement {
+  private chip(label: string, get: () => number, set: (v: number) => void, minV: number | (() => number), maxV: number | (() => number), ids: string[], title = '', reset?: number): HTMLElement {
+    const lo = () => (typeof minV === 'function' ? minV() : minV), hi = () => (typeof maxV === 'function' ? maxV() : maxV);
     const v = h('span', 'chip-val');
     const el = h('div', 'chip', h('span', 'chip-label', label), v);
     if (ids[0]) el.dataset.param = ids[0];
@@ -2285,12 +2286,12 @@ export class SynthView {
     });
     el.addEventListener('pointermove', (e) => {
       if (!el.hasPointerCapture(e.pointerId)) return;
-      set(Math.max(min, Math.min(max, v0 + Math.round((y0 - e.clientY) / 12))));
+      set(Math.max(lo(), Math.min(hi(), v0 + Math.round((y0 - e.clientY) / 12))));
     });
     el.addEventListener('pointerup', (e) => el.releasePointerCapture(e.pointerId));
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
-      set(Math.max(min, Math.min(max, get() - Math.sign(e.deltaY))));
+      set(Math.max(lo(), Math.min(hi(), get() - Math.sign(e.deltaY))));
     }, { passive: false });
     this.watch(ids, () => { v.textContent = String(Math.round(get())); });
     return el;
@@ -4654,7 +4655,8 @@ export class SynthView {
     const shifter = this.obox('PITCH', 'fx-box box-shifter', {
       power: (el) => this.boolPower('shifter.on', el),
       head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
-        this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves', 0),
+        // REPITCH -8 … +2 octaves, GRAIN -3 … +3 (owner's call, 22 Dec)
+        this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), () => (shRep() ? -8 : -3), () => (shRep() ? 2 : 3), ['shifter.oct'], 'Shift in octaves', 0),
         this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -12, 12, ['shifter.semi'], 'Shift in semitones', 0),
         this.chip('FIN', () => this.num('shifter.fine'), (v) => this.set('shifter.fine', v), -100, 100, ['shifter.fine'], 'Fine shift (cents)', 0))],
       print: this.fxLine(shDeps, lit('shifter.on', 'shifter.mix'), (x) => {

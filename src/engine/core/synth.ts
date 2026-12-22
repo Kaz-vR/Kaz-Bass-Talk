@@ -51,7 +51,7 @@ const SYNC_BEATS = K.SYNC_BEATS, LFO_RATE_DEST = K.LFO_RATE_DEST;
 // Repitch (Oct down and the pitch shifter's REPITCH mode): the engine runs at a speed ratio and is read back through a
 // variable-rate windowed-sinc resampler (Blackman, RP_TAPS taps a side, widened by the ratio when it is above 1 so it
 // also low-passes). The kernel is a table (RP_RES steps per tap); every output is normalised by its own weights.
-const RP_TAPS = 12, RP_RES = 128, RP_RING = 256, RP_MIN = 1 / 16, RP_MAX = 2, RP_GLIDE = 1 / 256;
+const RP_TAPS = 12, RP_RES = 128, RP_RING = 256, RP_MIN = 1 / 512, RP_MAX = 4, RP_GLIDE = 1 / 256;
 const RP_TAB = (() => {
   const t = new Float64Array(RP_TAPS * RP_RES + 2);
   for (let i = 0; i < t.length - 1; i++) {
@@ -486,7 +486,8 @@ export class Synth {
       return;
     }
     if (note >= 0 && note < 128) {
-      const moved = Math.max(0, Math.min(127, note + this.midiOffset()));
+      // past MIDI's 127 inside the synth, so KEEP PITCH reaches deep REPITCH shifts (135 ≈ 20 kHz in the engine)
+      const moved = Math.max(0, Math.min(135, note + this.midiOffset()));
       if (this.noteMap[note] >= 0 && this.noteMap[note] !== moved) this.noteOffMoved(this.noteMap[note]);
       this.noteMap[note] = moved;
       note = moved;
@@ -957,8 +958,8 @@ export class Synth {
     const shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
     const repitch = cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5;
     this.shifterMix = repitch || cur[P.shifterMode] >= 0.5 ? 0 : clamp(cur[P.shifterMix], 0, 1);
-    this.rpTarget = clamp((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? Math.pow(2, clamp(shSt, -36, 12) / 12) : 1), RP_MIN, RP_MAX);
-    this.shifter.set(shSt, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
+    this.rpTarget = clamp((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? Math.pow(2, clamp(shSt, -96, 24) / 12) : 1), RP_MIN, RP_MAX);
+    this.shifter.set(clamp(shSt, -48, 48), cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
     this.widthTarget = clamp(1 + dst[K.D_WIDTH], 0, 2);
     this.widthStep = (this.widthTarget - this.width) / BLOCK;
     for (let k = 0; k < 2; k++) {

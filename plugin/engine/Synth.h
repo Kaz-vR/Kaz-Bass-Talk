@@ -171,7 +171,7 @@ class Synth {
     }
     if (note >= 0 && note < 128) {
       const int ch = std::max(0, std::min(16, channel + 1));
-      const int moved = std::max(0, std::min(127, note + midiOffset()));
+      const int moved = std::max(0, std::min(135, note + midiOffset()));   // past 127 inside the synth (as synth.ts)
       if (noteMap[ch][note] >= 0 && noteMap[ch][note] != moved) noteOffMoved(noteMap[ch][note], channel);
       noteMap[ch][note] = (int16_t)moved;
       note = moved;
@@ -966,8 +966,8 @@ class Synth {
     const double shSt = 12 * cur[P.shifterOct] + cur[P.shifterSemi] + cur[P.shifterFine] / 100;
     const bool repitch = cur[P.shifterOn] >= 0.5 && cur[P.shifterMode] >= 0.5;
     shifterMix = repitch || cur[P.shifterMode] >= 0.5 ? 0 : clampd(cur[P.shifterMix], 0, 1);
-    rpTarget = clampd((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? std::pow(2, clampd(shSt, -36, 12) / 12) : 1), RP_MIN, RP_MAX);
-    shifter.set(shSt, cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
+    rpTarget = clampd((cur[P.halfSpeed] >= 0.5 ? 0.5 : 1) * (repitch ? std::pow(2, clampd(shSt, -96, 24) / 12) : 1), RP_MIN, RP_MAX);
+    shifter.set(clampd(shSt, -48, 48), cur[P.shifterFb], cur[P.shifterGrain], cur[P.shifterFormant]);
     widthTarget = clampd(1 + dst[D_WIDTH], 0, 2);
     widthStep = (widthTarget - width) / CONTROL_BLOCK;
     for (int k = 0; k < 2; k++) {
@@ -1049,7 +1049,7 @@ class Synth {
   // Repitch (Oct down, the shifter's REPITCH mode): the engine's recent output, the read position in engine samples, the
   // speed ratio (gliding to its target), the kernel table, the one-sample engine output, the real-rate safety stages.
   static constexpr int RP_TAPS = 12, RP_RES = 128, RP_RING = 256;
-  static constexpr double RP_MIN = 1.0 / 16, RP_MAX = 2, RP_GLIDE = 1.0 / 256;
+  static constexpr double RP_MIN = 1.0 / 512, RP_MAX = 4, RP_GLIDE = 1.0 / 256;
   std::array<double, RP_TAPS * RP_RES + 2> rpTab{};
   std::array<double, RP_RING> rpL{}, rpR{};
   int64_t rpCount = 0;

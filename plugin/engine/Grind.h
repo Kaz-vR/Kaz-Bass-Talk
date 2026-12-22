@@ -900,6 +900,9 @@ class Grind {
         if (s.phase >= 1) s.phase -= std::floor(s.phase);
         m = std::cos(TWO_PI * s.phase);
       }
+      // Rate fully left (0 Hz, HZ or RAND): still in the middle of the range, every band on its own Freq (as grind.ts)
+      const bool still = !oneShot && clock != GC_SYNC && hz <= 0;
+      if (still) m = 0;
       // where it moves: Freq (times KEY) ± half the H Range, slid inside 20 Hz-20 kHz; the top of the range = the whole spectrum
       const double gzLo = std::log2(20.0), gzHi = std::log2(20000.0);
       const double c = std::log2(std::fmax(cur[gp.freq] * key, 1.0)), h = 0.5 * cur[gp.range];
@@ -940,6 +943,7 @@ class Grind {
               mb = std::cos(TWO_PI * (s.phase + 0.25 * b));
             }
           }
+          if (still) mb = 0;
           const double bc = std::log2(std::fmax(cur[bp.freq] * key, 1.0)), bh = 0.5 * cur[bp.range];
           double blo = bc - bh, bhi = bc + bh;
           if (bhi - blo >= gzHi - gzLo) { blo = gzLo; bhi = gzHi; }
@@ -1036,6 +1040,7 @@ class Grind {
           s.phM[0] = std::sin(TWO_PI * p);
           s.phM[1] = std::sin(TWO_PI * (p + st));
         }
+        if (pClock != GC_SYNC && phz <= 0) s.phM[0] = s.phM[1] = 0;   // Rate 0: still, on CENTER (both sides)
         s.phLive = packPhaser(s.phM[0], s.phM[1]);
         const int N = std::max(1, std::min(PH_MAX, (int)jsRound(cur[gp.phNotches])));
         s.phN = N;

@@ -7978,13 +7978,13 @@
       "id": "shifter.oct",
       "label": "Pitch shifter octave",
       "type": "int",
-      "min": -3,
+      "min": -8,
       "max": 3,
       "default": -1,
       "curve": "linear",
       "unit": "oct",
       "group": "fx",
-      "describes": "The shift in octaves, 3 down to 3 up."
+      "describes": "The shift in octaves: GRAIN 3 down to 3 up; REPITCH 8 down to 2 up (owner's call, 22 Dec: down is cheap, up costs CPU, +2 oct = 4x)."
     },
     {
       "id": "shifter.semi",

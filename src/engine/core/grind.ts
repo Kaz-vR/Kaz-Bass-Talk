@@ -1039,6 +1039,10 @@ export class Grind {
         if (s.phase >= 1) s.phase -= Math.floor(s.phase);
         m = Math.cos(TWO_PI * s.phase); // from the top at every note
       }
+      // Rate fully left (0 Hz, HZ or RAND): standing still in the middle of the range, every band on its own Freq
+      // (owner's bug, 22 Dec: the movement froze wherever it was, at the top on HZ, bands 2-4 a quarter cycle on)
+      const still = !oneShot && clock !== GC_SYNC && hz <= 0;
+      if (still) m = 0;
       // where it moves: Freq (times KEY) ± half the H Range, in octaves, slid inside 20 Hz-20 kHz so the zone keeps
       // its width at the edges; at the top of the range (10 octaves) the zone is the whole spectrum (owner's call)
       const c = Math.log2(Math.max(cur[gp.freq] * key, 1)), h = 0.5 * cur[gp.range];
@@ -1080,6 +1084,7 @@ export class Grind {
               mb = Math.cos(TWO_PI * (s.phase + 0.25 * b));
             }
           }
+          if (still) mb = 0;
           const bc = Math.log2(Math.max(cur[bp.freq] * key, 1)), bh = 0.5 * cur[bp.range];
           let blo = bc - bh, bhi = bc + bh;
           if (bhi - blo >= GZ_HI - GZ_LO) { blo = GZ_LO; bhi = GZ_HI; }
@@ -1175,6 +1180,7 @@ export class Grind {
           s.phM[0] = Math.sin(TWO_PI * p);
           s.phM[1] = Math.sin(TWO_PI * (p + st));
         }
+        if (pClock !== GC_SYNC && phz <= 0) s.phM[0] = s.phM[1] = 0;   // Rate 0: still, on CENTER (both sides)
         s.phLive = packPhaser(s.phM[0], s.phM[1]);
         const N = Math.max(1, Math.min(PH_MAX, Math.round(cur[gp.phNotches])));
         if (N !== s.phN) s.phN = N;
