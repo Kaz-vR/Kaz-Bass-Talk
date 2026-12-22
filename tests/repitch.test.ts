@@ -52,6 +52,10 @@ describe('KEEP PITCH (REPITCH)', () => {
     expect(validatePatch({ meta: { name: 'n' } }).patch['shifter.keep_pitch']).toBe(true);
     expect(validatePatch({ meta: { name: 'o' }, 'shifter.mode': 'repitch' }).patch['shifter.keep_pitch']).toBe(false);
   });
+  it('Fine still detunes with KEEP PITCH on (only Oct and Sem are kept): -1 oct -1 st -50 ct sounds 50 cents flat', () => {
+    const r = renderPatch({ ...rep(-1, -1, -50), 'shifter.keep_pitch': true }, heldNote(69, 4), { seconds: 3 });
+    expect(Math.abs(zc(r.left, FS, FS * 2) - 440 * Math.pow(2, -0.5 / 12))).toBeLessThan(3);
+  });
   it('only in REPITCH with PITCH on, and off plays the shifted pitch', () => {
     const off = renderPatch({ ...rep(-1), 'shifter.keep_pitch': true, 'shifter.on': false }, heldNote(69, 4), { seconds: 3 });
     expect(Math.abs(zc(off.left, FS, FS * 2) - 440)).toBeLessThan(10);

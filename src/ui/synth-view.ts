@@ -2270,11 +2270,13 @@ export class SynthView {
   }
 
   /** A small number box you drag up/down (or scroll). */
-  private chip(label: string, get: () => number, set: (v: number) => void, min: number, max: number, ids: string[], title = ''): HTMLElement {
+  private chip(label: string, get: () => number, set: (v: number) => void, min: number, max: number, ids: string[], title = '', reset?: number): HTMLElement {
     const v = h('span', 'chip-val');
     const el = h('div', 'chip', h('span', 'chip-label', label), v);
     if (ids[0]) el.dataset.param = ids[0];
-    el.title = `${title} (drag up/down)`;
+    el.title = `${title} (drag up/down${reset !== undefined ? ', double-click to reset' : ''})`;
+    // double-click puts it back (owner's call, 22 Dec: OCT / SEM / FIN on OSC A / B and PITCH go to 0)
+    if (reset !== undefined) el.addEventListener('dblclick', () => set(reset));
     let y0 = 0, v0 = 0;
     el.addEventListener('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId);
@@ -2708,9 +2710,9 @@ export class SynthView {
     return this.obox(n === 1 ? 'OSC A' : 'OSC B', `c-src osc box-osc${n === 1 ? 'a' : 'b'}`, {
       power: (el) => this.levelPower(`${o}.level`, el),
       head: [waveSel, h('div', 'ob-chips',
-        this.chip('OCT', oct, (v) => setSplit(v, sem()), -2, 2, [`${o}.semi`], 'Octave'),
-        this.chip('SEM', sem, (v) => setSplit(oct(), v), -12, 12, [`${o}.semi`], 'Semitones'),
-        this.chip('FIN', () => this.num(`${o}.fine`), (v) => this.set(`${o}.fine`, v), -100, 100, [`${o}.fine`], 'Fine tune (cents)'),
+        this.chip('OCT', oct, (v) => setSplit(v, sem()), -2, 2, [`${o}.semi`], 'Octave', 0),
+        this.chip('SEM', sem, (v) => setSplit(oct(), v), -12, 12, [`${o}.semi`], 'Semitones', 0),
+        this.chip('FIN', () => this.num(`${o}.fine`), (v) => this.set(`${o}.fine`, v), -100, 100, [`${o}.fine`], 'Fine tune (cents)', 0),
       )],
       print: this.wavePrint(n, PRINT_W, PRINT_H),
       dials: [
@@ -4652,9 +4654,9 @@ export class SynthView {
     const shifter = this.obox('PITCH', 'fx-box box-shifter', {
       power: (el) => this.boolPower('shifter.on', el),
       head: [this.selector('shifter.mode', { label: (v) => v.toUpperCase() }), h('div', 'ob-chips',
-        this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves'),
-        this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -12, 12, ['shifter.semi'], 'Shift in semitones'),
-        this.chip('FIN', () => this.num('shifter.fine'), (v) => this.set('shifter.fine', v), -100, 100, ['shifter.fine'], 'Fine shift (cents)'))],
+        this.chip('OCT', () => this.num('shifter.oct'), (v) => this.set('shifter.oct', v), -3, 3, ['shifter.oct'], 'Shift in octaves', 0),
+        this.chip('SEM', () => this.num('shifter.semi'), (v) => this.set('shifter.semi', v), -12, 12, ['shifter.semi'], 'Shift in semitones', 0),
+        this.chip('FIN', () => this.num('shifter.fine'), (v) => this.set('shifter.fine', v), -100, 100, ['shifter.fine'], 'Fine shift (cents)', 0))],
       print: this.fxLine(shDeps, lit('shifter.on', 'shifter.mix'), (x) => {
         const st = 12 * this.num('shifter.oct') + this.num('shifter.semi') + this.num('shifter.fine') / 100;
         const cyc = Math.max(0.5, Math.min(24, 2 * Math.pow(2, st / 12)));
