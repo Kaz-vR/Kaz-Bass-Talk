@@ -205,7 +205,9 @@ void LowTalkProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
       if (pos->getIsPlaying() && !player->playing) {
         if (auto ppq = pos->getPpqPosition()) {
           const double barStart = pos->getPpqPositionOfLastBarStart().orFallback(0.0);
-          synth->syncBeat(*ppq - barStart);
+          // the song position itself (the custom LFOs' 2 / 4 bar cycles and the synced LFOs count from the song's
+          // start, so they land on the host's bar lines), and where in the bar for RUIN's clock
+          synth->syncBeat(*ppq, *ppq - barStart);
         }
       }
     }

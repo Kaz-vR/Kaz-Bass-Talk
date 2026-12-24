@@ -3717,7 +3717,12 @@ export class SynthView {
     let box: { x0: number; y0: number; x1: number; y1: number } | null = null;
     let group: { mx: number; my: number; start: WobPoint[] } | null = null;
     let N = W - 2 * PAD;
+    // the colour it was drawn in: drawn while not on the page it falls back to plain ink (owner's bug, 24 Dec: the
+    // custom LFO sometimes showed grey instead of its colour), so it is drawn again once its own colour can be read
+    let drawnCol = '';
+    const recolour = () => { if (cv.isConnected && accentOf(cv) !== drawnCol) redraw(); };
     const redraw = () => {
+      drawnCol = cv.isConnected ? accentOf(cv) : '';
       paper(g, W, H);
       // the grid the points snap to (Shift): sixteenths across, eighths up
       for (let i = 0; i <= GX; i++) {
@@ -3811,6 +3816,7 @@ export class SynthView {
     this.watch(ids, redraw);
     // the moving dot: where the wobble is right now
     const drawDot = () => {
+      recolour();
       og.clearRect(0, 0, W, H);
       const p = this.liveWobs[n - 1];
       // what the Wobbler does right now (0..1), for the level bar under its tab (on every page)
@@ -3995,6 +4001,7 @@ export class SynthView {
     // the editor fills its box (owner's call, 16 Dec: a unit in from each side, as every picture): the drawing is
     // widened to the shape it is shown at, so its dots stay round and a click lands on what is under it
     const fitEdit = () => {
+      recolour();
       if (!edit.closest('.tpg')) return;
       // the grid's own edge (PAD inside the drawing) a unit in from the box's padding: the drawing reaches out by PAD
       const padPx = (PAD * edit.offsetHeight) / H, m = `calc(var(--u) - ${padPx.toFixed(2)}px)`;
@@ -4012,6 +4019,7 @@ export class SynthView {
       redraw();
     };
     new ResizeObserver(fitEdit).observe(edit);
+    new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) recolour(); }).observe(cv);
 
     // the rate in the title row: a big value that opens the rate menu (triplet / straight / dotted
     // columns, as in ShaperBox), and arrows either side that step shorter / longer

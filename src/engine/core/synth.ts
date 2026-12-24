@@ -151,6 +151,8 @@ export class Synth {
   private readonly lfoPrev = new Float64Array(LFO_COUNT); // previous random value (wander start point)
   // Drift and slow drift: each segment's length in cycles (random), and drift's own smoothed value.
   private readonly lfoSeg = new Float64Array(LFO_COUNT).fill(1);
+  /** Which song cycle a synced LFO is in (its new step on a cycle change), NaN while it runs free. */
+  private readonly lfoCycle = new Float64Array(LFO_COUNT).fill(NaN);
   private readonly lfoDrift = new Float64Array(LFO_COUNT);
   // humanize's tremble: a second, faster, smaller wander riding on the slow one
   private readonly trPh = new Float64Array(LFO_COUNT);
@@ -372,10 +374,11 @@ export class Synth {
   }
 
   /** Align the internal beat clock to a song position in beats. */
-  syncBeat(beat: number): void {
+  /** `beat` is the song position (beats from the song's start), `barBeat` where in its bar (default: 4/4 from beat). */
+  syncBeat(beat: number, barBeat = beat): void {
     // Repitched, the engine's clock runs at another speed than the host's: it free-runs (as a pitched render would).
     if (this.repitchOn()) return;
-    this.beatPos = beat - 4 * Math.floor(beat / 4);
+    this.beatPos = barBeat - 4 * Math.floor(barBeat / 4);
     this.songBeat = beat;
   }
 
@@ -889,9 +892,23 @@ export class Synth {
       if (rm !== 0) rate *= Math.pow(2, 3 * rm);
       const shape = cur[lp.shape];
       const drifting = shape === K.LFO_DRIFT || shape === K.LFO_SLOW_DRIFT || shape === K.LFO_WANDER;
-      let ph = this.lfoPhase[l] + (rate * BLOCK) / fs / (drifting ? this.lfoSeg[l] : 1);
-      if (ph >= 1) {
-        ph -= Math.floor(ph);
+      // SYNC (owner's call, 24 Dec): locked to the song, as a DAW's grid: the cycle starts on the host's bar lines
+      // (1/2 at bar 1 and halfway, 2/1 every other bar from bar 1); RETRIGGER restarts it at the note instead, and a
+      // modulated rate or a drifting shape runs free at its speed
+      const locked = sync > 0 && rm === 0 && !drifting && cur[lp.retrig] <= 0.5;
+      let ph: number, wrapped: boolean;
+      if (locked) {
+        const t = this.songBeat / SYNC_BEATS[sync], c = Math.floor(t);
+        ph = t - c;
+        wrapped = c !== this.lfoCycle[l];
+        this.lfoCycle[l] = c;
+      } else {
+        ph = this.lfoPhase[l] + (rate * BLOCK) / fs / (drifting ? this.lfoSeg[l] : 1);
+        wrapped = ph >= 1;
+        if (wrapped) ph -= Math.floor(ph);
+        this.lfoCycle[l] = NaN;
+      }
+      if (wrapped) {
         this.lfoPrev[l] = this.lfoHold[l];
         this.lfoHold[l] = shape === K.LFO_WANDER ? this.wanderMove(this.lfoHold[l]) : shape === K.LFO_SLOW_DRIFT ? this.wanderStep(this.lfoHold[l]) : this.rng.next();
         // as the old sources: drift a new point every 0.4-1.6 cycles (s at 1 Hz), slow drift every 0.5-1.5 (2-6 s at 0.25 Hz)

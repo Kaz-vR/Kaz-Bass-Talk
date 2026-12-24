@@ -53,6 +53,8 @@ export class LoopPlayer {
   private beat = 0;
   private next = 0;
   playing = false;
+  /** Where the loop's current pass starts, in song beats. */
+  private song = 0;
 
   constructor(private synth: Synth) {}
 
@@ -67,6 +69,7 @@ export class LoopPlayer {
   start(): void {
     if (!this.loop) return;
     this.beat = 0;
+    this.song = 0;
     this.next = 0;
     this.playing = true;
     this.synth.syncBeat(0);
@@ -112,7 +115,9 @@ export class LoopPlayer {
         this.beat -= loop.lengthBeats;
         if (this.beat < 0) this.beat = 0;
         this.next = 0;
-        this.synth.syncBeat(this.beat);
+        // the song goes on past the loop's end (owner's bug, 24 Dec: a 2 bar custom LFO over a 1 bar loop reset at 1 bar)
+        this.song += loop.lengthBeats;
+        this.synth.syncBeat(this.song + this.beat, this.beat);
       }
     }
   }

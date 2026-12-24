@@ -27,6 +27,7 @@ class LoopPlayer {
     length = lengthBeats > 0 ? lengthBeats : 4;
     tempo = bpm > 0 ? bpm : 120;
     beat = 0;
+    song = 0;
     next = 0;
     if (playing) synth.syncBeat(0);
   }
@@ -34,6 +35,7 @@ class LoopPlayer {
   void start() {
     synth.setTempo(tempo);
     beat = 0;
+    song = 0;
     next = 0;
     playing = true;
     synth.syncBeat(0);
@@ -69,14 +71,16 @@ class LoopPlayer {
         beat -= length;
         if (beat < 0) beat = 0;
         next = 0;
-        synth.syncBeat(beat);
+        // the song goes on past the loop's end: a 2 bar custom LFO over a 1 bar loop runs its whole 2 bars
+        song += length;
+        synth.syncBeat(song + beat, beat);
       }
     }
   }
  private:
   Synth& synth;
   std::vector<LoopEvent> events;
-  double length, tempo, beat = 0;
+  double length, tempo, beat = 0, song = 0;   // song: the loop's start in song beats
   int next = 0;
 };
 

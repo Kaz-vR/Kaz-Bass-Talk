@@ -120,10 +120,12 @@ class Synth {
   }
   void setTempo(double bpm) { tempo = clampd(bpm, 20, 400); }
   /** Align the internal clocks to a song position in beats (the bar for RUIN and the synced LFOs). */
-  void syncBeat(double beat) {
+  /** `beat`: the song position in beats; `barBeat`: where in its bar (as synth.ts). */
+  void syncBeat(double beat) { syncBeat(beat, beat); }
+  void syncBeat(double beat, double barBeat) {
     // Repitched, the engine's clock runs at another speed than the host's: it free-runs (as a pitched render would).
     if (repitchOn()) return;
-    beatPos = beat - 4 * std::floor(beat / 4);
+    beatPos = barBeat - 4 * std::floor(barBeat / 4);
     songBeat = beat;
   }
   void pitchBend(double v) { bend = clampd(v, -1, 1); }
@@ -905,9 +907,23 @@ class Synth {
       if (rm != 0) rate *= std::pow(2.0, 3 * rm);
       const int shape = (int)cur[lp.shape];
       const bool drifting = shape == LFO_DRIFT || shape == LFO_SLOW_DRIFT || shape == LFO_WANDER;
-      double ph = lfoPhase[l] + (rate * CONTROL_BLOCK) / fs / (drifting ? lfoSeg[l] : 1);
-      if (ph >= 1) {
-        ph -= std::floor(ph);
+      // SYNC: locked to the song (the host's bar lines), as synth.ts
+      const bool locked = sync > 0 && rm == 0 && !drifting && cur[lp.retrig] <= 0.5;
+      double ph;
+      bool wrapped;
+      if (locked) {
+        const double t = songBeat / SYNC_BEATS[sync], c = std::floor(t);
+        ph = t - c;
+        wrapped = !lfoCycleOn[l] || c != lfoCycle[l];
+        lfoCycle[l] = c;
+        lfoCycleOn[l] = true;
+      } else {
+        ph = lfoPhase[l] + (rate * CONTROL_BLOCK) / fs / (drifting ? lfoSeg[l] : 1);
+        wrapped = ph >= 1;
+        if (wrapped) ph -= std::floor(ph);
+        lfoCycleOn[l] = false;
+      }
+      if (wrapped) {
         lfoPrev[l] = lfoHold[l];
         lfoHold[l] = shape == LFO_WANDER ? wanderMove(lfoHold[l]) : shape == LFO_SLOW_DRIFT ? wanderStep(lfoHold[l]) : rng.next();
         // as the old sources: drift a new point every 0.4-1.6 cycles (s at 1 Hz), slow drift every 0.5-1.5 (2-6 s at 0.25 Hz)
@@ -1076,6 +1092,8 @@ class Synth {
   std::array<double, LFO_COUNT> lfoHold{}, lfoPrev{};
   // Drift and slow drift: each segment's length in cycles (random), and drift's own smoothed value.
   std::array<double, LFO_COUNT> lfoSeg{1, 1, 1, 1, 1, 1}, lfoDrift{};
+  std::array<double, LFO_COUNT> lfoCycle{};   // a synced LFO's song cycle (as synth.ts)
+  std::array<bool, LFO_COUNT> lfoCycleOn{};
   std::array<double, LFO_COUNT> trPh{}, trPrev{}, trHold{}, trSeg{1, 1, 1, 1, 1, 1};
   std::array<double, SRC_COUNT> gsrc{};
   double tempo = 120, beatPos = 0, songBeat = 0;
