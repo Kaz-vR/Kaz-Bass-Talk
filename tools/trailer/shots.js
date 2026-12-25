@@ -803,21 +803,21 @@ const UISHOTS = {
   scope:     ['OSC', [830, 420], [-50, 0], [200, -230, 240], -6, 26, [830, 380]],    // the scope, the sound you hear
   sub_wave:  ['OSC', [225, 405], [50, 0], [-190, -220, 230], 6, 26, [240, 380]],     // the sub's sine
   wide:      ['OSC', [679, 380], [-60, 0], [-420, -900, 1450], 5, 26, [679, 300]],   // the whole instrument: the reveal
-  // rough cut v4 (owner, 21 Nov): whole boxes as the subject, medium shots in the slide shot's way
-  b_osca:    ['OSC', [228, 195], [-25, 0], [-300, -360, 450], 6, 26, [240, 150]],     // the OSC A box
-  b_sub:     ['OSC', [228, 424], [25, 0], [285, -345, 450], -5, 26, [240, 380]],      // the Sub box
-  b_filt:    ['OSC', [1131, 310], [0, -30], [230, -320, 540], -7, 26, [1131, 250]],   // Filter and Filter envelope
-  b_oscb:    ['OSC', [528, 195], [30, 0], [315, -360, 450], -6, 26, [540, 150]],      // the OSC B box
-  b_noise:   ['OSC', [528, 424], [-25, 0], [-300, -345, 450], 6, 26, [540, 380]],     // the Noise box
-  b_lfos:    ['LFO', [378, 310], [-40, 0], [-270, -430, 720], 6, 26, [378, 250]],     // all six LFOs
-  b_mtx:     ['LFO', [980, 310], [40, 0], [300, -430, 720], -6, 26, [980, 250]],      // the whole mod matrix
-  b_ruinbig: ['RUIN', [378, 300], [-30, 0], [-270, -440, 720], 6, 26, [378, 250]],    // the big filter box and the four boxes above it
-  b_ruinrow: ['RUIN', [150, 150], [1060, 0], [-170, -230, 300], 5, 26, [600, 110]],   // left to right along all eight boxes
-  b_drvcr:   ['FX', [378, 195], [-30, 0], [-240, -310, 460], 6, 26, [378, 150]],      // the Drive and Crush boxes
-  b_tape:    ['FX', [830, 195], [30, 0], [315, -375, 465], -6, 26, [830, 150]],       // the Tape box
-  b_lists:   ['PRESETS', [680, 310], [0, 40], [-270, -430, 720], 6, 26, [680, 250]],  // the preset lists
-  b_shelves: ['PRESETS', [228, 310], [0, -30], [210, -390, 600], -6, 26, [228, 250]], // the shelves
-  b_preview: ['PRESETS', [1130, 310], [0, 30], [-220, -390, 600], 6, 26, [1130, 250]],// the preview
+  // rough cut v4 (owner, 21 Nov; remapped 25 Dec to the redesigned UI): whole boxes as the subject, medium shots
+  b_osca:    ['OSC', [242, 210], [-25, 0], [-340, -405, 510], 6, 26, [255, 160]],     // the OSC A box
+  b_sub:     ['OSC', [242, 450], [25, 0], [320, -390, 510], -5, 26, [255, 400]],      // the Sub box
+  b_filt:    ['OSC', [1261, 330], [0, -30], [260, -360, 610], -7, 26, [1261, 270]],   // Filter and Filter env
+  b_oscb:    ['OSC', [582, 210], [30, 0], [355, -405, 510], -6, 26, [595, 160]],      // the OSC B box
+  b_noise:   ['OSC', [582, 450], [-25, 0], [-340, -390, 510], 6, 26, [595, 400]],     // the Noise box
+  b_lfos:    ['LFO', [751, 478], [-50, 0], [-500, -760, 1350], 5, 26, [751, 430]],    // the four LFOs
+  b_mtx:     ['LFO', [1261, 240], [0, 25], [300, -380, 560], -6, 26, [1261, 190]],    // the TARGET box (the old mod matrix)
+  b_ruinbig: ['RUIN', [751, 330], [-30, 0], [-300, -480, 780], 6, 26, [751, 270]],    // the big box and the four boxes above it
+  b_ruinrow: ['RUIN', [157, 165], [1190, 0], [-190, -260, 340], 5, 26, [700, 120]],   // left to right along all eight boxes
+  b_drvcr:   ['FX', [412, 210], [-30, 0], [-270, -350, 520], 6, 26, [412, 160]],      // the Drive and Crush boxes
+  b_tape:    ['FX', [921, 210], [30, 0], [355, -420, 525], -6, 26, [921, 160]],       // the Tape box
+  b_lists:   ['PRESETS', [751, 330], [0, 40], [-300, -480, 780], 6, 26, [751, 270]],  // the preset lists
+  b_shelves: ['PRESETS', [242, 330], [0, -30], [240, -440, 680], -6, 26, [242, 270]], // the shelves
+  b_preview: ['PRESETS', [1261, 330], [0, 30], [-250, -440, 680], 6, 26, [1261, 270]],// the preview
   // front on (owner, 20 Nov): no sideways angle, no roll, the panel tipped back (the camera below its middle, looking up)
   front_a:   ['OSC', [679, 375], [0, 15], [0, -470, 1760], 0, 26, [679, 300]],     // tipped back about 15 degrees
   front_b:   ['OSC', [679, 375], [0, 15], [0, -1040, 1490], 0, 26, [679, 300]],    // tipped back about 35 degrees
