@@ -108,8 +108,7 @@ always fade to pure black.
 
 ## 4. Type
 
-- **Page colour: #14110F**, a warm dark tinted toward the wood (owner's pick, 26 Dec; L* 5); the header and the
-  fire fade into it.
+- **Page colour: #14110F**, a warm dark tinted toward the wood (owner's pick, 26 Dec; L* 5). Only the colour.
 - **One typeface: Inter**, the synth's own (owner's call, 26 Dec: consistent with the synth), self-hosted from
   `design/fonts/inter-latin-{200..600}-normal.woff2` (the same files as `src/ui/fonts/`, SIL OFL, licence in
   `design/fonts/OFL-inter.txt`). It replaced Manrope. No Google Fonts link at runtime.
