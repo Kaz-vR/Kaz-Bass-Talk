@@ -241,3 +241,10 @@ html { scroll-snap-type: y proximity; }
 /* The page in a warm dark, not pure black (owner's pick "E", 26 Dec): #14110F, tinted toward the synth's wood.
    Only the colour changes (owner's call). */
 body { background: #14110f; }
+/* Shadows, owner's pick "2 Medium" (26 Dec): a drop shadow under the trailer and the Inside pictures (on the 3D view
+   and on its fallback picture), and an inner shadow inside the page where it meets the header and the Buy part. */
+.vid { box-shadow: 0 30px 60px rgba(0,0,0,.65); }
+.slide img, .slide canvas.synth3d { filter: drop-shadow(0 30px 60px rgba(0,0,0,.65)); }
+#sound::after, #setup::after { content: ''; position: absolute; left: 0; right: 0; height: 100px; pointer-events: none; z-index: 3; }
+#sound::after { top: 0; background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
+#setup::after { bottom: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
