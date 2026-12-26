@@ -1163,7 +1163,19 @@ export class OscGrid {
         ps.style.setProperty('--pill-t', `${(pT - rc(ps).top) / kk}px`); ps.style.setProperty('--pill-h', `${pH / kk}px`);
         const tabs = qo('.v2-top-right', top); if (tabs) lift(tabs, pC - mid(tabs));
         const lg = qo('.v2-logo', top), br = qo('.v2-brand', top);
+        if (lg && br) for (const el of [lg, br]) { el.style.removeProperty('transform'); el.style.removeProperty('transform-origin'); } // (a re-layout measures it at its own size)
         if (lg && br) { const r1 = rc(lg), r2 = rc(br), dy = pC - (Math.min(r1.top, r2.top) + Math.max(r1.bottom, r2.bottom)) / 2; lift(lg, dy); lift(br, dy); }
+        // the logo lock-up bigger (owner's pick, 26 Dec): scaled as one piece, its drawn top (RUIN-1's capitals) and bottom (the
+        // triangle's foot) 1.5u from the header's top and bottom (u: the on/off button), its left corner kept on the boxes' edge
+        const bn = br ? qo('.brand-name', br) : null, bs = br ? qo('.brand-sub', br) : null;
+        if (lg && br && bn && bs) {
+          const fs = parseFloat(getComputedStyle(bn).fontSize) * kk, fs2 = parseFloat(getComputedStyle(bs).fontSize) * kk, tri = qo('svg', lg) ?? lg;
+          const t0 = Math.min(rc(bn).top + 0.137 * fs, rc(tri).top), b0 = Math.max(rc(bs).top + 0.864 * fs2, rc(tri).bottom);
+          // (the drawn pixels sit a little off those lines, the capitals' tops and the triangle's stroke: measured on screen, 26 Dec)
+          const h0 = b0 - t0, iT = t0 - 0.0232 * h0, iB = b0 - 0.0173 * h0;
+          const m = 1.5 * U * cu, s = (hr.height - 2 * m) / (iB - iT), Ox = rc(tri).left, Oy = (hr.top + m - s * iT) / (1 - s);
+          for (const el of [lg, br]) { const r = rc(el); el.style.setProperty('transform-origin', `${(Ox - r.left) / kk}px ${(Oy - r.top) / kk}px`, 'important'); el.style.setProperty('transform', `scale(${s})`, 'important'); }
+        }
       }
     }
     {
