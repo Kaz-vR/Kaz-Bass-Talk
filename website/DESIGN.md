@@ -108,11 +108,14 @@ always fade to pure black.
 
 ## 4. Type
 
-- **One typeface: Manrope**, self-hosted from `design/fonts/manrope-latin-var.woff2` (variable 200-600,
-  SIL OFL, licence in `design/fonts/OFL-manrope.txt`). No Google Fonts link at runtime.
+- **One typeface: Inter**, the synth's own (owner's call, 26 Dec: consistent with the synth), self-hosted from
+  `design/fonts/inter-latin-{200..600}-normal.woff2` (the same files as `src/ui/fonts/`, SIL OFL, licence in
+  `design/fonts/OFL-inter.txt`). It replaced Manrope. No Google Fonts link at runtime.
+- **Readability on black** (owner's call, 26 Dec, after Apple's and Razer's pages): body text Regular (400), never
+  Light; the main text near-white (`--ink`); small lines at least 7:1 on black and only lightly spread (.14-.16em).
 - Headings: weight 300, letter-spacing -0.02em. Desktop h2 54px, phone 34px.
-- The RUIN-1 name: weight 300, very wide tracking (0.40em), 64px on desktop; "SYNTHESIZER" under it at
-  13px, weight 400, tracking 0.86em, `#a49d97`.
+- The RUIN-1 name: weight 400, very wide tracking (0.40em), 64px on desktop; "SYNTHESIZER" under it at
+  13px, weight 500, `#c9c3bd`, spaced by main.js to the width of RUIN-1.
 - Labels (Sound, Inside, Specs): 11-12px, uppercase, tracking 0.3em, logo orange.
 - Body: weight 300, 16-19px, line-height 1.6, `--soft`.
 - Spec numbers: weight 200, 78px (phone 48px), with tiny uppercase labels.
