@@ -160,8 +160,17 @@ export function rustWoodPixels(w: number, h: number, ppu: number, side: 'l' | 'r
     px[o + 1] = (WOOD_TO[1][1] + (c1 - WOOD_TO[1][0]) * WOOD_TO[1][2] * k) * e;
     px[o + 2] = (WOOD_TO[2][1] + (c2 - WOOD_TO[2][0]) * WOOD_TO[2][2] * k) * e;
   }
+  // the wood's own colour, exactly (owner's pick, 26 Dec, option 1: L* 11, a muted dark walnut): the average across the
+  // middle of the cheek is set to WOOD_AVG, every pixel keeping its difference from it (the grain, the shaded edges)
+  {
+    const M = [0, 0, 0]; let N = 0;
+    for (let py = 0; py < ph; py++) for (let qx = Math.floor(pw * 0.2); qx < Math.ceil(pw * 0.8); qx++) { const o = (py * pw + qx) * 3; M[0] += px[o]; M[1] += px[o + 1]; M[2] += px[o + 2]; N++; }
+    for (let o = 0; o < px.length; o += 3) for (let c = 0; c < 3; c++) px[o + c] += WOOD_AVG[c] - M[c] / N;
+  }
   return { pw, ph, px };
 }
+/** the wood's average colour, #261c17 (owner's pick, 26 Dec) */
+export const WOOD_AVG: [number, number, number] = [38, 28, 23];
 
 /** per channel: the first reference's wood average, the second's, and the spread's ratio (second / first) */
 const WOOD_TO: [number, number, number][] = [[47.3, 29.1, (1.12 * 3.13) / 6.12], [22.1, 16.9, (1.15 * 2.51) / 4.69], [15.3, 13.0, (1.2 * 2.27) / 4.18]] // (x 1.12-1.2: measured on screen, after the edges);
