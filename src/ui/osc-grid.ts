@@ -109,7 +109,7 @@ const NEW_LOOK = `
 /* the page: the corroded near-black painted for its size (paintSurrounds), seen through the boxes' gutters and the header */
 .v2.v2.v2.v2 { background: #060606 !important; }
 .v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .v2-top { background: transparent !important; }
-.v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #494949; }
+.v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #575757; }
 /* version 2 (owner's call, 10 Dec): the synth's own box colours back (--knob-accent: dials, titles and the
    print's line; --sq: the power square; --deep: a darker tone of it under the square and the dial's value),
    and the prototype's lines in the prints (--lines: proto: the neon tube, its tremor and grain, its glowing
@@ -143,7 +143,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-n { --led: var(--t-noise, #c09b6d); --lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lbl, .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on { color: #edebe7 !important; }
 /* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
-   (#161616 flat and knobs #494949, owner's pick 26 Dec: the knob at 2 : 1 contrast against the box, the box just off the black)
+   (#161616 flat and knobs #575757, owner's pick 26 Dec: the knob at 2.5 : 1 contrast against the box, the box just off the black)
    (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
 .v2.v2.v2.v2 .osc-page > .c, .v2.v2.v2.v2 .v2-bottom, .v2.v2.v2.v2 .kb-strip {
   background: linear-gradient(180deg, var(--box-a) 0%, var(--box-b) 100%) !important;
@@ -274,7 +274,7 @@ const CSS = `
 /* behind the boxes: the screenshot's near-black, not black (the header bar stays black) */
 .v2.v2.v2, .v2.v2.v2 .osc-page { background: #060606 !important; }
 .v2.v2.v2 .kb-strip { background: #131314 !important; border: 1px solid rgba(255,255,255,0.03) !important; }
-.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #494949; }
+.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #575757; }
 .v2.v2.v2 .ob-print::after { content: none !important; }
 /* the polished mahogany cheeks (texture.ts grimmWood), the colour kept as it is */
 .v2.v2.v2 .wood-l { background: var(--grimm-wood-l) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
