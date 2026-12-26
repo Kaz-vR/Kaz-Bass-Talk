@@ -238,3 +238,12 @@ html { scroll-snap-type: y proximity; }
 @media (min-width: 601px) {
   .hero .row .btn { letter-spacing: .14em; }
 }
+/* The page in a warm dark, not pure black (owner's pick "E", 26 Dec): #14110F (L* 5, in the proven 5-10 range for
+   dark pages), tinted toward the synth's wood. The dimmest greys are lifted so they still pass 4.5:1 on it; the header
+   smoke and the Buy part's fire, rendered on black, fade into it at their edges so no black box shows. */
+:root { --page: #14110f; --mute: #8a847f; --dim: #7a746f; }
+body { background: var(--page); }
+.nav.small { background: rgba(20,17,15,.84); }
+.hero { -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent); mask-image: linear-gradient(180deg, #000 90%, transparent); }
+.end-bg::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 40%; pointer-events: none;
+  background: linear-gradient(180deg, var(--page), rgba(20,17,15,0)); }
