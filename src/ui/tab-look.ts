@@ -18,8 +18,8 @@ export const TAB_LOOK_CSS = `
 .v2.v2.v2.v2 .tpo > .box-crush { --knob-accent: var(--t-oscb, #f23005); --line: var(--t-oscb, #f23005); --deep: var(--t-oscb-deep, #911d03); --sq: var(--t-oscb, #f23005); --led-lit: var(--t-oscb-lit, #ff5c2e); }
 .v2.v2.v2.v2 .tpo > .box-tape { --knob-accent: var(--t-noise, #c09b6d); --line: var(--t-noise, #c09b6d); --deep: var(--t-noise-deep, #735d41); --sq: var(--t-noise, #c09b6d); --led-lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .tpo > .box-chorus { --knob-accent: var(--t-amp, #129b82); --line: var(--t-amp, #129b82); --deep: var(--t-amp-deep, #0b5d4e); --sq: var(--t-amp, #129b82); --led-lit: var(--t-amp-lit, #2fe0bd); }
-.v2.v2.v2.v2 .tpo > .box-hyper { --knob-accent: var(--t-sub, #6c3a9c); --line: var(--t-sub, #6c3a9c); --deep: var(--t-sub-deep, #41235e); --sq: var(--t-sub, #6c3a9c); --led-lit: var(--t-sub-lit, #a866f0); }
-.v2.v2.v2.v2 .tpo > .box-reverb { --knob-accent: var(--t-filter, #5f64c8); --line: var(--t-filter, #5f64c8); --deep: var(--t-filter-deep, #393c78); --sq: var(--t-filter, #5f64c8); --led-lit: var(--t-filter-lit, #8c91ff); }
+.v2.v2.v2.v2 .tpo > .box-hyper { --knob-accent: var(--t-sub, #9f62d8); --line: var(--t-sub, #9f62d8); --deep: var(--t-sub-deep, #5f3b82); --sq: var(--t-sub, #9f62d8); --led-lit: var(--t-sub-lit, #b789e2); }
+.v2.v2.v2.v2 .tpo > .box-reverb { --knob-accent: var(--t-filter, #7174da); --line: var(--t-filter, #7174da); --deep: var(--t-filter-deep, #444683); --sq: var(--t-filter, #7174da); --led-lit: var(--t-filter-lit, #9497e3); }
 .v2.v2.v2.v2 .tpo .disp { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--deep, #000) 38%, transparent)) !important; }
 .v2.v2.v2.v2 .tpo .k-val { display: none !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg { min-height: 0 !important; max-height: none !important; }

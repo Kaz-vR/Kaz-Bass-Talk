@@ -119,9 +119,9 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .box-osca { --knob-accent: var(--t-osca, #f20000); --line: var(--t-osca, #f20000); --deep: var(--t-osca-deep, #910000); --sq: var(--t-osca, #f20000); --led-lit: var(--t-osca-lit, #ff3a2a); }
 .v2.v2.v2.v2 .box-oscb { --knob-accent: var(--t-oscb, #f23005); --line: var(--t-oscb, #f23005); --deep: var(--t-oscb-deep, #911d03); --sq: var(--t-oscb, #f23005); --led-lit: var(--t-oscb-lit, #ff5c2e); }
 .v2.v2.v2.v2 .box-amp { --knob-accent: var(--t-amp, #129b82); --line: var(--t-amp, #129b82); --deep: var(--t-amp-deep, #0b5d4e); --sq: var(--t-amp, #129b82); --led-lit: var(--t-amp-lit, #2fe0bd); }
-.v2.v2.v2.v2 .box-flt { --knob-accent: var(--t-filter, #5f64c8); --line: var(--t-filter, #5f64c8); --deep: var(--t-filter-deep, #393c78); --sq: var(--t-filter, #5f64c8); --led-lit: var(--t-filter-lit, #8c91ff); }
-.v2.v2.v2.v2 .box-fenv { --knob-accent: var(--t-filter, #5f64c8); --line: var(--t-filter, #5f64c8); --deep: var(--t-filter-deep, #393c78); --sq: var(--t-filter, #5f64c8); --led-lit: var(--t-filter-lit, #8c91ff); }
-.v2.v2.v2.v2 .box-sub { --knob-accent: var(--t-sub, #6c3a9c); --line: var(--t-sub, #6c3a9c); --deep: var(--t-sub-deep, #41235e); --sq: var(--t-sub, #6c3a9c); --led-lit: var(--t-sub-lit, #a866f0); }
+.v2.v2.v2.v2 .box-flt { --knob-accent: var(--t-filter, #7174da); --line: var(--t-filter, #7174da); --deep: var(--t-filter-deep, #444683); --sq: var(--t-filter, #7174da); --led-lit: var(--t-filter-lit, #9497e3); }
+.v2.v2.v2.v2 .box-fenv { --knob-accent: var(--t-filter, #7174da); --line: var(--t-filter, #7174da); --deep: var(--t-filter-deep, #444683); --sq: var(--t-filter, #7174da); --led-lit: var(--t-filter-lit, #9497e3); }
+.v2.v2.v2.v2 .box-sub { --knob-accent: var(--t-sub, #9f62d8); --line: var(--t-sub, #9f62d8); --deep: var(--t-sub-deep, #5f3b82); --sq: var(--t-sub, #9f62d8); --led-lit: var(--t-sub-lit, #b789e2); }
 .v2.v2.v2.v2 .box-noise { --knob-accent: var(--t-noise, #c09b6d); --line: var(--t-noise, #c09b6d); --deep: var(--t-noise-deep, #735d41); --sq: var(--t-noise, #c09b6d); --led-lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .box-scope { --line: #c8c8c8; --deep: #4a4a4a; }
 /* the glow is drawn in the prints themselves */
@@ -139,7 +139,7 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .gk-led.route.on .lamp, .v2.v2.v2.v2 .v2-bottom .led.on .lamp { box-shadow: 0 0 3px 0.5px color-mix(in srgb, var(--lit) 8.89%, transparent), 0 0 9px 2px color-mix(in srgb, var(--lit) 5.56%, transparent) !important; }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-a { --led: var(--t-osca, #f20000); --lit: var(--t-osca-lit, #ff3a2a); }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-b { --led: var(--t-oscb, #f23005); --lit: var(--t-oscb-lit, #ff5c2e); }
-.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-s { --led: var(--t-sub, #6c3a9c); --lit: var(--t-sub-lit, #a866f0); }
+.v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-s { --led: var(--t-sub, #9f62d8); --lit: var(--t-sub-lit, #b789e2); }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-n { --led: var(--t-noise, #c09b6d); --lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lbl, .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on { color: #edebe7 !important; }
 /* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
