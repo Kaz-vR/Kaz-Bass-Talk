@@ -1789,7 +1789,8 @@ html, body, .v2-wrap, .v2.v2, .v2.v2 .v2-top, .v2.v2 .v2-main { background: #000
 .v2 .wood { outline: 0; border: 0; }
 /* the darkening is an overlay, not a CSS filter: a filter on these full-height, scaled layers sometimes rasterised
    white or with a light edge (owner's bug, 4 Dec) */
-.v2 .wood::after { content: ''; position: absolute; inset: 0; background: rgba(25, 9, 5, .75); pointer-events: none; }
+/* (the prototype's colour tuner sets --t-wood-shade to its Wood colour at 75 %, so the wood can be made lighter: owner, 26 Dec) */
+.v2 .wood::after { content: ''; position: absolute; inset: 0; background: var(--t-wood-shade, rgba(25, 9, 5, .75)); pointer-events: none; }
 
 /* The LFO page (owner's pick, option 1, 24 Nov): the custom LFO across the top with its TARGET box, LFO 1-4 below */
 .v2 .mod-page2.lfo-all { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: minmax(0, 1fr) 160px !important; height: 452px; }
