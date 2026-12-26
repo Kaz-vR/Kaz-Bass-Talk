@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RUIN-1</title>
+    <link rel="icon" href="data:," />
+    <!-- Inside the plugin window (served from juce.backend, JUCE's bridge injected): no start screen, ever. -->
+    <script>if (window.__JUCE__ || location.hostname === 'juce.backend') document.documentElement.classList.add('in-plugin');</script>
+    <style>html.in-plugin #start{display:none!important}</style>
+    <script type="module" crossorigin src="./assets/index-CRB_zqv3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D6peIAzv.css">
+  </head>
+  <body>
+
+    <section id="synth-v2" class="v2-wrap" aria-label="Synth"></section>
+
+    <main id="old-ui" class="layout old-ui hidden">
+      <section class="side">
+        <div class="card">
+          <h2 id="patch-title">–</h2>
+          <p id="patch-desc" class="desc"></p>
+          <div id="patch-tags" class="tags"></div>
+          <div class="row">
+            <button id="copy" class="btn" title="Copy the current patch as JSON (to save into data/library)">Copy patch JSON</button>
+            <button id="revert" class="btn" title="Discard edits and reload the library patch">Revert</button>
+            <button id="panic" class="btn" title="Stop all sound">Panic</button>
+          </div>
+        </div>
+        <div class="card">
+          <canvas id="scope" width="560" height="140"></canvas>
+          <canvas id="spectrum" width="560" height="140"></canvas>
+        </div>
+      </section>
+      <section id="params" class="params"></section>
+    </main>
+
+    <div id="start" class="overlay">
+      <button class="btn primary big">Click to start audio</button>
+      <p>RUIN-1 runs fully offline in your browser.</p>
+    </div>
+
+  <script src="tuner.js"></script><script src="font-tuner.js"></script><script src="font-lab-tuner.js"></script></body>
+</html>
+
+</body></html>

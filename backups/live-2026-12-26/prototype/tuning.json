@@ -1,0 +1,154 @@
+{
+  "current": {
+    "colors": {
+      "amp": "#129b82",
+      "bar3": "#141519",
+      "bevD": "#000000",
+      "bevDa": 0.6,
+      "bevL": "#ffffff",
+      "bevLa": 0.23,
+      "bg": "#000000",
+      "box3": "#212023",
+      "curves3": {
+        "b": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "g": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "lum": [
+          [
+            0,
+            0
+          ],
+          [
+            0.6578123031123992,
+            0.32489924277028726
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "r": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "rgb": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "filter": "#5f64c8",
+      "frame3": "#0d0e10",
+      "knob": "#454545",
+      "logo": "#f25d07",
+      "noise": "#c09b6d",
+      "osca": "#f20000",
+      "oscb": "#f23005",
+      "panel": "#080808",
+      "phaser": "#aa418e",
+      "shad": "#000000",
+      "shadA": 1,
+      "strip": "#0a0a0a",
+      "sub": "#8349bc",
+      "tint": "#f20000",
+      "tintA": 0.05,
+      "top3": "#1e2126",
+      "wood": "#1c120d",
+      "wood3": "#34160f"
+    },
+    "savedAt": "2026-12-16T12:25:56.948Z"
+  },
+  "fontlab": {
+    "savedAt": "2026-12-16T01:52:08.841Z",
+    "values": "{\"title\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":14,\"w\":700,\"ls\":1,\"col\":\"#f20000\"},\"sel\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":12,\"w\":300,\"ls\":1,\"col\":\"#ffffff\"},\"cl\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":9.9,\"w\":500,\"ls\":1,\"col\":\"#8a8a8a\"},\"cv\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":10.02,\"w\":600,\"ls\":0.7,\"col\":\"#ffffff\"},\"kl\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":10,\"w\":500,\"ls\":1,\"col\":\"#ffffff\",\"coloff\":\"#848484\"},\"uni\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":14,\"w\":600,\"ls\":0,\"col\":\"#ffffff\"},\"preset\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":12,\"w\":300,\"ls\":1,\"col\":\"#ffffff\"},\"tabs\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":10,\"w\":600,\"ls\":0.8,\"col\":\"#ffffff\"},\"stripl\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":10,\"w\":600,\"ls\":0.8,\"col\":\"#ffffff\"},\"stripv\":{\"fam\":\"'LT Inter', Inter, sans-serif\",\"size\":10,\"w\":600,\"ls\":0.8,\"col\":\"#ffffff\"}}"
+  },
+  "fonts": {
+    "fonts": {
+      "drop": {
+        "caps": "asis",
+        "fam": "LT Space",
+        "size": 10,
+        "track": 0.16,
+        "weight": 400
+      },
+      "keys": {
+        "caps": "asis",
+        "fam": "LT Inter",
+        "size": 9,
+        "track": 0,
+        "weight": 500
+      },
+      "label": {
+        "caps": "upper",
+        "fam": "LT Inter",
+        "size": 10,
+        "track": 0.08,
+        "weight": 600
+      },
+      "logo": {
+        "caps": "upper",
+        "fam": "LT Space",
+        "size": 22,
+        "track": 0.55,
+        "weight": 400
+      },
+      "logosub": {
+        "caps": "upper",
+        "fam": "LT Space",
+        "size": 8,
+        "track": 0.9,
+        "weight": 500
+      },
+      "micro": {
+        "caps": "upper",
+        "fam": "LT Inter",
+        "size": 8,
+        "track": 0.18,
+        "weight": 500
+      },
+      "title": {
+        "caps": "asis",
+        "fam": "LT Inter",
+        "size": 12,
+        "track": 0.16,
+        "weight": 600
+      },
+      "value": {
+        "caps": "asis",
+        "fam": "LT Inter",
+        "size": 10,
+        "track": 0,
+        "weight": 500
+      }
+    },
+    "savedAt": "2026-12-11T01:58:45.380Z"
+  }
+}
