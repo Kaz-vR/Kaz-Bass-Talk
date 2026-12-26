@@ -217,3 +217,7 @@ html { scroll-snap-type: y proximity; }
   .hero .meta { font-size: calc(11px * var(--hk, 1)); margin-top: calc(24px * var(--hk, 1)); }
 }
 @media (min-width: 601px) and (max-width: 1100px) { .hero .lockup .word b { font-size: calc(52px * var(--hk, 1)); } }
+/* A large soft glow behind the header synth (owner's pick "1C", 26 Dec): the house red-orange fading to black, so the
+   dark synth stands out against the page; the synth's own colours stay as they are. */
+.hero .synth::before { content: ''; position: absolute; inset: -110% -70%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(242,48,5,.5), rgba(242,0,0,.22) 38%, rgba(242,0,0,0) 100%); }
