@@ -113,10 +113,11 @@ const alignMark = () => {
     mark.style.marginTop = `${(parseFloat(mark.style.marginTop) || 0) + top - mark.getBoundingClientRect().top}px`;
   }
 };
-// The header's scale on shorter computer screens (style.css, --hk): 1 from a 955 px tall window up, smaller below it
+// The header's scale on shorter computer screens (style.css, --hk): 1 from an 812 px tall window up (the header is
+// the synth, the logo and the buttons, 664 px, with the same room round it as before), smaller below it
 // in proportion to the room under the menu (68 px), so everything in the header shrinks together; phones keep 1.
 const heroScale = () => {
-  const k = innerWidth > 600 ? Math.min(1, Math.max(0.5, (innerHeight - 68) / (955 - 68))) : 1;
+  const k = innerWidth > 600 ? Math.min(1, Math.max(0.5, (innerHeight - 68) / (812 - 68))) : 1;
   document.documentElement.style.setProperty('--hk', k.toFixed(4));
 };
 heroScale();

@@ -209,7 +209,7 @@ html { scroll-snap-type: y proximity; }
 @media (max-width: 600px) { .end { padding-bottom: 170px; } }
 .hero .sp-a { flex-grow: 34; } .hero .sp-b { flex-grow: 66; } /* the tilted synth's top edge starts inside its box: a little more lift */
 /* Header on shorter computer screens (owner's call, 26 Dec): the logo, text, buttons and synth shrink together by one
-   factor, --hk (main.js: 1 from a 955 px tall window up, the height the synth reaches its full 860 px at), so a laptop
+   factor, --hk (main.js: 1 from an 812 px tall window up), so a laptop
    shows the same header as a desktop, only smaller, instead of a small synth under full-size text. */
 @media (min-width: 601px) {
   .hero .synth { width: min(calc(860px * var(--hk, 1)), 100%); margin-bottom: calc(40px * var(--hk, 1)); }
