@@ -146,11 +146,11 @@ const NEW_LOOK = `
    (#161616 flat and knobs #494949, owner's pick 26 Dec: the knob at 2 : 1 contrast against the box, the box just off the black)
    (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
 .v2.v2.v2.v2 .osc-page > .c, .v2.v2.v2.v2 .v2-bottom, .v2.v2.v2.v2 .kb-strip {
-  background: linear-gradient(180deg, var(--t-panel-a, #161616) 0%, var(--t-panel-b, #161616) 100%) !important;
+  background: linear-gradient(180deg, var(--box-a) 0%, var(--box-b) 100%) !important;
   border: 1px solid #1e1e1e !important; border-top-color: #1c1c1c !important;
   border-radius: 5px !important;
   box-shadow: 0 2px 2px -1px rgba(0,0,0,0.75) !important; }
-.v2.v2.v2.v2 .v2-bottom { background: linear-gradient(180deg, var(--t-strip-a, #161616) 0%, var(--t-strip-b, #161616) 100%) !important; } /* (the colour tuner's boxes and strips) */
+.v2.v2.v2.v2 .v2-bottom { background: linear-gradient(180deg, var(--box-a) 0%, var(--box-b) 100%) !important; } /* (the colour tuner's boxes and strips) */
 /* the keys: black keys with a lit left bevel, a dark line and a faint bevel on the right, a shadow cast right and down */
 .v2.v2.v2.v2 .kb-keys .key.black:not(.down) { background: linear-gradient(180deg, #020202, #0c0c0c 70%, #0f0f0f 92%, #161616) !important;
   border: 0 !important; border-left: 2px solid #2b2b2b !important;
@@ -159,9 +159,11 @@ const NEW_LOOK = `
 /* the scope: a lighter inset screen */
 .v2.v2.v2.v2 .box-scope .scope-glass { background: #1c1c1c !important; border-radius: 3px !important; box-shadow: inset 0 0 0 1px #1a1a1a, inset 0 1px 4px rgba(0,0,0,0.25) !important; }
 .v2.v2.v2.v2 .box-scope .scope-glass::after { background: none !important; }
-/* the preset name in a dark pill with a faint edge */
+/* the box colour, in one place: the boxes, the play bar, the keyboard strip and the preset bar all read it (the tuner's Boxes ball sets --t-panel-*) */
+.v2 { --box-a: var(--t-panel-a, #161616); --box-b: var(--t-panel-b, #161616); }
+/* the preset name in a pill the boxes' colour, with their edge */
 .v2.v2.v2.v2 .v2-top .pre-sel::before { content: ''; position: absolute; z-index: -1; left: var(--pill-l, 49px); top: var(--pill-t, -3px); width: var(--pill-w, 341px); height: var(--pill-h, 33px); box-sizing: border-box;
-  background: #151515; border: 1px solid #181818; border-radius: 5px; pointer-events: none; }
+  background: linear-gradient(180deg, var(--box-a) 0%, var(--box-b) 100%); border: 1px solid #1e1e1e; border-radius: 5px; pointer-events: none; }
 /* titles: larger, tighter, a light tint of the box colour */
 .v2.v2.v2.v2 .osc-page .c.ob:not(.is-off) .c-title { color: var(--knob-accent) !important; text-shadow: 0 0 1px color-mix(in srgb, var(--deep, #000) 40%, #000), 0 0 2px color-mix(in srgb, var(--deep, #000) 25%, #000) !important; }
 /* the white type sits in a thin dark halo */
