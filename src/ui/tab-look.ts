@@ -64,7 +64,7 @@ export const TAB_LOOK_CSS = `
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg.preset-page > .pp-col { min-height: 0 !important; height: auto !important; }
 
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg * { font-family: 'LT Inter', Inter, sans-serif !important; }
-.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg { --knob-style: neo !important; --knob-body: #454545; --neo: 1; --lines: proto; background: transparent !important; }
+.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg { --knob-style: neo !important; --knob-body: #494949; --neo: 1; --lines: proto; background: transparent !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg :is(.c, .pp-col, .gr-node) { background: linear-gradient(180deg, #131313 0%, #111111 100%) !important; border: 1px solid #1e1e1e !important; border-top-color: #1c1c1c !important; border-radius: 5px !important; box-shadow: 0 2px 2px -1px rgba(0,0,0,0.75) !important; background-image: linear-gradient(180deg, #131313 0%, #111111 100%) !important; }
 .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg :is(.c, .pp-col, .gr-node)::before, .v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2.v2 .tpg :is(.c, .pp-col, .gr-node)::after { display: none !important; }
 /* the header: the power square, the title in the box colour, a divider, the white dropdown with the big triangle */

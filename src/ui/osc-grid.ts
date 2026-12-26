@@ -109,7 +109,7 @@ const NEW_LOOK = `
 /* the page: the corroded near-black painted for its size (paintSurrounds), seen through the boxes' gutters and the header */
 .v2.v2.v2.v2 { background: #060606 !important; }
 .v2.v2.v2.v2 .osc-page, .v2.v2.v2.v2 .v2-top { background: transparent !important; }
-.v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #454545; }
+.v2.v2.v2.v2 .osc-page { --knob-style: neo !important; --knob-body: #494949; }
 /* version 2 (owner's call, 10 Dec): the synth's own box colours back (--knob-accent: dials, titles and the
    print's line; --sq: the power square; --deep: a darker tone of it under the square and the dial's value),
    and the prototype's lines in the prints (--lines: proto: the neon tube, its tremor and grain, its glowing
@@ -143,13 +143,14 @@ const NEW_LOOK = `
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route-n { --led: var(--t-noise, #c09b6d); --lit: var(--t-noise-lit, #f2cb92); }
 .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on .lbl, .v2.v2.v2.v2 .osc-page .box-flt .gk-led.route.on { color: #edebe7 !important; }
 /* the boxes, the bar and the keyboard strip: smooth graphite, a 1 px lit edge, 5 px corners, a soft shadow
+   (#161616 flat and knobs #494949, owner's pick 26 Dec: the knob at 2 : 1 contrast against the box, the box just off the black)
    (owner's call, 10 Dec, references-ui/osc-glow-ref.webp: all of it about 18 % darker than before) */
 .v2.v2.v2.v2 .osc-page > .c, .v2.v2.v2.v2 .v2-bottom, .v2.v2.v2.v2 .kb-strip {
-  background: linear-gradient(180deg, var(--t-panel-a, #131313) 0%, var(--t-panel-b, #111111) 100%) !important;
+  background: linear-gradient(180deg, var(--t-panel-a, #161616) 0%, var(--t-panel-b, #161616) 100%) !important;
   border: 1px solid #1e1e1e !important; border-top-color: #1c1c1c !important;
   border-radius: 5px !important;
   box-shadow: 0 2px 2px -1px rgba(0,0,0,0.75) !important; }
-.v2.v2.v2.v2 .v2-bottom { background: linear-gradient(180deg, var(--t-strip-a, #131313) 0%, var(--t-strip-b, #111111) 100%) !important; } /* (the colour tuner's boxes and strips) */
+.v2.v2.v2.v2 .v2-bottom { background: linear-gradient(180deg, var(--t-strip-a, #161616) 0%, var(--t-strip-b, #161616) 100%) !important; } /* (the colour tuner's boxes and strips) */
 /* the keys: black keys with a lit left bevel, a dark line and a faint bevel on the right, a shadow cast right and down */
 .v2.v2.v2.v2 .kb-keys .key.black:not(.down) { background: linear-gradient(180deg, #020202, #0c0c0c 70%, #0f0f0f 92%, #161616) !important;
   border: 0 !important; border-left: 2px solid #2b2b2b !important;
@@ -271,7 +272,7 @@ const CSS = `
 /* behind the boxes: the screenshot's near-black, not black (the header bar stays black) */
 .v2.v2.v2, .v2.v2.v2 .osc-page { background: #060606 !important; }
 .v2.v2.v2 .kb-strip { background: #131314 !important; border: 1px solid rgba(255,255,255,0.03) !important; }
-.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #454545; }
+.v2.v2.v2 .osc-page { --knob-style: grimm !important; --knob-body: #494949; }
 .v2.v2.v2 .ob-print::after { content: none !important; }
 /* the polished mahogany cheeks (texture.ts grimmWood), the colour kept as it is */
 .v2.v2.v2 .wood-l { background: var(--grimm-wood-l) 0 0 / 100% 100% no-repeat, #3f1b13 !important; }
