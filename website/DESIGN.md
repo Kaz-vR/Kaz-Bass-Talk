@@ -8,15 +8,17 @@ The site lives in `website/` (`index.html`, `style.css`, `main.js`). Shared bran
 
 ---
 
-## 1. The direction: "Film" (owner's pick "A", 27 Dec)
+## 1. The direction: "Red tunnel" (owner's mix, 27 Dec)
 
-**Every section is one big shot of the synth, like stills from the trailer**: dark, close, hazy, embers in the air, the
-synth's own lit controls the only light. It replaced the "Siren" page (3D synth, carousel, fire; kept in git and in
-`backups/live-2026-12-26`). Built from `website/index.html`, `style.css`, `main.js` (menu, trailer, sounds), `sparks.js`.
+**A synth found in red light.** On top it is only a dark shape in red fog, its waves glowing; the sounds are cold teal
+oscilloscope figures (the rest from all the red); the RUIN page stands in a doorway of light; at Buy the whole synth is
+lit, at the end of a tunnel of frames. The owner picked it from 20 mockups: the header of "Red haze", "Hear it" of
+"Oscilloscope", everything else of "Red tunnel". It replaced "Film" (one big shot after another, in git). Built from
+`website/index.html`, `style.css`, `main.js` (menu, trailer, sounds). All pictures are drawn in code or shot from the synth.
 
 **Mood:** dangerous and cinematic, never cosy, warm-amber or friendly; dark, worn, alive (LORN, root `CLAUDE.md`).
 
-**The price is €99** (owner, 27 Dec; `.price`, in two places). **Stand-ins and placeholders, to replace:** the shots in `assets/film/` (the owner will redo the trailer's close-ups:
+**The price is €99** (owner, 27 Dec; `.price`, in two places). **Stand-ins and placeholders, to replace:** the close-ups in `assets/film/` (the owner will redo the trailer's:
 replace the file, keep the name); the hero's line, `.pitch`. "Ruin" is never used as
 the slogan (owner's call: it reads as negative).
 
@@ -46,8 +48,9 @@ brightest point of a rendered fire is exactly `#f25d07` (never clipped to yellow
 ### Neutrals
 | Hex | Use |
 |---|---|
-| `#14110f` | The page (`--page`) |
-| `#000000` | The hero, trailer, Buy part and footer |
+| `#000000` | The page (`--page`) |
+| `#100d0c` | The cards under the close-ups (`--card`) |
+| `#010505`, `#129b82`, `#cfeee7` | Only in "Hear it.": its ground, the glow (the synth's own amp teal), the line and the title |
 | `#f3eee8` | Headings, the RUIN-1 name (`--head`) |
 | `#ece8e4` | Text (`--ink`) |
 | `#9b958f` | Body text, ledes (`--soft`) |
@@ -76,15 +79,15 @@ Visual sheet of the whole palette: ask Claude to render it (the owner keeps a PN
 
 ## 3. Light
 
-The light is in the shots themselves (haze, glow and embers graded in). The only live light is `sparks.js`: a few slow
-embers over the hero and the Buy part. The page is `#14110f`; the hero, trailer, Buy part and footer are black.
-Solid `#f23005` (no glow) is for Buy, the play buttons and the sound that is picked.
+The light is in the pictures (fog, glow, tunnel), except the doorway round the RUIN page: one CSS frame in `#f25d07` with
+an `#f23005` glow, always behind the page, as far out as the window allows. The page is black.
+Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
 
 ---
 
 ## 4. Type
 
-- **Page colour: #14110F**, a warm dark tinted toward the wood (owner's pick, 26 Dec; L* 5). Only the colour.
+- **Page colour: black**, as in the mix the owner picked (27 Dec); before it, `#14110F`.
 - **One typeface: Inter**, the synth's own (owner's call, 26 Dec: consistent with the synth), self-hosted from
   `design/fonts/inter-latin-{200..600}-normal.woff2` (the same files as `src/ui/fonts/`, SIL OFL, licence in
   `design/fonts/OFL-inter.txt`). It replaced Manrope. No Google Fonts link at runtime.
@@ -110,8 +113,7 @@ Solid `#f23005` (no glow) is for Buy, the play buttons and the sound that is pic
 - **No divider lines** anywhere (owner: "I like the removal of the lines"). Separate parts with space.
 - **No frames around the video.** It sits in the darkness and becomes part of the background.
 - **A 1200 px column** (`--side`; owner's call, 27 Dec: a normal, practical page, nothing to look far left or right
-  for). Only the hero, the red RUIN part and the Buy part reach the screen's edges. `--h` scales the words of the hero
-  and the Buy part (at most 780 px tall) to the window.
+  for). Only the hero, "Hear it.", the RUIN part and the Buy picture reach the screen's edges. `--h` scales the words of the hero to the window.
 - Focus: 2px logo orange outline, 3px offset.
 
 ---
@@ -121,19 +123,22 @@ Solid `#f23005` (no glow) is for Buy, the play buttons and the sound that is pic
 **"The logo" (owner's word)** means the whole lockup: the triangle, **RUIN-1** and **SYNTHESIZER** under it, exactly as
 wide as RUIN-1. The triangle alone is "the icon".
 
-1. **Hero** (`.hero`): one shot fitted to the height and held right; the logo, a one-line pitch, Buy and the price in the
-   dark on the left. Text is never on the synth, the menu never over the synth's logo.
-2. **Trailer** (`.trailer`): in the column with space round it and a shadow; the still, a square play button; plays
+1. **Hero** (`.hero`): the synth from the front as a dark shape in red fog above dark water (`film/hero.jpg`), a little
+   right of the middle; the logo, a one-line pitch, Buy and the price in the black on the left. Text is never on the synth.
+2. **Trailer** (`.trailer`): in the column with space round it; the still, a square play button; plays
    `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
-3. **Sounds** (`.sounds`, "Hear it."): six bank presets. The title on the left, the list on the right. The picked one is a solid `#f23005` bar, the rest quiet rows
-   in the synth's module colours. The clips are played by the synth's own engine: `npx tsx tools/site-sounds.ts <dir>`,
-   then MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5 dB). The lines are each clip's real
-   waveform and follow the sound while it plays. One plays at a time; the trailer and the sounds stop each other.
+3. **Sounds** (`.sounds`, "Hear it."): six bank presets, 3 x 2 (2 x 3 on a phone), each a figure with its name and a
+   play mark under it. A figure is that sound drawn against itself a moment later (`data-delay`, samples at 24 kHz); the
+   stills are `assets/scope/`, and while a sound plays `main.js` draws the figure live from the same file. The one
+   playing has its name in logo orange. The clips are played by the synth's own engine:
+   `npx tsx tools/site-sounds.ts <dir>`, then MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5
+   dB). One plays at a time; the trailer and the sounds stop each other.
 4. **Features** (`#features`), in the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
-   text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable on solid
-   `#f23005`; then FX and Presets as a pair.
+   text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable, in a
+   doorway of light in a red room (`film/ruin-light.jpg`); then FX and Presets as a pair.
 5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.
-6. **Buy** (`.end`): the logo above the synth, Buy and the price below it. Then the footer.
+6. **Buy** (`.end`): the logo, Buy and the price in the middle, then the lit synth at the end of the tunnel
+   (`film/buy.jpg`, no text on it). Then the footer.
 
 ## 7. Phones and tablets (900px and under)
 
@@ -141,7 +146,7 @@ One column. The menu's links go at 600px.
 
 ## 8. Motion
 
-No scroll snapping, no reveals. The embers, the playing waveform, the sound rows opening, the menu's bar. All off with
+No scroll snapping, no reveals. The figure of the sound that plays, the menu's bar. All off with
 `prefers-reduced-motion`.
 
 ---
@@ -189,7 +194,7 @@ service like UXKIN (owner's call). Use it for every design decision, before rely
   `design/` in **both** `index.html` and `style.css` (the font is loaded from the stylesheet; once it was missed and the
   site fell back to a system font). The published `tuner.js` loads the owner's saved tuning and forces some colours
   over the stylesheet: check the live page with that saved tuning loaded before saying a colour change is done.
-- **The tuner is not loaded on the Film page** (its handles sit on the old header and fire); its file stays online and in
+- **The tuner is not loaded on this page** (its handles sit on the old header and fire); its file stays online and in
   `backups/live-2026-12-26`. How it worked: (dev only, only in the published preview, never in `website/`; the ◐ button on the left turns it on):
   balls for colours; on the header a **square** for the smoke's **Curves**, an **orange square** for the sparks' Curves
   (applied to the sparks as they look over black, their transparency kept), and on the Buy part a **red square** for

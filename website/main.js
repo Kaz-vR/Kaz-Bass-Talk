@@ -16,8 +16,8 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
   onScroll();
 }
 
-// The sounds: one plays at a time and stops at its end. The sound itself is a plain <audio>; its line is drawn from the
-// same file, decoded, at the moment being heard (if it can't be decoded, the still waveform stays).
+// The sounds: one plays at a time and stops at its end. The sound itself is a plain <audio>; its figure is drawn from the
+// same file, decoded, at the moment being heard (if it can't be decoded, the still figure stays).
 const audio = new Audio(); audio.preload = 'none';
 const waves = new Map();
 let now = null, ctx = null;
@@ -33,16 +33,28 @@ const draw = () => {
   if (!now || audio.paused) return;
   const buf = waves.get(btn(now).dataset.src);
   if (buf && !still) {
-    const cv = $('canvas', now), d = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d);
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const g = cv.getContext('2d'), a = buf.getChannelData(0), n = Math.round(buf.sampleRate * 0.09);
-    // start on a rising zero crossing, so the line stands still enough to read, as a scope does
-    let at = Math.max(1, Math.min(a.length - n * 2, Math.round(audio.currentTime * buf.sampleRate)));
-    for (let k = 0; k < n; k++) if (a[at + k - 1] < 0 && a[at + k] >= 0) { at += k; break; }
-    g.clearRect(0, 0, W, H); g.strokeStyle = getComputedStyle(cv).color; g.lineWidth = 2.5 * d; g.lineJoin = 'round';
-    g.beginPath();
-    for (let x = 0; x <= W; x += d) g.lineTo(x, H / 2 - Math.max(-1, Math.min(1, a[at + Math.floor(x / W * (n - 1))] * 1.6)) * H * 0.46);
-    g.stroke(); now.classList.add('live');
+    const cv = $('canvas', now), d = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * d);
+    if (cv.width !== W) cv.width = cv.height = W;
+    const g = cv.getContext('2d'), a = buf.getChannelData(0), n = 2600, late = +btn(now).dataset.delay, c = W / 2;
+    const at = Math.max(0, Math.min(a.length - n - late - 1, Math.round(audio.currentTime * buf.sampleRate)));
+    let top = 0.02; for (let k = 0; k < n + late; k++) top = Math.max(top, Math.abs(a[at + k]));
+    g.fillStyle = '#010505'; g.fillRect(0, 0, W, W);
+    g.strokeStyle = 'rgba(18,155,130,.11)'; g.lineWidth = d; g.beginPath();
+    for (let k = -3; k <= 3; k++) { const p = c + k * W / 6; g.moveTo(p, 0); g.lineTo(p, W); g.moveTo(0, p); g.lineTo(W, p); }
+    g.stroke();
+    // the sound against itself a moment later: left to right now, bottom to top then
+    // drawn as a beam draws it: the faster it moves, the fainter the line; a wide teal glow under a thin bright core
+    const s = W * 0.383 / top, X = (k) => c + a[at + k] * s, Y = (k) => c - a[at + k + late] * s, L = 6, beam = Array.from({ length: L }, () => new Path2D());
+    for (let k = 1; k < n; k++) {
+      const x = X(k - 1), y = Y(k - 1), x2 = X(k), y2 = Y(k), light = Math.min(1, Math.max(0.15, 1.3 / (1 + Math.hypot(x2 - x, y2 - y) * 600 / W / 7)));
+      const p = beam[Math.round(light * (L - 1))]; p.moveTo(x, y); p.lineTo(x2, y2);
+    }
+    g.lineCap = 'round'; g.globalCompositeOperation = 'lighter';
+    for (const [w, col, al] of [[15, '#129b82', 0.07], [7, '#129b82', 0.25], [2.6, '#cfeee7', 1]]) {
+      g.strokeStyle = col; g.lineWidth = Math.max(w * W / 600, d);
+      beam.forEach((p, k) => { g.globalAlpha = al * Math.max(k, 0.7) / (L - 1); g.stroke(p); });
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; now.classList.add('live');
   }
   requestAnimationFrame(draw);
 };
@@ -50,7 +62,7 @@ const stop = () => { audio.pause(); if (now) label(now, false); };
 rows.forEach((row) => btn(row).addEventListener('click', () => {
   if (now === row && !audio.paused) return stop();
   const src = btn(row).dataset.src;
-  if (now !== row) { stop(); rows.forEach((r) => r.classList.toggle('open', r === row)); now = row; audio.src = src; }
+  if (now !== row) { stop(); now = row; audio.src = src; }
   $('.trailer video').pause();
   label(row, true); decode(src);
   audio.play().then(() => requestAnimationFrame(draw)).catch((e) => { if (e.name !== 'AbortError') label(row, false); });
