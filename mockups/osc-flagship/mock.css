@@ -1,0 +1,165 @@
+@font-face { font-family: Inter; font-weight: 400; src: url(../../src/ui/fonts/inter-400.woff2) }
+@font-face { font-family: Inter; font-weight: 500; src: url(../../src/ui/fonts/inter-500.woff2) }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../src/ui/fonts/inter-600.woff2) }
+@font-face { font-family: Barlow; font-weight: 400; src: url(../../src/ui/fonts/barlow-400.woff2) }
+@font-face { font-family: Barlow; font-weight: 500; src: url(../../src/ui/fonts/barlow-500.woff2) }
+@font-face { font-family: Barlow; font-weight: 600; src: url(../../src/ui/fonts/barlow-600.woff2) }
+@font-face { font-family: Grotesk; font-weight: 300 700; src: url(../../src/ui/fonts/space-grotesk.woff2) }
+
+/* shared skeleton: one 8 px grid, four 362 px columns, five 66 px dial columns in each */
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { -webkit-font-smoothing: antialiased; background: #000 }
+button { font: inherit; color: inherit; background: none; border: 0; letter-spacing: inherit }
+.synth { position: relative; width: 1600px; height: 872px; overflow: hidden; padding: 0 64px; color: var(--ink); font: 500 10px/12px var(--font); letter-spacing: var(--trk); font-variant-numeric: tabular-nums }
+.ck { position: absolute; top: 0; bottom: 0; width: 48px; background-size: 100% 100% }
+.ck.l { left: 0; background-image: url(woodl.png) } .ck.r { right: 0; background-image: url(woodr.png) }
+.top { height: 72px; display: grid; grid-template-columns: 1fr 354px 1fr; align-items: center }
+.brand { display: flex; align-items: center; gap: 16px }
+.mark { width: 44px; height: 40px }
+.brand strong { display: block; font: 400 22px/22px Grotesk; letter-spacing: 11px; color: #fff; white-space: nowrap }
+.brand small { display: block; font: 400 8px/8px Grotesk; letter-spacing: 7.35px; margin-top: 8px; color: var(--dim) }
+.preset { position: relative; display: flex; align-items: center; height: 40px }
+.preset .nav, .preset .tool { width: 36px; height: 40px; display: grid; place-items: center; color: var(--soft); flex: none }
+.preset .name { flex: 1; font-size: 13px; line-height: 16px; font-weight: 600; color: #fff }
+.preset .dis { opacity: .35 }
+.preset .sep { width: 1px; height: 16px; background: var(--rule); margin: 0 4px; flex: none }
+nav { display: flex; justify-content: flex-end; align-items: center }
+nav button { height: 40px; padding: 0 12px; font-size: 11px; color: var(--soft); position: relative; font-weight: 500 }
+nav .on { color: #fff; font-weight: 600 }
+nav .on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; background: #f25d07 }
+nav .zoom { padding-right: 0; margin-left: 12px; color: var(--dim); letter-spacing: 0 }
+main { display: grid; grid-template-columns: repeat(4, 362px); gap: 8px }
+.m { height: 264px; position: relative }
+.m header { display: flex; align-items: center; height: 20px }
+.m h2 { font-size: 13px; line-height: 20px; font-weight: 600; margin-left: 10px; white-space: nowrap }
+.menu { display: flex; align-items: center; gap: 7px; margin-left: 12px; height: 20px; color: var(--ink); font-size: 11px; font-weight: 500; white-space: nowrap }
+.menu .chev { color: var(--dim) }
+.r { margin-left: auto; display: flex; align-items: center }
+.pw { width: 10px; height: 10px; flex: none }
+.pitch { display: flex; gap: 12px }
+.pitch span { display: flex; gap: 5px; align-items: baseline }
+.pitch em { font-style: normal; color: var(--dim); font-size: 10px }
+.pitch b { font-weight: 600; font-size: 12px; color: #fff; letter-spacing: 0; min-width: 8px; text-align: right }
+.glass { position: relative } .print { display: block; overflow: visible }
+.trk { fill: none; stroke: var(--track); stroke-width: 2 } .val { fill: none; stroke-width: 2 }
+.grid, .axis { fill: none; stroke: rgba(255,255,255,.055); stroke-width: 1 } .grid.mid { stroke: rgba(255,255,255,.1) } .axis { stroke: rgba(255,255,255,.12) } .dash { stroke-dasharray: 2 3 }
+.tick { font: 500 9px var(--font); letter-spacing: 0; fill: var(--dim) }
+.row { display: grid; grid-template-columns: repeat(5, 66px) }
+.four .row { grid-template-columns: repeat(4, 82.5px) }
+.c { display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap }
+.kw { position: relative; display: grid; place-items: center } .kn { display: block }
+.kl { color: var(--soft); font-size: 10px; line-height: 12px } .kv { color: #fff; letter-spacing: 0; font-size: 11px; line-height: 12px; font-weight: 500; min-height: 12px }
+.well { display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: var(--dim); padding: 6px 0 } .well b { font-size: 16px; line-height: 18px; color: #fff; font-weight: 500; letter-spacing: 0 }
+.idle .kn { opacity: .38; filter: saturate(0) } .idle .kl, .idle .kv { color: var(--mute) }
+.led { display: inline-flex; align-items: center; gap: 7px; color: var(--dim); font-size: 10px; line-height: 12px } .led.on { color: #fff }
+.led i { width: 6px; height: 6px; border-radius: 50% }
+.rt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 9px } .rt .led { gap: 5px }
+.tg .kw { align-content: center; justify-items: start; gap: 10px }
+.bar { height: 48px; margin-top: 8px; display: grid; grid-template-columns: repeat(4, 362px); gap: 8px }
+.bar > div { display: flex; align-items: center; padding: 0 16px } .bar label { color: var(--soft) }
+.bar output { color: #fff; font-size: 12px; letter-spacing: 0; font-weight: 500 }
+.seg { display: flex; height: 28px } .seg button { width: 60px; color: var(--soft) } .seg .on { color: #fff; font-weight: 600 }
+.seg + .led { margin-left: auto }
+.sl { flex: 1; height: 16px; margin: 0 16px; position: relative } .sl::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--track) } .sl i { position: absolute; left: 0; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #f3f0ea }
+.fmc { justify-content: space-between } .fm { display: flex; align-items: center; gap: 9px } .all { display: flex; align-items: center; gap: 8px; color: var(--ink) } .all .ic { color: var(--soft) }
+.mst { margin: 0 16px 0 10px } .meter { flex: 1; display: grid; gap: 3px } .meter div { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px } .meter i { height: 5px; background: var(--track) } .meter .on { background: #d8d4ce } .meter .hot { background: #43160c }
+.kb { margin-top: 8px; display: flex; justify-content: space-between; padding: 16px }
+.side { display: flex; gap: 16px } .wh { width: 40px; display: flex; flex-direction: column; justify-content: space-between; align-items: center } .wh label, .kinfo label { color: var(--soft); display: block }
+.slot { width: 36px; flex: 1; margin-bottom: 8px; position: relative; overflow: hidden } .slot i { position: absolute; left: 3px; right: 3px; height: 3px; margin-top: -1.5px; background: #f3f0ea; z-index: 2 } .rib { position: absolute; inset: 0 }
+.kinfo { width: 92px; margin-left: 4px; display: flex; flex-direction: column; justify-content: space-between } 
+.oct { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; height: 24px } .oct b { font-size: 14px; letter-spacing: 0; color: #fff; font-weight: 500 } .oct button { width: 16px; display: grid; place-items: center; color: var(--soft) }
+.touch { margin-top: 10px } .touch div { position: relative; height: 6px; background: var(--track) } .touch i { position: absolute; left: 0; top: 0; bottom: 0; background: #d8d4ce } .touch u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #f25d07 } .touch output { display: block; margin-top: 8px; color: #fff; letter-spacing: 0; font-size: 11px }
+.keys { position: relative; overflow: hidden } .wk { position: absolute; top: 0; bottom: 0 } .wk span { position: absolute; bottom: 9px; left: 0; right: 0; text-align: center; color: #56524e; font-size: 10px; letter-spacing: 0; font-weight: 600 } .bk { position: absolute; top: 0; height: 62%; z-index: 2 } .fall { position: absolute; inset: 0; z-index: 3; pointer-events: none }
+
+/* ═══ A  Graphite: today's page, finished. Boxes, one recessed glass each, turned graphite dials. ═══ */
+[data-v=a] { --font: Inter; --trk: .06em; --ink: #e4e1dd; --soft: #a8a5a1; --dim: #85827e; --mute: #65625f; --rule: #2b2a29; --track: #302f2e }
+[data-v=a] .synth { background: #070707 }
+[data-v=a] .ck { box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), 0 0 24px #000; filter: brightness(1.35) }
+[data-v=a] .preset, [data-v=a] .m, [data-v=a] .bar, [data-v=a] .kb { background: linear-gradient(#191919, #151515); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.075), inset 0 0 0 1px rgba(255,255,255,.028), 0 1px 0 #000, 0 6px 14px -4px #000 }
+[data-v=a] .m { padding: 14px 16px }
+[data-v=a] .m h2 { color: var(--c) }
+[data-v=a] .pw { border-radius: 2px; background: linear-gradient(color-mix(in srgb, var(--c) 78%, #fff), var(--c)); box-shadow: 0 0 0 1px #000, 0 0 0 2px color-mix(in srgb, var(--c) 32%, #111), 0 0 10px -1px var(--c) }
+[data-v=a] .glass { margin-top: 10px; height: 112px; border-radius: 4px; background: radial-gradient(120% 130% at 50% 40%, color-mix(in srgb, var(--c) 6%, #0b0b0b), #080808 70%); box-shadow: inset 0 2px 5px #000, inset 0 0 0 1px #000, 0 1px 0 rgba(255,255,255,.06); overflow: hidden }
+[data-v=a] .scope { padding: 16px } [data-v=a] .scope .glass { margin: 0; height: 232px }
+[data-v=a] .row { margin-top: 14px } [data-v=a] .kw { height: 46px } [data-v=a] .kl { margin-top: 6px } [data-v=a] .kv { margin-top: 3px; color: #dcd9d5 } [data-v=a] .idle .kv { color: var(--mute) }
+[data-v=a] .well { border-radius: 5px; background: #0b0b0b; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255,255,255,.06) }
+[data-v=a] .led i { background: #0a0a0a; box-shadow: inset 0 1px 2px #000, 0 0 0 1px #2d2c2b } [data-v=a] .led.on i { background: color-mix(in srgb, var(--c) 70%, #fff); box-shadow: 0 0 0 1px #000, 0 0 7px var(--c) }
+[data-v=a] .seg { border-radius: 5px; background: #0b0b0b; box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255,255,255,.06); padding: 2px } [data-v=a] .seg .on { border-radius: 3px; background: linear-gradient(#383736, #2a2928); box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 1px 2px #000 }
+[data-v=a] .sl i { background: linear-gradient(#fff, #bdb9b3); box-shadow: 0 1px 3px #000 }
+[data-v=a] .kb { height: 168px; margin-top: 8px }
+[data-v=a] .slot { border-radius: 5px; background: #050505; box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255,255,255,.07) } [data-v=a] .rib { inset: 3px; border-radius: 3px; background: linear-gradient(#000 0, transparent 30%, transparent 70%, #000), repeating-linear-gradient(#333231 0 1px, #1c1b1b 1px 5px, #0c0c0c 5px 6px) }
+[data-v=a] .touch div, [data-v=a] .touch i { border-radius: 1px }
+[data-v=a] .wk { border-radius: 0 0 3px 3px; background: linear-gradient(#6c6a67, #cbc8c3 62%, #dedbd6); box-shadow: inset 0 -3px 0 #a3a09b, inset 1px 0 0 rgba(255,255,255,.25) } [data-v=a] .dn { background: linear-gradient(#7a4a32, #f0b48c 70%, #ffd2ad); box-shadow: inset 0 -1px 0 #c98a62 } [data-v=a] .dn span { color: #5b2a10 }
+[data-v=a] .bk { border-radius: 0 0 3px 3px; background: #080808; box-shadow: 3px 4px 6px rgba(0,0,0,.6) } [data-v=a] .bk i { position: absolute; inset: 0 3px 7px; border-radius: 0 0 2px 2px; background: linear-gradient(#0c0c0c, #2a2928); box-shadow: inset 0 -1px 0 #4a4846 }
+[data-v=a] .fall { background: linear-gradient(rgba(0,0,0,.86), rgba(0,0,0,.35) 38%, transparent 78%) }
+
+/* ═══ B  Blackout: no boxes. Black, hairlines, thin rings with the number inside. Colour only where there is signal. ═══ */
+[data-v=b] { --font: Barlow; --trk: .01em; --ink: #e8e5e1; --soft: #aaa6a1; --dim: #827e7a; --mute: #5e5b58; --rule: #262524; --track: #2a2928 }
+[data-v=b] .synth { background: #000 }
+[data-v=b] .ck { box-shadow: 0 0 0 1px #000; filter: brightness(1.2) }
+[data-v=b] .top { border-bottom: 1px solid var(--rule); padding: 0 16px }
+[data-v=b] .preset .name { font-size: 18px; line-height: 22px; font-weight: 500 } [data-v=b] .preset .sep { visibility: hidden; margin: 0 }
+[data-v=b] nav button { font-size: 14px } [data-v=b] nav .on::after { bottom: 7px; height: 1.5px }
+[data-v=b] main { gap: 0; grid-template-columns: repeat(4, 368px) }
+[data-v=b] .m { height: 266px; padding: 18px 19px 0; border-left: 1px solid var(--rule); border-bottom: 1px solid var(--rule) } [data-v=b] .m:nth-child(4n+1) { border-left-color: transparent }
+[data-v=b] .m h2 { font-size: 17px; font-weight: 600; color: #fff; margin-left: 9px } [data-v=b] .menu { font-size: 14px; color: var(--soft); margin-left: 10px; font-weight: 400 }
+[data-v=b] .pw { width: 8px; height: 8px; background: var(--c) }
+[data-v=b] .pitch em { font-size: 13px; font-weight: 400 } [data-v=b] .pitch b { font-size: 15px; font-weight: 500 }
+[data-v=b] .glass { margin-top: 8px } [data-v=b] .tick { font-size: 11px; font-weight: 400 }
+[data-v=b] .scope { padding: 17px 19px }
+[data-v=b] .row { margin-top: 14px } [data-v=b] .kw { height: 50px } [data-v=b] .kl { font-size: 13px; line-height: 16px; margin-top: 3px; font-weight: 400 }
+[data-v=b] .trk, [data-v=b] .val { stroke-width: 1.75 }
+[data-v=b] .kw .kv { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; line-height: 14px; font-weight: 500 }
+[data-v=b] .well { padding: 5px 0 } [data-v=b] .well b { font-size: 21px; line-height: 22px }
+[data-v=b] .led { font-size: 13px; font-weight: 400 } [data-v=b] .led i { background: none; box-shadow: inset 0 0 0 1.25px #5a5754 } [data-v=b] .led.on i { background: var(--c); box-shadow: none }
+[data-v=b] .bar { margin: 0; gap: 0; height: 52px; grid-template-columns: repeat(4, 368px); font-size: 14px; border-bottom: 1px solid var(--rule); font-weight: 400 } [data-v=b] .bar > div { padding: 0 19px } [data-v=b] .bar output { font-size: 14px } [data-v=b] .bar .led { font-size: 14px }
+[data-v=b] .seg { gap: 16px } [data-v=b] .seg button { width: auto; position: relative } [data-v=b] .seg .on { font-weight: 500 } [data-v=b] .seg .on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 1px; height: 1.5px; background: #f25d07 }
+[data-v=b] .sl::before { height: 1.5px } [data-v=b] .meter i { height: 3px } [data-v=b] .meter { gap: 4px }
+[data-v=b] .kb { margin: 0; padding: 18px 19px 16px; height: 178px } [data-v=b] .kb label { font-size: 13px; line-height: 14px; font-weight: 400 }
+[data-v=b] .slot { width: 32px; background: linear-gradient(var(--track), var(--track)) 50% 0/1.5px 100% no-repeat } [data-v=b] .slot i { left: 0; right: 0; height: 3px }
+[data-v=b] .oct b { font-size: 17px } [data-v=b] .touch div { height: 2px } [data-v=b] .touch u { top: -4px; bottom: -4px } [data-v=b] .touch output { font-size: 14px }
+[data-v=b] .wk { background: linear-gradient(#4a4846, #b9b5b0 72%, #c9c5c0) } [data-v=b] .dn { background: linear-gradient(#5e240a, #f25d07 78%) } [data-v=b] .wk span { font-size: 12px; bottom: 8px } [data-v=b] .dn span { color: #2c0f00 }
+[data-v=b] .bk { background: #000; } [data-v=b] .bk i { position: absolute; inset: 0 2px 2px; background: linear-gradient(#080808, #1f1e1d) }
+[data-v=b] .fall { background: linear-gradient(rgba(0,0,0,.8), transparent 70%) }
+
+/* ═══ C  Faceplate: one milled plate, eight black screens let into it, knurled caps in rings of LEDs. ═══ */
+[data-v=c] { --font: Grotesk; --trk: .07em; --ink: #ebe7e2; --soft: #c2bdb7; --dim: #97928c; --mute: #77726d; --rule: #3a3735; --track: #0b0a0a }
+[data-v=c] .synth { background: #0a0909; padding: 0 60px }
+[data-v=c] .ck { filter: brightness(1.9) saturate(1.5); box-shadow: inset 0 0 0 1px #000 }
+[data-v=c] .synth::before { content: ''; position: absolute; left: 52px; right: 52px; top: 4px; bottom: 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px), linear-gradient(#363331, #2a2826 40%, #211f1e); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.05), 0 0 0 1px #000 }
+[data-v=c] .synth > * { position: relative } [data-v=c] .synth > .ck { position: absolute }
+[data-v=c] .top { padding: 0 14px } [data-v=c] .brand small { color: var(--soft) }
+[data-v=c] .preset, [data-v=c] .glass { background: #060606; border-radius: 5px; box-shadow: inset 0 0 0 1px #000, inset 0 3px 8px #000, 0 1px 0 rgba(255,255,255,.17), 0 -1px 0 rgba(0,0,0,.65) }
+[data-v=c] nav button { color: var(--soft); font-size: 12px } [data-v=c] nav .on { color: #fff }
+[data-v=c] main, [data-v=c] .bar { gap: 0; grid-template-columns: repeat(4, 370px) }
+[data-v=c] .m, [data-v=c] .bar, [data-v=c] .kb { border-top: 1px solid #0d0c0c; box-shadow: inset 0 1px 0 rgba(255,255,255,.075) } [data-v=c] .m { height: 268px; padding: 13px 16px } [data-v=c] .m + .m:not(:nth-child(5))::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; background: linear-gradient(90deg, #0d0c0c 50%, rgba(255,255,255,.075) 50%) }
+[data-v=c] .glass { height: 150px } [data-v=c] .glass header { height: 34px; padding: 0 12px } [data-v=c] .scope .glass { height: 240px }
+[data-v=c] .m h2 { color: var(--c); font-size: 14px; font-weight: 500 } [data-v=c] .menu { font-size: 12px } [data-v=c] .print .tick { font-size: 10px }
+[data-v=c] .pitch b { font-size: 13px; font-weight: 500 } [data-v=c] .pitch em { font-size: 10px }
+[data-v=c] .pw { border-radius: 1px; background: var(--c) }
+[data-v=c] .print { overflow: hidden; border-radius: 0 0 5px 5px }
+[data-v=c] .row { margin-top: 10px; grid-template-columns: repeat(5, 67.6px) } [data-v=c] .four .row { grid-template-columns: repeat(4, 84.5px) } [data-v=c] .kw { height: 54px } [data-v=c] .kl { margin-top: 2px; font-size: 10.5px; color: var(--soft) } [data-v=c] .kv { font-size: 11.5px; margin-top: 2px }
+[data-v=c] .well { border-radius: 4px; background: #060606; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255,255,255,.15); padding: 7px 0 } [data-v=c] .well b { font-size: 19px; line-height: 22px; font-weight: 400 }
+[data-v=c] .idle .kn { opacity: .6 }
+[data-v=c] .led { color: var(--dim); font-size: 10.5px } [data-v=c] .led.on { color: #fff } [data-v=c] .led i { background: #0a0909; box-shadow: 0 1px 0 rgba(255,255,255,.16) } [data-v=c] .led.on i { background: color-mix(in srgb, var(--c) 75%, #fff); box-shadow: 0 0 6px var(--c), 0 0 0 1px #0a0909 }
+[data-v=c] .bar { margin: 0; height: 50px } [data-v=c] .bar label, [data-v=c] .all, [data-v=c] .seg { font-size: 11px }
+[data-v=c] .seg { background: #0a0909; border-radius: 4px; padding: 2px; box-shadow: 0 1px 0 rgba(255,255,255,.15) } [data-v=c] .seg .on { background: linear-gradient(#5d5854, #423e3b); border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,.22) }
+[data-v=c] .sl::before { height: 4px; top: 6px; border-radius: 2px; box-shadow: 0 1px 0 rgba(255,255,255,.14) } [data-v=c] .sl i { width: 10px; height: 18px; top: -1px; border-radius: 2px; background: linear-gradient(90deg, #8d8781, #f0ebe5 45% 55%, #8d8781); box-shadow: 0 2px 4px #000 }
+[data-v=c] .meter { background: #060606; padding: 5px 6px; border-radius: 3px; box-shadow: 0 1px 0 rgba(255,255,255,.15) } [data-v=c] .meter i { background: #1e1c1b } [data-v=c] .meter .on { background: #ffb27a } [data-v=c] .meter .hot { background: #43160c }
+[data-v=c] .kb { margin: 0; height: 172px } [data-v=c] .slot { border-radius: 4px; background: #050505; box-shadow: 0 1px 0 rgba(255,255,255,.17) } [data-v=c] .rib { inset: 3px; border-radius: 2px; background: linear-gradient(rgba(0,0,0,.95), transparent 35%, transparent 65%, rgba(0,0,0,.95)), repeating-linear-gradient(#5a5652 0 1px, #2c2a28 1px 3px, #100f0f 3px 4px) }
+[data-v=c] .touch div { border-radius: 1px; box-shadow: 0 1px 0 rgba(255,255,255,.14) }
+[data-v=c] .keys { background: #050505; border-radius: 0 0 3px 3px } [data-v=c] .wk { border-radius: 0 0 3px 3px; background: linear-gradient(#8f8a82, #e2ddd3 55%, #efeae0); box-shadow: inset 0 -5px 0 #bfb9ae, inset 1px 0 0 rgba(255,255,255,.5) } [data-v=c] .wk span { bottom: 12px } [data-v=c] .dn { background: linear-gradient(#7c776f, #cfc9be 55%, #d8d2c7); box-shadow: inset 0 -1px 0 #a59f94, inset 0 0 14px rgba(0,0,0,.25) } [data-v=c] .dn::after { content: ''; position: absolute; left: 50%; bottom: 28px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #f25d07 }
+[data-v=c] .bk { border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #2e2c2b, #0b0b0b 12% 88%, #000); box-shadow: 2px 5px 7px rgba(0,0,0,.65) } [data-v=c] .bk i { position: absolute; inset: 0 3px 9px; border-radius: 0 0 3px 3px; background: linear-gradient(#111, #262524 85%, #3f3d3b) }
+[data-v=c] .fall { background: linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.12) 30%, transparent 55%) }
+
+/* second pass */
+.kn { overflow: visible } .r { gap: 14px }
+.tools { position: absolute; left: 100%; margin-left: 8px; display: flex }
+[data-v=a] .synth { height: 856px } [data-v=b] .synth { height: 838px } [data-v=c] .synth { height: 840px }
+[data-v=a] .ck, [data-v=b] .ck { filter: brightness(3.6) contrast(1.35) brightness(.42) }
+[data-v=c] .ck { filter: brightness(3.6) contrast(1.5) brightness(.62) saturate(1.3) }
+[data-v=b] .kw { height: 54px } [data-v=b] .row { margin-top: 12px } [data-v=b] .kw .kv { font-size: 12.5px }
+[data-v=a] .dn { background: linear-gradient(#4b4644, #b6a99f 62%, #e2c7b4); box-shadow: inset 0 -3px 0 #f25d07, inset 0 -26px 22px -16px rgba(242,93,7,.55) } [data-v=a] .dn span { color: #4a2413 }
+[data-v=c] .well b { font-weight: 500 }
+[data-v=c] .glass .led:not(.on) i { background: #141312; box-shadow: 0 0 0 1px #4a4643 }
+[data-v=c] .well { width: 48px !important; height: 48px !important }
