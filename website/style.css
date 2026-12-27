@@ -59,14 +59,15 @@ h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--
 .hero-t { position: absolute; z-index: 2; left: var(--side); top: 46%; transform: translateY(-50%); width: calc(400 * var(--h)); }
 .pitch { font-weight: 300; font-size: calc(60 * var(--h)); line-height: 1.06; letter-spacing: -.025em; color: var(--head); text-wrap: balance; margin: calc(56 * var(--h)) 0 calc(44 * var(--h)); }
 
-/* ---------- 2 TRAILER: in the column, with space round it */
-.trailer { position: relative; margin: 20px var(--side) 0; background: #000; aspect-ratio: 16 / 9; overflow: hidden; scroll-margin-top: 88px; }
+/* ---------- 2 TRAILER: in the column, its title in a box beneath it, like the cards */
+.film { margin: 20px var(--side) 0; background: var(--card); scroll-margin-top: 88px; }
+.film-t { padding: 18px 24px 24px; } .film-t p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+.trailer { position: relative; background: #000; aspect-ratio: 16 / 9; overflow: hidden; }
 .trailer video { width: 100%; height: 100%; object-fit: cover; }
 .trailer-b { position: absolute; inset: 0; width: 100%; }
 .trailer-i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; aspect-ratio: 1; display: grid; place-items: center; background: var(--buy); color: var(--on); transition: background .25s; }
 .trailer-i svg { width: 26%; margin-left: 4%; }
 .trailer-b:hover .trailer-i { background: var(--hot); }
-.trailer-t { position: absolute; left: 20px; bottom: 16px; font-size: 15px; line-height: 1.2; color: var(--head); }
 .trailer.playing .trailer-b { display: none; }
 
 /* ---------- 3 SOUNDS: one wide oscilloscope; the list on the left, the picked sound's figure on the right, all in that
@@ -125,7 +126,7 @@ h3 { font-weight: 400; font-size: 20px; line-height: 1.2; letter-spacing: -.01em
   .hero-bg img { object-position: 80% 30%; }
   .hero-t { position: relative; left: auto; top: auto; transform: none; width: auto; padding: 24px var(--side) 40px; }
   .pitch { margin: 26px 0; font-size: 40px; max-width: 8em; }
-  .trailer { margin-top: 24px; }
+  .film { margin-top: 24px; }
   .sounds { --sh: min(calc(100vw - 48px), 440px); --cx: 50%; height: auto; margin: 56px 0; padding: 40px var(--side); } .sounds h2 { margin-bottom: 8px; }
   .scope { position: relative; right: auto; height: var(--sh); margin: 0 auto 20px; } .sounds ul { width: auto; margin: 0; }
   .pair { gap: 16px; }
@@ -137,7 +138,7 @@ h3 { font-weight: 400; font-size: 20px; line-height: 1.2; letter-spacing: -.01em
 }
 @media (max-width: 600px) {
   .links { display: none; }
-  .trailer-i { width: 52px; } .trailer-t { left: 16px; bottom: 14px; }
+  .trailer-i { width: 52px; }
   .pair { grid-template-columns: 1fr; gap: 20px; }
   .specs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; }
   .foot { flex-direction: column; padding: 28px 24px; }

@@ -127,7 +127,7 @@ wide as RUIN-1. The triangle alone is "the icon".
 
 1. **Hero** (`.hero`): the synth from the front, sharp and fully lit, in red fog above dark water (`film/hero.jpg`), a little
    right of the middle; the logo, a one-line pitch, Buy and the price in the black on the left. Text is never on the synth.
-2. **Trailer** (`.trailer`): in the column with space round it; the still, a square play button; plays
+2. **Trailer** (`.film`, the video in `.trailer`): in the column, its title and one line in a box beneath it, like the cards (owner, 27 Dec); the still, a square play button; plays
    `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
 3. **Sounds** (`.sounds`, "Hear it."; owner's pick, 27 Dec, "the huge screen, each sound its own colour"): one
    oscilloscope across the page. On the left six bank presets in a list, the picked one a solid bar; on the right its
