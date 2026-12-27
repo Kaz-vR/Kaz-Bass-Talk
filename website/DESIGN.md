@@ -31,7 +31,7 @@ now), the licence (row left out), a trailer with sound. macOS and AU are not lis
 ### The skin (owner, 27 Dec, picked from 20 versions made after a moodboard; `assets/skin/`)
 
 Each texture stays in its own part: **light leak** only in the trailer's band; **red fog** in Demo some presets and Specifications;
-**worn paint** on `h1`, `h2`, the Buy buttons and the picked preset, never in the red step; **cracked concrete** behind all five steps, the red one
+**worn paint** on the titles (`h1`, `h2`) only, never on buttons (owner, 27 Dec) or in the red step; **cracked concrete** behind all five steps, the red one
 included. The synth pictures in the steps have the "close" shadow (dark, short, just under the picture). All textures are our own, drawn in code (`tools/site-skin/`)
 with noise (no photos). The cracks stay clear of the text: at 900 px and under they sit at the right edge.
 
