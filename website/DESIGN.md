@@ -115,9 +115,8 @@ Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
   height: 960 px on a 780 px high laptop window, 740 to 1040. The whole page is about 6 screens (it was 9). Check new parts
   against a 1440 x 780 window. Only the hero, "Hear it", the RUIN part and the Buy picture reach the screen's edges.
 - **Sizes now** (owner's pick "2 Titles", 27 Dec: polished, easier to read): pitch 60 x `--h` (40px), every part's title 36
-  (phone 32), spec numbers 52, card titles 22, sounds 18-19, text 17, small 15. `--gap` 80px between the parts (phone 64).
-- **Every part starts with the same title** (`h2`), at the column's left edge: Trailer, Hear it, Sound and movement, The RUIN
-  page, Effects and presets, Specs. No full stops in titles.
+  (phone 32), spec numbers 52, card titles 26, sounds 18-19, text 17, small 15. `--gap` 80px between the parts (phone 64).
+- **Every part starts with the same title** (`h2`), at the column's left edge: Trailer, Hear it, Features, Specs. No full stops in titles.
 - Focus: 2px logo orange outline, 3px offset.
 
 ---
@@ -141,7 +140,8 @@ wide as RUIN-1. The triangle alone is "the icon".
    sound, +-10000, in the list's order), live from the clip while it plays (`main.js`). Phone: the figure over the list.
    The clips are played by the synth's own engine: `npx tsx tools/site-sounds.ts <dir>`, then MP3 at 192k (gains: low haze
    +3.5, hoover -1, sine sub +6, organ +4.5 dB). One plays at a time; the trailer and the sounds stop each other.
-4. **Features** (`#features`), in the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
+4. **Features** (`#features`): the five tabs told as **five steps** (owner's idea, 27 Dec): 1 Build or pick a sound (OSC), 2 Add some
+   movement (LFO), 3 RUIN it, 4 Add FX, 5 Save the sound (PRESETS), all with the same title size, "Step 3" in logo orange. In the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
    text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable, in a
    doorway of light in a red room (`film/ruin-light.jpg`) that fades into the black above and below (owner, 27 Dec); then FX and Presets as a pair.
 5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.

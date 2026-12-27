@@ -93,7 +93,10 @@ h2 { font-size: 36px; line-height: 1.1; }
 
 /* ---------- 4 FEATURES: a pair, the RUIN page in its doorway of light, a pair */
 #features { scroll-margin-top: 88px; }
-h3 { font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; color: var(--head); }
+h3 { font-weight: 300; font-size: 26px; line-height: 1.15; letter-spacing: -.015em; color: var(--head); }
+/* the five tabs as five steps (owner, 27 Dec); step 3, RUIN, is the lit one */
+.step { display: block; margin-bottom: 10px; font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: 0; color: var(--soft); }
+.ruin .step { color: var(--hot); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 var(--side); }
 .pair figure { background: var(--card); padding-bottom: 28px; }
 .pair img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
@@ -106,7 +109,7 @@ h3 { font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -.01em
 .ruin-p { position: relative; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .ruin-p::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--up) * -1) calc(var(--out) * -1); border: 9px solid var(--hot); box-shadow: 0 0 14px 2px var(--buy), 0 0 70px 8px rgba(242,48,5,.75), inset 0 0 14px 2px var(--buy), inset 0 0 70px 8px rgba(242,48,5,.75); pointer-events: none; }
 .ruin-t { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; padding: 28px 30px; }
-.ruin p { text-wrap: pretty; font-size: 17px; line-height: 1.55; margin-top: 5px; color: var(--soft); }
+.ruin p { text-wrap: pretty; font-size: 17px; line-height: 1.55; margin-top: 24px; color: var(--soft); }
 .ruin img { position: relative; width: 100%; height: auto; }
 
 /* ---------- 5 SPECS */
@@ -138,7 +141,7 @@ h3 { font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -.01em
   .scope { position: relative; right: auto; height: var(--sh); margin: 0 auto 20px; } .sounds ul { width: auto; margin: 0; }
   .pair { gap: 16px; }
   .ruin { --fade: 100px; --in: 0px; --out: 12px; --up: 12px; padding: 44px var(--side); }
-  .ruin-t { display: block; padding: 26px 24px; } .ruin p { margin-top: 10px; }
+  .ruin-t { display: block; padding: 26px 24px; } .ruin p { margin-top: 8px; }
   .ruin-p::before { border-width: 3px; }
   .end-bg { height: auto; aspect-ratio: 1.15; max-height: 60vh; }
 }
