@@ -55,7 +55,8 @@ starts and ends on the column's two edges; only colour bands and the header and 
    it plays it has the browser's controls. The brighter still and a glow around the screens were suggested, **not approved**.
 3. **Demo some presets** (`.de`): six bank presets with their own sub-category; the oscilloscope shows the picked one, at rest from
    `assets/scope/stills.json` (2720 samples a sound at 24 kHz, +-10000, in the list's order), live from the clip while it plays
-   (`data-span`: samples across the screen, about two periods). White line, red glow, older lines fading behind it. The clips:
+   (`data-span`: samples across the screen, about two periods). Look: **long exposure** (owner, 27 Dec, from 20 looks; `scope.js`): a white-hot
+   line with the ribbon of its last quarter second folded behind it, in black, red, pink and white, never yellow. The clips:
    `npx tsx tools/site-sounds.ts <dir>`, MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5 dB). One plays at a
    time; the trailer and the presets stop each other.
 4. **How To Ruin-1** (`.how`): five steps, OSC, LFO, RUIN, FX, PRESETS. Pictures: **flat, straight-on shots of the real synth, no 3D,
