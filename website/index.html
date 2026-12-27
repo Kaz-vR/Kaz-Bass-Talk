@@ -6,96 +6,99 @@
   <title>RUIN-1 · Synthesizer</title>
   <meta name="description" content="RUIN-1: a dark, cinematic synthesizer. Saturated, tape-worn and alive.">
   <link rel="icon" href="../design/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="../design/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- The site, layout "Red tunnel" (owner's mix, 27 Dec): the synth in red fog on top, the sounds as
-     oscilloscope figures in their own colours, the RUIN page in a doorway of red light, the lit synth in the tunnel at Buy. Pictures: assets/film,
-     assets/scope. The price is .price, twice. PLACEHOLDER: the line in the hero. -->
+<!-- The site, the owner's approved design of 27 Dec (DESIGN.md). Header and footer pictures: assets/look, exactly as delivered.
+     Steps: flat shots of the real synth, assets/steps (tools/site-feature-shots.mjs). The price stands in three places. -->
 
 <header class="nav" id="top">
-  <a class="nav-logo" href="#home" aria-label="RUIN-1 home"><img src="../design/logo-tight.svg" alt="" width="24" height="22"></a>
-  <nav class="links" aria-label="Main"><a href="#trailer">Trailer</a><a href="#sounds">Sounds</a><a href="#features">Features</a><a href="#specs">Specs</a><a href="#buy">Buy</a></nav>
-  <a class="btn b1 bs" href="#buy">Buy</a>
+  <a class="logo" href="#home" aria-label="RUIN-1 home"><img src="assets/look/mark.png" alt="" width="263" height="240"><img src="assets/look/word.png" alt="" width="744" height="128"></a>
+  <nav class="links" aria-label="Main"><a href="#trailer">Trailer</a><a href="#presets">Presets</a><a href="#how-to">How to</a><a href="#specs">Specifications</a></nav>
+  <a class="btn" href="#buy">Buy now, €99</a>
 </header>
 
 <main>
   <section class="hero" id="home" aria-label="RUIN-1">
-    <div class="hero-bg"><img src="assets/film/hero.jpg" alt="The RUIN-1 synthesizer in red fog above dark water" width="2880" height="1860" fetchpriority="high"></div>
-    <div class="hero-t">
-      <h1 class="lockup"><img class="mark" src="../design/logo-tight.svg" alt="" width="109" height="100"><span class="word"><b>RUIN-1</b><i aria-label="Synthesizer" role="text"><u>S</u><u>Y</u><u>N</u><u>T</u><u>H</u><u>E</u><u>S</u><u>I</u><u>Z</u><u>E</u><u>R</u></i></span></h1>
-      <p class="pitch">Distortion you can play.</p>
-      <div class="row"><a class="btn b1" href="#buy">Buy RUIN-1</a><span class="price">€99</span></div>
+    <div class="hero-p"><img src="assets/look/monolith.jpg" alt="The RUIN-1 synthesizer standing in the desert at dusk" width="2040" height="1147" fetchpriority="high"></div>
+    <div class="hero-t"><h1>Make a sound. Then ruin it.</h1><span class="price">€99</span><a class="btn" href="#buy">Buy now</a></div>
+  </section>
+
+  <section class="tr w" id="trailer">
+    <h2>Trailer</h2>
+    <div class="trailer">
+      <video src="assets/demo.mp4" poster="assets/film/trailer.jpg" preload="none" playsinline></video>
+      <button type="button" class="trailer-b"><span class="trailer-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg></span>Play trailer<span class="bar" aria-hidden="true"></span><span>0:10</span></button>
     </div>
   </section>
 
-  <section class="film" id="trailer" aria-label="Trailer">
-    <h2 class="title">Trailer</h2>
-    <div class="film-b">
-      <div class="trailer">
-        <video src="assets/demo.mp4" poster="assets/film/trailer.jpg" preload="none" playsinline></video>
-        <button type="button" class="trailer-b"><span class="trailer-i"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg>Play trailer</span></button>
-      </div>
-      <p class="film-t">Ten seconds up close: the waves, the filter and the knobs in motion.</p>
+  <!-- bank presets played by the synth's own engine (tools/site-sounds.ts). The oscilloscope shows the picked one: at rest from
+       assets/scope/stills.json (in this order), live while it plays. data-span: samples across the screen, at 24 kHz -->
+  <section class="de w" id="presets">
+    <h2>Demo some presets</h2>
+    <div class="de-g">
+      <ul>
+        <li class="snd"><button type="button" data-src="assets/sounds/low-haze-drone.mp3" data-span="1720" aria-pressed="false" aria-label="Play Low Haze Drone"><span class="snd-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></span><span class="snd-n">Low Haze Drone</span><span class="snd-k">Drone bass</span></button></li>
+        <li class="snd pick"><button type="button" data-src="assets/sounds/reese-bass.mp3" data-span="1700" aria-pressed="false" aria-label="Play Reese Bass"><span class="snd-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></span><span class="snd-n">Reese Bass</span><span class="snd-k">Reese</span></button></li>
+        <li class="snd"><button type="button" data-src="assets/sounds/hefty-hoover.mp3" data-span="1720" aria-pressed="false" aria-label="Play Hefty Hoover"><span class="snd-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></span><span class="snd-n">Hefty Hoover</span><span class="snd-k">Hoover bass</span></button></li>
+        <li class="snd"><button type="button" data-src="assets/sounds/bladerunner-drone.mp3" data-span="1720" aria-pressed="false" aria-label="Play Bladerunner Drone"><span class="snd-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></span><span class="snd-n">Bladerunner Drone</span><span class="snd-k">Drone bass</span></button></li>
+        <li class="snd"><button type="button" data-src="assets/sounds/sine-sub.mp3" data-span="1720" aria-pressed="false" aria-label="Play Sine Sub"><span class="snd-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></span><span class="snd-n">Sine Sub</span><span class="snd-k">Sub</span></button></li>
+        <li class="snd"><button type="button" data-src="assets/sounds/organ-pedal.mp3" data-span="1700" aria-pressed="false" aria-label="Play Organ Pedal"><span class="snd-i"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.6v16.8c0 .8.9 1.3 1.6.8l12.6-8.4c.6-.4.6-1.2 0-1.6L8.1 2.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></svg></span><span class="snd-n">Organ Pedal</span><span class="snd-k">Drone bass</span></button></li>
+      </ul>
+      <canvas class="scope" aria-hidden="true"></canvas>
     </div>
   </section>
 
-  <!-- the sounds: bank presets played by the synth's own engine (tools/site-sounds.ts), each in one of the synth's six
-       colours (--own); the figure is the picked sound drawn on an oscilloscope against itself a moment later (data-delay, in
-       samples at 24 kHz), and moves with it while it plays. assets/scope/stills.json: the figures at rest, in this order -->
-  <section class="sounds" id="sounds">
-    <h2>Hear it</h2>
-    <canvas class="scope" aria-hidden="true"></canvas>
-    <ul>
-      <li class="snd" style="--own:#129b82"><button type="button" data-src="assets/sounds/low-haze-drone.mp3" data-delay="90" aria-pressed="false" aria-label="Play Low Haze Drone"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Low Haze Drone</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
-      <li class="snd pick" style="--own:#f20000"><button type="button" data-src="assets/sounds/reese-bass.mp3" data-delay="40" aria-pressed="false" aria-label="Play Reese Bass"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Reese Bass</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
-      <li class="snd" style="--own:#f23005"><button type="button" data-src="assets/sounds/hefty-hoover.mp3" data-delay="26" aria-pressed="false" aria-label="Play Hefty Hoover"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Hefty Hoover</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
-      <li class="snd" style="--own:#7174da"><button type="button" data-src="assets/sounds/bladerunner-drone.mp3" data-delay="60" aria-pressed="false" aria-label="Play Bladerunner Drone"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Bladerunner Drone</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
-      <li class="snd" style="--own:#9f62d8"><button type="button" data-src="assets/sounds/sine-sub.mp3" data-delay="110" aria-pressed="false" aria-label="Play Sine Sub"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Sine Sub</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
-      <li class="snd" style="--own:#c09b6d"><button type="button" data-src="assets/sounds/organ-pedal.mp3" data-delay="44" aria-pressed="false" aria-label="Play Organ Pedal"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Organ Pedal</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
-    </ul>
+  <section class="how" id="how-to">
+    <h2 class="w">How To Ruin-1</h2>
+    <ol>
+      <li class="st">
+        <div class="st-t"><b>Step 1</b><h3>Build or pick a sound</h3><p>Start from a preset, or build your own on the OSC tab with two oscillators, the filter and the amp.</p><div class="tabs" aria-hidden="true"><span class="on">OSC</span><span>LFO</span><span>RUIN</span><span>FX</span><span>PRESETS</span></div></div>
+        <img src="assets/steps/osc.jpg" alt="The OSC tab: two oscillators, sub, noise, the amp and the filter" width="2880" height="1538" loading="lazy">
+      </li>
+      <li class="st">
+        <div class="st-t"><b>Step 2</b><h3>Add some movement</h3><p>Use the LFO tab to move the filter, the pitch or the volume, so a held note keeps changing.</p><div class="tabs" aria-hidden="true"><span>OSC</span><span class="on">LFO</span><span>RUIN</span><span>FX</span><span>PRESETS</span></div></div>
+        <img src="assets/steps/lfo.jpg" alt="The LFO tab: a drawn LFO with its targets above four LFOs" width="2880" height="1538" loading="lazy">
+      </li>
+      <li class="rn">
+        <b>Step 3</b><h3>RUIN it</h3>
+        <img src="assets/steps/ruin.jpg" alt="The RUIN tab: a row of eight drive, filter and EQ boxes above the open Drive 1" width="2880" height="1538" loading="lazy">
+        <p>Use the RUIN tab to send your sound through eight boxes of moving filters, drives and EQs. Or roll a whole new chain with one click.</p>
+      </li>
+      <li class="st">
+        <div class="st-t"><b>Step 4</b><h3>Add FX</h3><p>Use the FX tab to wear the sound down with tape, widen it with chorus and put it in a dark reverb.</p><div class="tabs" aria-hidden="true"><span>OSC</span><span>LFO</span><span>RUIN</span><span class="on">FX</span><span>PRESETS</span></div></div>
+        <img src="assets/steps/fx.jpg" alt="The FX tab: drive, crush, tape, chorus, hyper, pitch, reverb and EQ" width="2880" height="1538" loading="lazy">
+      </li>
+      <li class="st">
+        <div class="st-t"><b>Step 5</b><h3>Save the sound</h3><p>Save it as your own preset. You’ll find it back on the PRESETS tab, next to the sounds that come with the synth.</p><div class="tabs" aria-hidden="true"><span>OSC</span><span>LFO</span><span>RUIN</span><span>FX</span><span class="on">PRESETS</span></div></div>
+        <img src="assets/steps/presets.jpg" alt="The PRESETS tab: the shelves, the preset list and a preview" width="2880" height="1538" loading="lazy">
+      </li>
+    </ol>
   </section>
 
-  <!-- the pages in the synth's own tab order, RUIN the star (owner's picks, 27 Dec) -->
-  <section id="features" aria-label="Features">
-    <h2 class="title">Features</h2>
-    <div class="pair">
-      <figure><img src="assets/film/osc.jpg" alt="Close-up of oscillator A: its glowing waveform and its knobs" width="2560" height="1600" loading="lazy"><figcaption><h3><span class="step">Step 1 </span>Build or pick a sound</h3><p>Start from a preset, or build your own on the OSC tab with two oscillators, the filter and the amp.</p></figcaption></figure>
-      <figure><img src="assets/film/lfo.jpg" alt="Close-up of an LFO shape on the LFO page" width="2560" height="1600" loading="lazy"><figcaption><h3><span class="step">Step 2 </span>Add some movement</h3><p>Use the LFO tab to move the filter, the pitch or the volume, so a held note keeps changing.</p></figcaption></figure>
-    </div>
-    <div class="ruin">
-      <div class="ruin-p">
-      <div class="ruin-t"><h3><span class="step">Step 3 </span>RUIN it</h3><p>Use the RUIN tab to send your sound through eight boxes of moving filters, drives and EQs. Or roll a whole new chain with one click.</p></div>
-      <img src="assets/film/ruin-page.jpg" alt="The RUIN page: a row of eight drive, filter and EQ boxes, the open Drive 1 with its spectrum, and the keyboard" width="2400" height="1371" loading="lazy">
-      </div>
-    </div>
-    <div class="pair">
-      <figure><img src="assets/film/fx.jpg" alt="Close-up of the crush, tape and pitch boxes on the FX page" width="2560" height="1600" loading="lazy"><figcaption><h3><span class="step">Step 4 </span>Add FX</h3><p>Use the FX tab to wear the sound down with tape, widen it with chorus and put it in a dark reverb.</p></figcaption></figure>
-      <figure><img src="assets/film/presets.jpg" alt="Close-up of the preset list on the PRESETS page" width="2560" height="1600" loading="lazy"><figcaption><h3><span class="step">Step 5 </span>Save the sound</h3><p>Save it as your own preset. You’ll find it back on the PRESETS tab, next to the sounds that come with the synth.</p></figcaption></figure>
-    </div>
-  </section>
-
-  <section class="specs" id="specs" aria-label="Specs">
-    <h2 class="title">Specs</h2>
+  <section class="sp w" id="specs">
+    <h2>Specifications</h2>
     <dl>
-      <div><dt>CPU per voice</dt><dd>3%</dd></div>
-      <div><dt>Install size</dt><dd>25 MB</dd></div>
-      <div><dt>Voices at once</dt><dd>8</dd></div>
-      <div><dt>Internet needed</dt><dd>0</dd></div>
+      <div><dt>Formats</dt><dd>VST3 and standalone</dd></div>
+      <div><dt>Systems</dt><dd>Windows 10 or later</dd></div>
+      <div><dt>Voices</dt><dd>8, with up to 7 unison voices per oscillator</dd></div>
+      <div><dt>Sound sources</dt><dd>2 oscillators, sub and noise</dd></div>
+      <div><dt>Filter</dt><dd>15 types with drive, key tracking and its own envelope</dd></div>
+      <div><dt>Modulation</dt><dd>8 LFOs, 4 of them you draw yourself, and 2 envelopes</dd></div>
+      <div><dt>RUIN</dt><dd>8 boxes in series: filters, drives and EQs</dd></div>
+      <div><dt>FX</dt><dd>Drive, crush, tape, chorus, hyper, pitch, reverb and EQ</dd></div>
+      <div><dt>Presets</dt><dd>283 included, plus your own</dd></div>
+      <div><dt>Sample rate</dt><dd>44.1 to 96 kHz</dd></div>
+      <div><dt>Disk space</dt><dd>Under 25 MB</dd></div>
     </dl>
-    <p>VST3 and standalone. Windows 10+ and macOS 11+.</p>
-  </section>
-
-  <section class="end" id="buy" aria-label="Buy RUIN-1">
-    <div class="end-h">
-      <div class="lockup"><img class="mark" src="../design/logo-tight.svg" alt="" width="109" height="100"><span class="word"><b>RUIN-1</b><i aria-label="Synthesizer" role="text"><u>S</u><u>Y</u><u>N</u><u>T</u><u>H</u><u>E</u><u>S</u><u>I</u><u>Z</u><u>E</u><u>R</u></i></span></div>
-      <div class="row"><a class="btn b1" href="#buy">Buy RUIN-1</a><span class="price">€99</span></div>
-    </div>
-    <img class="end-bg" src="assets/film/buy.jpg" alt="The RUIN-1 synthesizer at the end of a tunnel of red light" width="2880" height="1500" loading="lazy">
   </section>
 </main>
 
-<footer class="foot"><span>© 2026 RUIN-1</span><nav aria-label="Footer"><a href="#sounds">Sounds</a><a href="#features">Features</a><a href="#specs">Specs</a></nav></footer>
+<footer class="ft" id="buy">
+  <div class="ft-p"><img src="assets/look/top.jpg" alt="The RUIN-1 synthesizer among breaking rock" width="2040" height="1275" loading="lazy"></div>
+  <div class="ft-t"><h2>Go on,<br>break it</h2><div class="row"><span class="price">€99</span><a class="btn" href="#buy">Buy now</a></div></div>
+</footer>
 
 <script src="main.js"></script>
 </body>

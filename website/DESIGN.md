@@ -8,158 +8,68 @@ The site lives in `website/` (`index.html`, `style.css`, `main.js`). Shared bran
 
 ---
 
-## 1. The direction: "Red tunnel" (owner's mix, 27 Dec)
+## 1. The direction: the approved design (owner, 27 Dec)
 
-**A synth found in red light.** On top it stands in red fog, fully visible (owner: people need to see the product); the sounds are
-oscilloscope figures, each in its own synth colour; the RUIN page stands in a doorway of light; at Buy the whole synth is
-lit, at the end of a tunnel of frames. The owner picked it from 20 mockups: the header of "Red haze", "Hear it" of
-"Oscilloscope", everything else of "Red tunnel". It replaced "Film" (one big shot after another, in git). Built from
-`website/index.html`, `style.css`, `main.js` (menu, trailer, sounds). All pictures are drawn in code or shot from the synth.
+**A flat, dark page with hard edges and one red.** The owner designed it in a separate chat and delivered it as a folder
+(HANDOFF, reference page, pictures); this page is that design rebuilt, drawn at 1440 px wide. It replaced "Red tunnel" (in
+git, 9d4fcf3). A white version was tried and rejected. No fades between parts, no rounded corners.
 
-**Mood:** dangerous and cinematic, never cosy, warm-amber or friendly; dark, worn, alive (LORN, root `CLAUDE.md`).
+**The price is €99** (owner), in three places (menu, header, footer). Everything the page says about the synth must be true:
+the specifications come from the schema, the shelves and the plugin build. **Still open:** where Buy leads (`#buy` for
+now), the licence (row left out), a trailer with sound. macOS and AU are not listed until they exist.
 
-**The price is €99** (owner, 27 Dec; `.price`, in two places). **Stand-ins and placeholders, to replace:** the close-ups in `assets/film/` (the owner will redo the trailer's:
-replace the file, keep the name); the hero's line, `.pitch`. "Ruin" is never used as
-the slogan (owner's call: it reads as negative).
-
----
-
-## 2. Colour
-
-All colours are CSS variables at the top of `website/style.css`.
-
-### The warm colours: exactly the synth's own four (owner's call)
-Every warm colour on the site is **exactly** one of the synth's four warm colours, never a lighter, darker or less
-saturated version and never a new hue: **sand `#c09b6d`, logo orange `#f25d07`, OSC B `#f23005`, OSC A `#f20000`** (the owner's tuner save of 13 Nov).
-Glows use them with transparency over black (that is the only way they fade).
+## 2. Colour (variables at the top of `style.css`)
 
 | Hex | Variable | Use |
 |---|---|---|
-| OSC B `#f23005` | `--buy` | Every Buy button (menu, header, Buy part), glow `rgba(242,48,5,.45)` (hover `.75`) |
-| OSC A `#f20000` | `--red`, `--deep` | The play outline, active states, the carousel's active cue, arrow hover; the outer edge of glows |
-| Logo `#f25d07` | `--logo`, `--hot` | The logo; small labels (Sound, Inside, Specs); keyboard focus ring |
-| Sand `#c09b6d` | `--sand` | (reserved) |
+| `#070505` | `--bg` | The page, the oscilloscope |
+| `#151213` | `--band` | The lighter bands: presets, specifications |
+| `#0f0b0a` | `--row` | A preset's row |
+| `#ff3d17` | `--red` | The one red: Buy, the RUIN step, the picked preset, "Step 1", the oscilloscope's glow |
+| `#160300` | `--on` | Text on red |
+| `#d2cac7` | `--mut` | Secondary text |
 
-**The fire's three colours (owner's pick):** `#f25d07` (hot orange), `#f23005` (red-orange), `#f20000` (red). They are
-used for the fire and its light only: the header's smoke light, the Buy part's fire light and all sparks. The
-brightest point of a rendered fire is exactly `#f25d07` (never clipped to yellow); sparks cool `#f25d07` → `#f23005` →
-`#f20000` → fading into the black.
+## 3. Type
 
-### Neutrals
-| Hex | Use |
-|---|---|
-| `#000000` | The page (`--page`) |
-| `#100d0c` | The cards under the close-ups (`--card`) |
-| `#f3eee8` | Headings, the RUIN-1 name (`--head`) |
-| `#ece8e4` | Text (`--ink`) |
-| `#9b958f` | Body text, ledes (`--soft`) |
-| `#7a746f` | Muted text, spec labels (`--mute`) |
-| `#4a4542` | Outlines of secondary buttons and arrows |
-| `#55504c` | Footer (`--dim`) |
+**Archivo**, slightly wide (`font-stretch: 112%`), 760 for titles (62 px, header 76, footer 104, steps 38), text 19 px.
+**Space Grotesk** only inside the RUIN step, its "RUIN it" as wide as the column (1218 of 1280 px). Files in `design/fonts/`,
+both SIL OFL, self-hosted.
 
-### Neon extras (approved earlier, not in use; would need the owner's OK now that the warm colours are the synth's)
-"The other alarms": same voltage as the old alarm red, at the gamut edge, each with a glow and a deep version.
-| Name | Neon | Deep | Character |
-|---|---|---|---|
-| Toxic green | `#17ff4d` | `#0b5e1a` | A radioactive exit sign. Very bright: small labels and status lights only |
-| Electric blue | `#236dfe` | `#04338e` | A police strobe or arc welder |
-| UV violet | `#9d2bfe` | `#510a89` | A blacklight tube at full burn |
-| Neon pink | `#ff1089` | `#780946` | A motel sign at 3 a.m.; heat without alarm |
+## 4. Layout
 
-Visual sheet of the whole palette: ask Claude to render it (the owner keeps a PNG of it).
+Side margin 80 px (`--side`); the column stops growing at 1440 px. Step pictures and the specification table start on one line,
+460 px from the left; step pictures run up to the screen's right edge. Specification rows have thin lines (part of the design).
 
-### The synth's colours (owner's paint-over)
-- **Buy buttons: OSC B `#f23005`** (`--buy`, owner's call), see the warm colours above.
-- **The synth's modules** (`src/ui/style.css`, "each box its own colour"): OSC A `#f20000`, OSC B `#f23005`,
-  amp envelope `#129b82`, filter and filter envelope `#5f64c8`, sub `#6c3a9c`, noise `#c09b6d`; the routing LEDs
-  A / B / S / N follow their module. These colours lead every page of the synth (see `docs/ui.md`, tied colours). The wooden cheeks a very dark brown `#1c120d` (the owner's own tuning, saved from the colour tuner).
+## 5. The parts
 
----
+1. **Header** (`.hero`): `assets/look/monolith.jpg`, exactly as delivered, never a screenshot; under it one line with the
+   words, the price and a full-height Buy block. The menu stays on top as a flat dark bar.
+2. **Trailer** (`.trailer`): our own video with its own still (`assets/film/trailer.jpg`), play button, bar and the real length; while
+   it plays it has the browser's controls. The brighter still and a glow around the screens were suggested, **not approved**.
+3. **Demo some presets** (`.de`): six bank presets with their own sub-category; the oscilloscope shows the picked one, at rest from
+   `assets/scope/stills.json` (2720 samples a sound at 24 kHz, +-10000, in the list's order), live from the clip while it plays
+   (`data-span`: samples across the screen, about two periods). White line, red glow, older lines fading behind it. The clips:
+   `npx tsx tools/site-sounds.ts <dir>`, MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5 dB). One plays at a
+   time; the trailer and the presets stop each other.
+4. **How To Ruin-1** (`.how`): five steps, OSC, LFO, RUIN, FX, PRESETS. Pictures: **flat, straight-on shots of the real synth, no 3D,
+   no tilt** (owner), `assets/steps/`, made by `node tools/site-feature-shots.mjs` from the ▸ Demo sounds (OSC, LFO + FX, RUIN) and
+   Low Haze Drone for PRESETS. **Step 3 must stand out:** a full-width red block, very large letters, space on both sides of the synth.
+5. **Specifications** (`.sp`). 6. **Footer** (`.ft`): `assets/look/top.jpg`, as delivered, with the price and Buy.
 
-## 3. Light
+## 7. Phones and tablets
 
-The light is in the pictures (fog, glow, tunnel), except the doorway round the RUIN page: one CSS frame in `#f25d07` with
-an `#f23005` glow, always behind the page, as far out as the window allows. The page is black.
-Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
-
----
-
-## 4. Type
-
-- **Page colour: black.** `#14110F` with shadows was tried again on this layout and taken back the same day (owner, 27 Dec).
-- **One typeface: Inter**, the synth's own (owner's call, 26 Dec: consistent with the synth), self-hosted from
-  `design/fonts/inter-latin-{200..600}-normal.woff2` (the same files as `src/ui/fonts/`, SIL OFL, licence in
-  `design/fonts/OFL-inter.txt`). It replaced Manrope. No Google Fonts link at runtime.
-- **Readability on black** (owner's call, 26 Dec, after Apple's and Razer's pages): body text Regular (400), never
-  Light; the main text near-white (`--ink`); small lines at least 7:1 on black and only lightly spread (.14-.16em).
-- Headings: weight 300, letter-spacing -0.02em. Sizes in section 5.
-- The RUIN-1 name: weight 400, very wide tracking (0.40em), 64px on desktop; "SYNTHESIZER" under it at
-  13px, weight 500, `#c9c3bd`, spaced by main.js to the width of RUIN-1.
-- Body: weight 400, 17px, line-height 1.55, `--soft` `#cfc9c3`; the boxes `--card` `#171412`.
-- Spec numbers: weight 300, 52px, a small label under each.
-- Buttons: 15px (menu Buy 13px), weight 600, uppercase, tracking 0.08em.
-
----
-
-## 5. Shapes and spacing
-
-- **Buttons are square. Never rounded** (owner: rounded doesn't fit the synth). This includes the arrows.
-  - Main: solid OSC B orange (`--buy`), near-black text, no glow; hover the logo orange. 56px tall beside the price.
-  - Secondary: 1px `#4a4542` outline, light text. Same size.
-  - Small (menu Buy): height 40px.
-  - Arrows: 52 x 52px square outline, hover red outline and glow.
-- **No divider lines** anywhere (owner: "I like the removal of the lines"). Separate parts with space.
-- **No frames around the video.** It sits in the darkness and becomes part of the background.
-- **Every part fits one screen** (owner's pick, 27 Dec, "same page, smaller": everything was too big and took ages to
-  scroll through; the denser side-by-side layouts were turned down as crowded). The column (`--col`) follows the window's
-  height: 960 px on a 780 px high laptop window, 740 to 1040. The whole page is about 6 screens (it was 9). Check new parts
-  against a 1440 x 780 window. Only the hero, "Hear it", the RUIN part and the Buy picture reach the screen's edges.
-- **Sizes now** (owner's pick "2 Titles", 27 Dec: polished, easier to read): pitch 60 x `--h` (40px), every part's title 36
-  (phone 32), spec numbers 52, card titles 26, sounds 18-19, text 17, small 15. `--gap` 80px between the parts (phone 64).
-- **Every part starts with the same title** (`h2`), at the column's left edge: Trailer, Hear it, Features, Specs. No full stops in titles.
-- Focus: 2px logo orange outline, 3px offset.
-
----
-
-## 6. The parts (the owner's order, 27 Dec)
-
-**"The logo" (owner's word)** means the whole lockup: the triangle, **RUIN-1** and **SYNTHESIZER** under it, exactly as
-wide as RUIN-1. The triangle alone is "the icon".
-
-1. **Hero** (`.hero`): the synth from the front, sharp and fully lit, in red fog above dark water (`film/hero.jpg`), a little
-   right of the middle; the logo, a one-line pitch, Buy and the price in the black on the left. Text is never on the synth.
-2. **Trailer** (`.film`, the video in `.trailer`): in the column, its title above, one line in a box beneath it, like the cards (owner, 27 Dec);
-   the still, a square "Play trailer" button; plays
-   `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
-3. **Sounds** (`.sounds`, "Hear it"; owner's pick, 27 Dec, "the huge screen, each sound its own colour"): one
-   oscilloscope across the page. On the left six bank presets in a list with their length, the picked one a solid bar; on the right its
-   figure, big. **Each sound has one of the synth's six colours, exact** (`--own`): Low Haze teal `#129b82` (amp), Reese
-   `#f20000` (Osc A), Hoover `#f23005` (Osc B), Bladerunner `#7174da` (filter), Sine Sub `#9f62d8` (sub), Organ `#c09b6d`
-   (noise). The bar, figure, grid and play marks follow it. It opens on the Reese. The figure is the sound drawn against
-   itself a moment later (`data-delay`, samples at 24 kHz): at rest from `assets/scope/stills.json` (2720 samples a
-   sound, +-10000, in the list's order), live from the clip while it plays (`main.js`). Phone: the figure over the list.
-   The clips are played by the synth's own engine: `npx tsx tools/site-sounds.ts <dir>`, then MP3 at 192k (gains: low haze
-   +3.5, hoover -1, sine sub +6, organ +4.5 dB). One plays at a time; the trailer and the sounds stop each other.
-4. **Features** (`#features`): the five tabs told as **five steps** (owner's idea, 27 Dec): 1 Build or pick a sound (OSC), 2 Add some
-   movement (LFO), 3 RUIN it, 4 Add FX, 5 Save the sound (PRESETS), all with the same title size, "Step 3" in logo orange. In the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
-   text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable, in a
-   doorway of light in a red room (`film/ruin-light.jpg`) that fades into the black above and below (owner, 27 Dec); then FX and Presets as a pair.
-5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.
-6. **Buy** (`.end`): the logo on the left, Buy and the price on the right, then the lit synth at the end of the tunnel
-   (`film/buy.jpg`, no text on it). Then the footer.
-
-## 7. Phones and tablets (900px and under)
-
-One column. The menu's links go at 600px.
+900 px and under: one column, the oscilloscope above the list, the menu's links go. 600 px and under: smaller type, the header's
+picture zoomed so the synth fills the width, the footer's picture under its words.
 
 ## 8. Motion
 
-No scroll snapping, no reveals. The figure of the sound that plays, the menu's bar. All off with
-`prefers-reduced-motion`.
+Only the oscilloscope while a preset plays, and hovers. Off with `prefers-reduced-motion`.
 
 ---
 
 ## 9. The owner's taste (likes and dislikes)
+
+(From before the approved design; where they differ, the design wins.)
 
 Likes: the synth in 3D in the header, unlit (true colours), tipped back slightly; pure black; the siren red-orange; the pixel embers; complex layered glows; square buttons; no lines; the video
 melting into the dark; the carousel; the synth angled; neon that looks truly neon (gamut edge plus glow);
