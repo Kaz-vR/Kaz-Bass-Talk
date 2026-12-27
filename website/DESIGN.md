@@ -16,8 +16,8 @@ synth's own lit controls the only light. It replaced the "Siren" page (3D synth,
 
 **Mood:** dangerous and cinematic, never cosy, warm-amber or friendly; dark, worn, alive (LORN, root `CLAUDE.md`).
 
-**Stand-ins and placeholders, to replace:** the shots in `assets/film/` (the owner will redo the trailer's close-ups:
-replace the file, keep the name); the price, `.price`, in two places; the hero's line, `.pitch`. "Ruin" is never used as
+**The price is €99** (owner, 27 Dec; `.price`, in two places). **Stand-ins and placeholders, to replace:** the shots in `assets/film/` (the owner will redo the trailer's close-ups:
+replace the file, keep the name); the hero's line, `.pitch`. "Ruin" is never used as
 the slogan (owner's call: it reads as negative).
 
 ---
@@ -109,8 +109,9 @@ Solid `#f23005` (no glow) is for Buy, the play buttons and the sound that is pic
   - Arrows: 52 x 52px square outline, hover red outline and glow.
 - **No divider lines** anywhere (owner: "I like the removal of the lines"). Separate parts with space.
 - **No frames around the video.** It sits in the darkness and becomes part of the background.
-- **One unit for the whole page**: `--u` is 1 px on a 1440 px wide window and grows and shrinks with it (.7 to 1.5);
-  `--h` also follows the height, for the hero and the Buy part. So a laptop shows the same page as a desktop (owner's call).
+- **A 1200 px column** (`--side`; owner's call, 27 Dec: a normal, practical page, nothing to look far left or right
+  for). Only the hero, the red RUIN part and the Buy part reach the screen's edges. `--h` scales the words of the hero
+  and the Buy part (at most 780 px tall) to the window.
 - Focus: 2px logo orange outline, 3px offset.
 
 ---
@@ -122,19 +123,21 @@ wide as RUIN-1. The triangle alone is "the icon".
 
 1. **Hero** (`.hero`): one shot fitted to the height and held right; the logo, a one-line pitch, Buy and the price in the
    dark on the left. Text is never on the synth, the menu never over the synth's logo.
-2. **Trailer** (`.trailer`): the still, a square play button, "Watch the trailer"; plays `assets/demo.mp4` (which has no
-   sound yet) with its own controls, then goes back to the still.
-3. **Sounds** (`.sounds`, "Hear it."): six bank presets. The picked one is a tall solid `#f23005` bar, the rest quiet rows
+2. **Trailer** (`.trailer`): in the column with space round it and a shadow; the still, a square play button; plays
+   `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
+3. **Sounds** (`.sounds`, "Hear it."): six bank presets. The title on the left, the list on the right. The picked one is a solid `#f23005` bar, the rest quiet rows
    in the synth's module colours. The clips are played by the synth's own engine: `npx tsx tools/site-sounds.ts <dir>`,
    then MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5 dB). The lines are each clip's real
    waveform and follow the sound while it plays. One plays at a time; the trailer and the sounds stop each other.
-4. **Features** (`.shot`): four close-ups on 70 % of the width, sides swapping, the words in the dark beside them.
+4. **Features** (`#features`), in the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
+   text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable on solid
+   `#f23005`; then FX and Presets as a pair.
 5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.
 6. **Buy** (`.end`): the logo above the synth, Buy and the price below it. Then the footer.
 
 ## 7. Phones and tablets (900px and under)
 
-Each shot the full width, its words under it. The picked sound's waveform goes under its name. The menu's links go at 600px.
+One column. The menu's links go at 600px.
 
 ## 8. Motion
 

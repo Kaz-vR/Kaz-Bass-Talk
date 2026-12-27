@@ -39,7 +39,7 @@ const draw = () => {
     // start on a rising zero crossing, so the line stands still enough to read, as a scope does
     let at = Math.max(1, Math.min(a.length - n * 2, Math.round(audio.currentTime * buf.sampleRate)));
     for (let k = 0; k < n; k++) if (a[at + k - 1] < 0 && a[at + k] >= 0) { at += k; break; }
-    g.clearRect(0, 0, W, H); g.strokeStyle = getComputedStyle(cv).color; g.lineWidth = 4 * d; g.lineJoin = 'round';
+    g.clearRect(0, 0, W, H); g.strokeStyle = getComputedStyle(cv).color; g.lineWidth = 2.5 * d; g.lineJoin = 'round';
     g.beginPath();
     for (let x = 0; x <= W; x += d) g.lineTo(x, H / 2 - Math.max(-1, Math.min(1, a[at + Math.floor(x / W * (n - 1))] * 1.6)) * H * 0.46);
     g.stroke(); now.classList.add('live');

@@ -11,7 +11,7 @@
 <body>
 <!-- The site, layout "A. Film" (owner's pick, 27 Dec): every section one big shot of the synth, like stills from the
      trailer. Hero, trailer, sounds, features, specs, buy. The shots in assets/film are stand-ins until the owner redoes
-     the trailer's close-ups: replace the file, keep the name. PLACEHOLDERS: the price (.price, twice) and the line in the hero. -->
+     the trailer's close-ups: replace the file, keep the name. The price is .price, twice. PLACEHOLDER: the line in the hero. -->
 
 <header class="nav" id="top">
   <a class="nav-logo" href="#home" aria-label="RUIN-1 home"><img src="../design/logo-tight.svg" alt="" width="24" height="22"></a>
@@ -84,24 +84,21 @@
     </ul>
   </section>
 
-  <div id="features">
-  <section class="shot">
-    <img src="assets/film/osc.jpg" alt="Close-up of oscillator A: its glowing waveform and its knobs" width="2560" height="1440" loading="lazy">
-    <div class="shot-t"><h2>Sound source</h2><p>Two oscillators with up to seven unison voices, a clean sine sub on its own path and fourteen noise textures.</p></div>
+  <!-- the pages in the synth's own tab order, RUIN the star (owner's picks, 27 Dec) -->
+  <section id="features" aria-label="Features">
+    <div class="pair">
+      <figure><img src="assets/film/osc.jpg" alt="Close-up of oscillator A: its glowing waveform and its knobs" width="2560" height="1600" loading="lazy"><figcaption><h3>Sound source</h3><p>Two oscillators with up to seven unison voices, a clean sine sub on its own path and fourteen noise textures.</p></figcaption></figure>
+      <figure><img src="assets/film/lfo.jpg" alt="Close-up of an LFO shape on the LFO page" width="2560" height="1600" loading="lazy"><figcaption><h3>Movement</h3><p>Six LFOs with humanize, drift and bloom, through a nine-row matrix. A held note keeps changing.</p></figcaption></figure>
+    </div>
+    <div class="ruin">
+      <div class="ruin-t"><h2>The RUIN page</h2><p>Eight boxes of moving filters, drives and EQs. Put them in any order, or roll a whole new chain with one click.</p></div>
+      <img src="assets/film/ruin-page.jpg" alt="The RUIN page: a row of eight drive, filter and EQ boxes, the open Drive 1 with its spectrum, and the keyboard" width="2400" height="1371" loading="lazy">
+    </div>
+    <div class="pair">
+      <figure><img src="assets/film/fx.jpg" alt="Close-up of the crush, tape and pitch boxes on the FX page" width="2560" height="1600" loading="lazy"><figcaption><h3>Effects</h3><p>Tape wow and drift, chorus, crush and a dark vintage reverb. Each one has its own low cut.</p></figcaption></figure>
+      <figure><img src="assets/film/presets.jpg" alt="Close-up of the preset list on the PRESETS page" width="2560" height="1600" loading="lazy"><figcaption><h3>Presets</h3><p>Hand-built sounds on shelves. Every one opens on the page you see, so you can turn any knob and make it yours.</p></figcaption></figure>
+    </div>
   </section>
-  <section class="shot flip">
-    <img src="assets/film/lfo.jpg" alt="Close-up of an LFO shape on the LFO page" width="2560" height="1440" loading="lazy">
-    <div class="shot-t"><h2>Movement</h2><p>Six LFOs with humanize, drift and bloom, through a nine-row matrix. A held note keeps changing.</p></div>
-  </section>
-  <section class="shot">
-    <img src="assets/film/ruin.jpg" alt="Close-up of the tape saturation curve on the RUIN page" width="2560" height="1440" loading="lazy">
-    <div class="shot-t"><h2>The RUIN chain</h2><p>Eight boxes of moving filters, drives and EQs. Put them in any order, or roll a whole new chain with one click.</p></div>
-  </section>
-  <section class="shot flip">
-    <img src="assets/film/fx.jpg" alt="Close-up of the crush, tape and pitch boxes on the FX page" width="2560" height="1440" loading="lazy">
-    <div class="shot-t"><h2>Effects</h2><p>Tape wow and drift, chorus, crush and a dark vintage reverb. Each one has its own low cut.</p></div>
-  </section>
-  </div>
 
   <section class="specs" id="specs" aria-label="Specs">
     <dl>
