@@ -50,7 +50,7 @@ h1 { font-size: 42px; line-height: .98; margin-right: auto; }
 .hero-t .btn { height: 56px; margin-left: 24px; padding: 0 38px; font-size: 17px; }
 
 /* ---------- 2 the trailer: a light leak from the right, only here */
-.tr { background: url('assets/skin/grain-2.webp') 0 0 / 256px, url('assets/skin/leak.jpg') 100% 0 / cover var(--bg); }
+.tr { background: url('assets/skin/leak.jpg') 100% 0 / cover var(--bg); }
 section.w, .how { padding-top: var(--pad); padding-bottom: var(--pad); }
 .trailer { position: relative; margin-top: 26px; aspect-ratio: 1280 / 600; overflow: hidden; background: #000; box-shadow: 0 0 0 1px #ffffff14, 0 24px 60px -24px #000; }
 .trailer video { width: 100%; height: 100%; object-fit: cover; } .trailer.playing video { object-fit: contain; }
@@ -62,7 +62,7 @@ section.w, .how { padding-top: var(--pad); padding-bottom: var(--pad); }
 .bar { flex: 1; height: 4px; margin-bottom: 26px; background: #ffffff66; }
 
 /* ---------- 3 the presets: the list and the oscilloscope, one height, in red fog */
-.de { background: url('assets/skin/grain-1.webp') 0 0 / 256px, url('assets/skin/fog-presets.jpg') 50% 0 / cover var(--bg); }
+.de { background: url('assets/skin/fog-presets.jpg') 50% 0 / cover var(--bg); }
 .de-g { display: grid; grid-template-columns: 44% 1fr; gap: 32px; margin-top: 26px; height: calc(348 * var(--u)); }
 .de ul { display: grid; gap: 3px; }
 .snd button { width: 100%; height: 100%; display: flex; align-items: center; gap: 14px; padding: 0 18px 0 12px; background: #0b0706e0; box-shadow: 0 1px 0 #ffffff0d inset, 0 -1px 0 #0008 inset; font-size: 17px; font-weight: 560; letter-spacing: -.015em; font-stretch: 110%; line-height: 1.2; transition: background .18s, box-shadow .18s; }
@@ -91,7 +91,7 @@ section.w, .how { padding-top: var(--pad); padding-bottom: var(--pad); }
 .rn img { grid-column: 1 / -1; order: 1; width: 100%; height: auto; margin-top: 24px; box-shadow: 0 0 0 1px #2a0600, 0 3px 6px #3a0a0080, 0 14px 28px #3a0a0099; }
 
 /* ---------- 5 the specifications: two columns, no lines, in red fog */
-.sp { background: url('assets/skin/grain-1.webp') 0 0 / 256px, url('assets/skin/fog-specs.jpg') 50% 0 / cover var(--bg); }
+.sp { background: url('assets/skin/fog-specs.jpg') 50% 0 / cover var(--bg); }
 .sp dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 24px; }
 .sp dl div { display: grid; grid-template-columns: 116px 1fr; padding: 9px 0; font-size: 15px; line-height: 1.4; }
 .sp dt { color: var(--mut); } .sp dd { font-weight: 580; text-wrap: balance; }
