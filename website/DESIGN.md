@@ -10,8 +10,8 @@ The site lives in `website/` (`index.html`, `style.css`, `main.js`). Shared bran
 
 ## 1. The direction: "Red tunnel" (owner's mix, 27 Dec)
 
-**A synth found in red light.** On top it is only a dark shape in red fog, its waves glowing; the sounds are cold teal
-oscilloscope figures (the rest from all the red); the RUIN page stands in a doorway of light; at Buy the whole synth is
+**A synth found in red light.** On top it is only a dark shape in red fog, its waves glowing; the sounds are
+oscilloscope figures, each in its own synth colour; the RUIN page stands in a doorway of light; at Buy the whole synth is
 lit, at the end of a tunnel of frames. The owner picked it from 20 mockups: the header of "Red haze", "Hear it" of
 "Oscilloscope", everything else of "Red tunnel". It replaced "Film" (one big shot after another, in git). Built from
 `website/index.html`, `style.css`, `main.js` (menu, trailer, sounds). All pictures are drawn in code or shot from the synth.
@@ -50,7 +50,6 @@ brightest point of a rendered fire is exactly `#f25d07` (never clipped to yellow
 |---|---|
 | `#000000` | The page (`--page`) |
 | `#100d0c` | The cards under the close-ups (`--card`) |
-| `#010505`, `#129b82`, `#cfeee7` | Only in "Hear it.": its ground, the glow (the synth's own amp teal), the line and the title |
 | `#f3eee8` | Headings, the RUIN-1 name (`--head`) |
 | `#ece8e4` | Text (`--ink`) |
 | `#9b958f` | Body text, ledes (`--soft`) |
@@ -130,12 +129,15 @@ wide as RUIN-1. The triangle alone is "the icon".
    right of the middle; the logo, a one-line pitch, Buy and the price in the black on the left. Text is never on the synth.
 2. **Trailer** (`.trailer`): in the column with space round it; the still, a square play button; plays
    `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
-3. **Sounds** (`.sounds`, "Hear it."): six bank presets, 3 x 2 (2 x 3 on a phone), each a figure with its name and a
-   play mark under it. A figure is that sound drawn against itself a moment later (`data-delay`, samples at 24 kHz); the
-   stills are `assets/scope/`, and while a sound plays `main.js` draws the figure live from the same file. The one
-   playing has its name in logo orange. The clips are played by the synth's own engine:
-   `npx tsx tools/site-sounds.ts <dir>`, then MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5
-   dB). One plays at a time; the trailer and the sounds stop each other.
+3. **Sounds** (`.sounds`, "Hear it."; owner's pick, 27 Dec, "the huge screen, each sound its own colour"): one
+   oscilloscope across the page. On the left six bank presets in a list, the picked one a solid bar; on the right its
+   figure, big. **Each sound has one of the synth's six colours, exact** (`--own`): Low Haze teal `#129b82` (amp), Reese
+   `#f20000` (Osc A), Hoover `#f23005` (Osc B), Bladerunner `#7174da` (filter), Sine Sub `#9f62d8` (sub), Organ `#c09b6d`
+   (noise). The bar, figure, grid and play marks follow it. It opens on the Reese. The figure is the sound drawn against
+   itself a moment later (`data-delay`, samples at 24 kHz): at rest from `assets/scope/stills.json` (2720 samples a
+   sound, +-10000, in the list's order), live from the clip while it plays (`main.js`). Phone: the figure over the list.
+   The clips are played by the synth's own engine: `npx tsx tools/site-sounds.ts <dir>`, then MP3 at 192k (gains: low haze
+   +3.5, hoover -1, sine sub +6, organ +4.5 dB). One plays at a time; the trailer and the sounds stop each other.
 4. **Features** (`#features`), in the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
    text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable, in a
    doorway of light in a red room (`film/ruin-light.jpg`); then FX and Presets as a pair.
