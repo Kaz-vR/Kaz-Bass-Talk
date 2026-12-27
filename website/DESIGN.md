@@ -79,16 +79,14 @@ Visual sheet of the whole palette: ask Claude to render it (the owner keeps a PN
 ## 3. Light
 
 The light is in the pictures (fog, glow, tunnel), except the doorway round the RUIN page: one CSS frame in `#f25d07` with
-an `#f23005` glow, always behind the page, as far out as the window allows.
+an `#f23005` glow, always behind the page, as far out as the window allows. The page is black.
 Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
 
 ---
 
 ## 4. Type
 
-- **Page colour: `#14110F`** between the header and the Buy part, which stay black (owner's pick, 27 Dec). Medium shadows:
-  `0 30px 60px rgba(0,0,0,.65)` under the trailer and the cards, and a 100 px inner shadow (black, .6 to 0) at the top and
-  bottom of the grey.
+- **Page colour: black.** `#14110F` with shadows was tried again on this layout and taken back the same day (owner, 27 Dec).
 - **One typeface: Inter**, the synth's own (owner's call, 26 Dec: consistent with the synth), self-hosted from
   `design/fonts/inter-latin-{200..600}-normal.woff2` (the same files as `src/ui/fonts/`, SIL OFL, licence in
   `design/fonts/OFL-inter.txt`). It replaced Manrope. No Google Fonts link at runtime.

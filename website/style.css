@@ -1,5 +1,5 @@
 /* RUIN-1 website, layout "Red tunnel" (owner's mix, 27 Dec: header of "Red haze", sounds of "Oscilloscope", the rest of
-   "Red tunnel"). House rules: the header and Buy black, the page between them #14110F; the warm colours exact (#F25D07, #F23005, #F20000), the sounds in the synth's own six;
+   "Red tunnel"). House rules: a black page; the warm colours exact (#F25D07, #F23005, #F20000), the sounds in the synth's own six;
    square buttons, no divider lines, text never over the synth; one typeface, Inter (design/fonts, SIL OFL). */
 @font-face { font-family: Inter; font-weight: 200; font-display: swap; src: url('../design/fonts/inter-latin-200-normal.woff2') format('woff2'); }
 @font-face { font-family: Inter; font-weight: 300; font-display: swap; src: url('../design/fonts/inter-latin-300-normal.woff2') format('woff2'); }
@@ -58,14 +58,6 @@ h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
 .hero-t { position: absolute; z-index: 2; left: var(--side); top: 46%; transform: translateY(-50%); width: calc(400 * var(--h)); }
 .pitch { font-weight: 300; font-size: calc(60 * var(--h)); line-height: 1.06; letter-spacing: -.025em; color: var(--head); text-wrap: balance; margin: calc(56 * var(--h)) 0 calc(44 * var(--h)); }
-
-/* ---------- the page between the header and Buy: a warm dark grey, not pure black, with the medium shadows (owner's picks,
-   26 and 27 Dec): under the trailer and the cards, and inside the grey where it meets the black at its top and bottom */
-.mid { position: relative; display: flow-root; background: #14110f; padding: 56px 0 84px; }
-.trailer, .pair figure { box-shadow: 0 30px 60px rgba(0,0,0,.65); }
-.mid::before, .mid::after { content: ''; position: absolute; left: 0; right: 0; height: 100px; pointer-events: none; z-index: 3; }
-.mid::before { top: 0; background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
-.mid::after { bottom: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0)); }
 
 /* ---------- 2 TRAILER: in the column, with space round it */
 .trailer { position: relative; margin: 20px var(--side) 0; background: #000; aspect-ratio: 16 / 9; overflow: hidden; scroll-margin-top: 88px; }
