@@ -143,7 +143,7 @@ wide as RUIN-1. The triangle alone is "the icon".
    +3.5, hoover -1, sine sub +6, organ +4.5 dB). One plays at a time; the trailer and the sounds stop each other.
 4. **Features** (`#features`), in the synth's own tab order (owner's call): OSC and LFO as a pair of close-ups with the
    text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable, in a
-   doorway of light in a red room (`film/ruin-light.jpg`); then FX and Presets as a pair.
+   doorway of light in a red room (`film/ruin-light.jpg`) that fades into the black above and below (owner, 27 Dec); then FX and Presets as a pair.
 5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.
 6. **Buy** (`.end`): the logo on the left, Buy and the price on the right, then the lit synth at the end of the tunnel
    (`film/buy.jpg`, no text on it). Then the footer.

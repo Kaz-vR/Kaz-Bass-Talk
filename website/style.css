@@ -99,8 +99,10 @@ h3 { font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -.01em
 .pair img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .pair figcaption { padding: 22px 28px 0; }
 .pair p { margin-top: 8px; font-size: 17px; line-height: 1.55; color: var(--soft); text-wrap: pretty; }
-/* the RUIN page in a doorway: a red room, one frame of light round the page, as far out as the window allows */
-.ruin { isolation: isolate; --in: 44px; --out: min(60px, calc(var(--side) + var(--in) - 20px)); --up: 34px; margin: var(--gap) 0; padding: calc(var(--up) * 2) calc(var(--side) + var(--in)); background: #2c0000 url('assets/film/ruin-light.jpg') center / cover; }
+/* the RUIN page in a doorway: a red room that fades into the black above and below (owner, 27 Dec: "flowing light"), one frame of light round the page, as far out as the window allows */
+.ruin { position: relative; isolation: isolate; --fade: 170px; --in: 44px; --out: min(60px, calc(var(--side) + var(--in) - 20px)); --up: 34px; margin: var(--gap) 0; padding: calc(var(--up) * 2) calc(var(--side) + var(--in)); }
+.ruin::before { content: ''; position: absolute; z-index: -2; inset: calc(var(--fade) * -1) 0; background: url('assets/film/ruin-light.jpg') center / 100% 100%; -webkit-mask: linear-gradient(transparent, #000 calc(var(--fade) * 1.7), #000 calc(100% - var(--fade) * 1.7), transparent); mask: linear-gradient(transparent, #000 calc(var(--fade) * 1.7), #000 calc(100% - var(--fade) * 1.7), transparent); pointer-events: none; }
+#features > .pair, #features > .title { position: relative; z-index: 1; }
 .ruin-p { position: relative; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .ruin-p::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--up) * -1) calc(var(--out) * -1); border: 9px solid var(--hot); box-shadow: 0 0 14px 2px var(--buy), 0 0 70px 8px rgba(242,48,5,.75), inset 0 0 14px 2px var(--buy), inset 0 0 70px 8px rgba(242,48,5,.75); pointer-events: none; }
 .ruin-t { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; padding: 28px 30px; }
@@ -135,7 +137,7 @@ h3 { font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -.01em
   .sounds { --sh: min(calc(100vw - 48px), 440px); --cx: 50%; height: auto; padding: 40px var(--side); } .sounds h2 { margin-bottom: 8px; }
   .scope { position: relative; right: auto; height: var(--sh); margin: 0 auto 20px; } .sounds ul { width: auto; margin: 0; }
   .pair { gap: 16px; }
-  .ruin { --in: 0px; --out: 12px; --up: 12px; padding: 44px var(--side); }
+  .ruin { --fade: 100px; --in: 0px; --out: 12px; --up: 12px; padding: 44px var(--side); }
   .ruin-t { display: block; padding: 26px 24px; } .ruin p { margin-top: 10px; }
   .ruin-p::before { border-width: 3px; }
   .end-bg { height: auto; aspect-ratio: 1.15; max-height: 60vh; }
