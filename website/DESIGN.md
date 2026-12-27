@@ -10,7 +10,7 @@ The site lives in `website/` (`index.html`, `style.css`, `main.js`). Shared bran
 
 ## 1. The direction: "Red tunnel" (owner's mix, 27 Dec)
 
-**A synth found in red light.** On top it is only a dark shape in red fog, its waves glowing; the sounds are
+**A synth found in red light.** On top it stands in red fog, fully visible (owner: people need to see the product); the sounds are
 oscilloscope figures, each in its own synth colour; the RUIN page stands in a doorway of light; at Buy the whole synth is
 lit, at the end of a tunnel of frames. The owner picked it from 20 mockups: the header of "Red haze", "Hear it" of
 "Oscilloscope", everything else of "Red tunnel". It replaced "Film" (one big shot after another, in git). Built from
@@ -125,7 +125,7 @@ Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
 **"The logo" (owner's word)** means the whole lockup: the triangle, **RUIN-1** and **SYNTHESIZER** under it, exactly as
 wide as RUIN-1. The triangle alone is "the icon".
 
-1. **Hero** (`.hero`): the synth from the front as a dark shape in red fog above dark water (`film/hero.jpg`), a little
+1. **Hero** (`.hero`): the synth from the front, sharp and fully lit, in red fog above dark water (`film/hero.jpg`), a little
    right of the middle; the logo, a one-line pitch, Buy and the price in the black on the left. Text is never on the synth.
 2. **Trailer** (`.trailer`): in the column with space round it; the still, a square play button; plays
    `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
