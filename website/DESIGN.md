@@ -11,7 +11,8 @@ The site lives in `website/` (`index.html`, `style.css`, `main.js`). Shared bran
 ## 1. The direction: the approved design (owner, 27 Dec)
 
 **A flat, dark page with hard edges and one red.** The owner designed it in a separate chat and delivered it as a folder
-(HANDOFF, reference page, pictures); this page is that design rebuilt, drawn at 1440 px wide. It replaced "Red tunnel" (in
+(HANDOFF, reference page, pictures); this page is that design rebuilt, then made smaller (owner, 27 Dec: "it's all too massive, the sections don't even fit on my
+screen"; picked option 2 of three, with option 3's specifications). It replaced "Red tunnel" (in
 git, 9d4fcf3). A white version was tried and rejected. No fades between parts, no rounded corners.
 
 **The price is €99** (owner), in three places (menu, header, footer). Everything the page says about the synth must be true:
@@ -31,19 +32,20 @@ now), the licence (row left out), a trailer with sound. macOS and AU are not lis
 
 ## 3. Type
 
-**Archivo**, slightly wide (`font-stretch: 112%`), 760 for titles (62 px, header 76, footer 104, steps 38), text 19 px.
-**Space Grotesk** only inside the RUIN step, its "RUIN it" as wide as the column (1218 of 1280 px). Files in `design/fonts/`,
+**Archivo**, slightly wide (`font-stretch: 112%`), 760 for titles (36 px, header 42, footer 60, steps 26), text 16 px.
+**Space Grotesk** only inside the RUIN step, its "RUIN it" 150 px, still by far the largest letters. Files in `design/fonts/`,
 both SIL OFL, self-hosted.
 
 ## 4. Layout
 
-Side margin 80 px (`--side`); the column stops growing at 1440 px. Step pictures and the specification table start on one line,
-460 px from the left; step pictures run up to the screen's right edge. Specification rows have thin lines (part of the design).
+**Every part fits one laptop screen** (checked at 1440 x 780), with wide margins left and right. The column (`--col`) follows the
+window's height: 960 px at 780 high, 760 at least, 1110 at most; `--u` scales the pictures and big letters with it. Everything
+starts and ends on the column's two edges; only colour bands and the header and footer pictures run to the screen's edges.
 
 ## 5. The parts
 
-1. **Header** (`.hero`): `assets/look/monolith.jpg`, exactly as delivered, never a screenshot; under it one line with the
-   words, the price and a full-height Buy block. The menu stays on top as a flat dark bar.
+1. **Header** (`.hero`): `assets/look/monolith.jpg`, as delivered, never a screenshot, with its outer strips mirrored outwards
+   to fill the width; under it one line with the words, the price and a normal Buy button. The menu stays on top as a flat dark bar.
 2. **Trailer** (`.trailer`): our own video with its own still (`assets/film/trailer.jpg`), play button, bar and the real length; while
    it plays it has the browser's controls. The brighter still and a glow around the screens were suggested, **not approved**.
 3. **Demo some presets** (`.de`): six bank presets with their own sub-category; the oscilloscope shows the picked one, at rest from
@@ -53,8 +55,8 @@ Side margin 80 px (`--side`); the column stops growing at 1440 px. Step pictures
    time; the trailer and the presets stop each other.
 4. **How To Ruin-1** (`.how`): five steps, OSC, LFO, RUIN, FX, PRESETS. Pictures: **flat, straight-on shots of the real synth, no 3D,
    no tilt** (owner), `assets/steps/`, made by `node tools/site-feature-shots.mjs` from the ▸ Demo sounds (OSC, LFO + FX, RUIN) and
-   Low Haze Drone for PRESETS. **Step 3 must stand out:** a full-width red block, very large letters, space on both sides of the synth.
-5. **Specifications** (`.sp`). 6. **Footer** (`.ft`): `assets/look/top.jpg`, as delivered, with the price and Buy.
+   Low Haze Drone for PRESETS. **Step 3 must stand out:** a full-width red block, the largest letters with the text beside them, the synth as wide as the column.
+5. **Specifications** (`.sp`): two columns, no lines. 6. **Footer** (`.ft`): `assets/look/top.jpg`, as delivered, with the price and Buy.
 
 ## 7. Phones and tablets
 
