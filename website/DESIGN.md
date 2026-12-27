@@ -93,12 +93,12 @@ Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
   `design/fonts/OFL-inter.txt`). It replaced Manrope. No Google Fonts link at runtime.
 - **Readability on black** (owner's call, 26 Dec, after Apple's and Razer's pages): body text Regular (400), never
   Light; the main text near-white (`--ink`); small lines at least 7:1 on black and only lightly spread (.14-.16em).
-- Headings: weight 300, letter-spacing -0.02em. Desktop h2 54px, phone 34px.
+- Headings: weight 300, letter-spacing -0.02em. Sizes in section 5.
 - The RUIN-1 name: weight 400, very wide tracking (0.40em), 64px on desktop; "SYNTHESIZER" under it at
   13px, weight 500, `#c9c3bd`, spaced by main.js to the width of RUIN-1.
 - Labels (Sound, Inside, Specs): 11-12px, uppercase, tracking 0.3em, logo orange.
 - Body: weight 300, 16-19px, line-height 1.6, `--soft`.
-- Spec numbers: weight 200, 78px (phone 48px), with tiny uppercase labels.
+- Spec numbers: weight 200, 42px, a small label under each.
 - Buttons: 12px, weight 600, uppercase, tracking 0.22em.
 
 ---
@@ -106,14 +106,17 @@ Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
 ## 5. Shapes and spacing
 
 - **Buttons are square. Never rounded** (owner: rounded doesn't fit the synth). This includes the arrows.
-  - Main: solid OSC B orange (`--buy`), near-black text, no glow; hover the logo orange. 72px tall beside the price.
+  - Main: solid OSC B orange (`--buy`), near-black text, no glow; hover the logo orange. 50px tall beside the price.
   - Secondary: 1px `#4a4542` outline, light text. Same size.
-  - Small (menu Buy): height 34px.
+  - Small (menu Buy): height 32px.
   - Arrows: 52 x 52px square outline, hover red outline and glow.
 - **No divider lines** anywhere (owner: "I like the removal of the lines"). Separate parts with space.
 - **No frames around the video.** It sits in the darkness and becomes part of the background.
-- **A 1200 px column** (`--side`; owner's call, 27 Dec: a normal, practical page, nothing to look far left or right
-  for). Only the hero, "Hear it.", the RUIN part and the Buy picture reach the screen's edges. `--h` scales the words of the hero to the window.
+- **Every part fits one screen** (owner's pick, 27 Dec, "same page, smaller": everything was too big and took ages to
+  scroll through; the denser side-by-side layouts were turned down as crowded). The column (`--col`) follows the window's
+  height: 960 px on a 780 px high laptop window, 740 to 1040. The whole page is about 6 screens (it was 9). Check new parts
+  against a 1440 x 780 window. Only the hero, "Hear it.", the RUIN part and the Buy picture reach the screen's edges.
+- **Sizes now:** pitch 60 x `--h` (40px), the RUIN title 36, "Hear it." 34, spec numbers 42, card titles 20, text 15-16, small 14.
 - Focus: 2px logo orange outline, 3px offset.
 
 ---

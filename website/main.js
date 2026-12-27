@@ -8,7 +8,7 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
   const onScroll = () => {
     nav.classList.toggle('small', scrollY > 40);
     let cur = '';
-    for (const a of links) if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) cur = a.hash;
+    for (const a of links) if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.2) cur = a.hash;
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = '#buy';
     links.forEach((a) => a.classList.toggle('on', a.hash === cur));
   };

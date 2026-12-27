@@ -11,11 +11,12 @@
 :root {
   --page: #000; --card: #100d0c; --teal: #129b82; --ink: #ece8e4; --head: #f3eee8; --soft: #b5aea7; --on: #0a0100;
   --red: #f20000; --buy: #f23005; --hot: #f25d07;
-  /* everything below the hero sits in a 1200 px column (owner's call, 27 Dec: a normal page, nothing to look far left or
-     right for); --side is the space beside it. --h scales the words of the hero and the Buy part to the window. */
-  --side: max(40px, calc((100vw - 1200px) / 2));
+  /* every part fits one screen (owner's pick, 27 Dec: "same page, smaller"), so the column follows the window's height:
+     960 px on a 780 px high laptop window, never over 1040. --side is the space beside it, --h scales the hero's words. */
   --vh: 100vh;
-  --h: clamp(.6px, min(calc(100vw / 1440), calc(var(--vh) / 900)), .82px);
+  --col: clamp(740px, calc(var(--vh) * 1.23), 1040px);
+  --side: max(40px, calc((100vw - var(--col)) / 2));
+  --h: clamp(.6px, calc(var(--vh) / 1180), .8px);
 }
 @supports (height: 100svh) { :root { --vh: 100svh; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,10 +32,10 @@ h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--
 /* ---------- buttons: square, solid */
 .btn { height: 56px; padding: 0 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; transition: background .25s; }
 .b1 { background: var(--buy); color: var(--on); } .b1:hover { background: var(--hot); }
-.bs { height: 34px; padding: 0 20px; font-size: 12px; }
-.big { height: max(52px, calc(72 * var(--h))); padding: 0 max(34px, calc(52 * var(--h))); font-size: max(13px, calc(15 * var(--h))); }
-.row { display: flex; align-items: center; gap: calc(28 * var(--h)); }
-.price { font-size: max(34px, calc(44 * var(--h))); line-height: 1; font-weight: 300; letter-spacing: -.03em; color: var(--head); }
+.bs { height: 32px; padding: 0 20px; font-size: 12px; }
+.big { height: 50px; padding: 0 32px; }
+.row { display: flex; align-items: center; gap: 20px; }
+.price { font-size: 32px; line-height: 1; font-weight: 300; letter-spacing: -.03em; color: var(--head); }
 
 /* ---------- the logo: the triangle as tall as the two words, SYNTHESIZER as wide as RUIN-1 */
 .lockup { --k: calc(var(--h) * 1); display: flex; align-items: center; gap: calc(19 * var(--k)); font-weight: 400; }
@@ -51,67 +52,66 @@ h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--
 .links a { padding: 10px 0; transition: color .25s; } .links a:hover, .links a.on { color: var(--hot); }
 
 /* ---------- 1 HERO: the synth as a dark shape in red fog, the words in the black on its left */
-.hero { position: relative; overflow: hidden; height: calc(var(--w) * 1240 / 1920); --w: min(100vw, 1920px); }
+.hero { --w: min(100vw, 1920px, calc(var(--vh) * 1.72)); position: relative; overflow: hidden; height: calc(var(--w) * .56); }
 /* the shot sits a little right of the middle; its left edge is black already */
-.hero-bg { position: absolute; top: 0; left: calc(50% - var(--w) * .422); width: var(--w); height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 20%); mask: linear-gradient(90deg, transparent, #000 20%); }
+.hero-bg { position: absolute; top: 0; left: calc(50% - var(--w) * .422); width: var(--w); height: calc(var(--w) * 1240 / 1920); -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 84%, transparent), linear-gradient(#000 70%, transparent 86%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 20%, #000 84%, transparent), linear-gradient(#000 70%, transparent 86%); mask-composite: intersect; }
 .hero-bg img { width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 2200px) { .hero-bg { -webkit-mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); } }
-.hero-t { position: absolute; z-index: 2; left: var(--side); top: 42%; transform: translateY(-50%); width: calc(400 * var(--h)); }
+.hero-t { position: absolute; z-index: 2; left: var(--side); top: 46%; transform: translateY(-50%); width: calc(400 * var(--h)); }
 .pitch { font-weight: 300; font-size: calc(60 * var(--h)); line-height: 1.06; letter-spacing: -.025em; color: var(--head); text-wrap: balance; margin: calc(56 * var(--h)) 0 calc(44 * var(--h)); }
 
 /* ---------- 2 TRAILER: in the column, with space round it */
-.trailer { position: relative; margin: 90px var(--side) 0; background: #000; aspect-ratio: 16 / 9; overflow: hidden; scroll-margin-top: 88px; }
+.trailer { position: relative; margin: 20px var(--side) 0; background: #000; aspect-ratio: 16 / 9; overflow: hidden; scroll-margin-top: 88px; }
 .trailer video { width: 100%; height: 100%; object-fit: cover; }
 .trailer-b { position: absolute; inset: 0; width: 100%; }
-.trailer-i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 80px; aspect-ratio: 1; display: grid; place-items: center; background: var(--buy); color: var(--on); transition: background .25s; }
+.trailer-i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; aspect-ratio: 1; display: grid; place-items: center; background: var(--buy); color: var(--on); transition: background .25s; }
 .trailer-i svg { width: 26%; margin-left: 4%; }
 .trailer-b:hover .trailer-i { background: var(--hot); }
-.trailer-t { position: absolute; left: 28px; bottom: 24px; font-size: 18px; line-height: 1.2; color: var(--head); }
+.trailer-t { position: absolute; left: 20px; bottom: 16px; font-size: 15px; line-height: 1.2; color: var(--head); }
 .trailer.playing .trailer-b { display: none; }
 
 /* ---------- 3 SOUNDS: six oscilloscope figures in the synth's own teal */
-.sounds { margin: 110px 0; padding: 100px var(--side); background: #010505; }
-.sounds h2 { font-size: 48px; margin-bottom: 36px; color: #cfeee7; }
-.sounds ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.sounds { display: grid; grid-template-columns: 1fr 3.8fr; margin: 80px 0; padding: 56px var(--side); background: #010505; }
+.sounds h2 { font-size: 34px; color: #cfeee7; }
+.sounds ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; }
 .snd button { display: block; width: 100%; }
 .snd-w { position: relative; display: block; aspect-ratio: 1; overflow: hidden; }
 .snd-w img { width: 100%; height: 100%; object-fit: cover; transition: filter .25s; } .snd button:hover img { filter: brightness(1.25); }
 .snd-w canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .snd.live canvas { opacity: 1; }
-.snd-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 2px; font-size: 19px; line-height: 1.3; color: var(--head); transition: color .25s; }
-.snd-i { flex: none; } .snd-i svg { width: 14px; } .snd-i .i-pause { display: none; }
+.snd-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px; font-size: 15px; line-height: 1.3; color: var(--head); transition: color .25s; }
+.snd-i { flex: none; } .snd-i svg { width: 11px; } .snd-i .i-pause { display: none; }
 .snd button:hover .snd-l, .snd.on .snd-l { color: var(--hot); }
 .snd.on .i-play { display: none; } .snd.on .i-pause { display: block; }
 
 /* ---------- 4 FEATURES: a pair, the RUIN page in its doorway of light, a pair */
 #features { scroll-margin-top: 88px; }
-h3 { font-weight: 400; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; color: var(--head); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 var(--side); }
-.pair figure { background: var(--card); padding-bottom: 34px; }
-.pair img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-.pair figcaption { padding: 26px 34px 0; }
-.pair p { margin-top: 8px; font-size: 17px; max-width: 440px; color: var(--soft); text-wrap: pretty; }
+h3 { font-weight: 400; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; color: var(--head); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 var(--side); }
+.pair figure { background: var(--card); padding-bottom: 24px; }
+.pair img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.pair figcaption { padding: 18px 24px 0; }
+.pair p { margin-top: 6px; font-size: 15px; line-height: 1.5; max-width: 440px; color: var(--soft); text-wrap: pretty; }
 /* the RUIN page in a doorway: a red room, one frame of light round the page, as far out as the window allows */
-.ruin { isolation: isolate; --out: calc(var(--side) * .46); --up: min(100px, var(--side)); margin: 110px 0; padding: calc(var(--up) * 2.2) var(--side); background: #2c0000 url('assets/film/ruin-light.jpg') center / cover; }
+.ruin { isolation: isolate; --in: 44px; --out: min(60px, calc(var(--side) + var(--in) - 20px)); --up: 34px; margin: 72px 0; padding: calc(var(--up) * 2) calc(var(--side) + var(--in)); background: #2c0000 url('assets/film/ruin-light.jpg') center / cover; }
 .ruin-p { position: relative; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
-.ruin-p::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--up) * -1) calc(var(--out) * -1); border: clamp(3px, calc(var(--side) * .045), 16px) solid var(--hot); box-shadow: 0 0 14px 2px var(--buy), 0 0 70px 8px rgba(242,48,5,.75), inset 0 0 14px 2px var(--buy), inset 0 0 70px 8px rgba(242,48,5,.75); pointer-events: none; }
-.ruin-t { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; padding: 46px 48px 42px; }
-.ruin h2 { font-size: 64px; }
-.ruin p { font-size: 20px; line-height: 1.55; max-width: 480px; margin-top: 6px; color: var(--soft); }
+.ruin-p::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--up) * -1) calc(var(--out) * -1); border: 9px solid var(--hot); box-shadow: 0 0 14px 2px var(--buy), 0 0 70px 8px rgba(242,48,5,.75), inset 0 0 14px 2px var(--buy), inset 0 0 70px 8px rgba(242,48,5,.75); pointer-events: none; }
+.ruin-t { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; padding: 26px 30px 24px; }
+.ruin h2 { font-size: 36px; }
+.ruin p { font-size: 16px; line-height: 1.55; max-width: 480px; margin-top: 2px; color: var(--soft); }
 .ruin img { position: relative; width: 100%; height: auto; }
 
 /* ---------- 5 SPECS */
-.specs { padding: 112px var(--side) 104px; }
+.specs { padding: 72px var(--side) 0; }
 .specs dl { display: flex; justify-content: space-between; gap: 32px; }
 .specs dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.specs dd { font-size: 64px; line-height: 1; font-weight: 200; letter-spacing: -.04em; color: var(--head); white-space: nowrap; }
-.specs dt, .specs p { color: var(--soft); font-size: 16px; } .specs dt { margin-top: 10px; }
-.specs p { margin-top: 44px; }
+.specs dd { font-size: 42px; line-height: 1; font-weight: 200; letter-spacing: -.04em; color: var(--head); white-space: nowrap; }
+.specs dt, .specs p { color: var(--soft); font-size: 14px; } .specs dt { margin-top: 6px; }
+.specs p { margin-top: 28px; }
 
 /* ---------- 6 BUY: the logo and the button, then the lit synth in the tunnel */
-.end { display: flex; flex-direction: column; align-items: center; gap: 36px; padding-top: 80px; }
-.end-bg { width: 100%; height: auto; aspect-ratio: 1920 / 1000; max-height: 1100px; object-fit: cover; margin-top: 30px; }
+.end { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-top: 76px; }
+.end-bg { width: 100%; height: max(calc(var(--vh) * .56), 30vw); object-fit: cover; object-position: 50% 80%; margin-top: 18px; }
 
-.foot { display: flex; justify-content: space-between; gap: 20px; padding: 32px var(--side); background: #000; font-size: 13px; color: var(--soft); }
+.foot { display: flex; justify-content: space-between; gap: 20px; padding: 22px var(--side); background: #000; font-size: 13px; color: var(--soft); }
 .foot nav { display: flex; gap: 28px; } .foot a:hover { color: var(--head); }
 
 /* ---------- tablet and phone: one column */
@@ -122,22 +122,22 @@ h3 { font-weight: 400; font-size: 26px; line-height: 1.2; letter-spacing: -.01em
   .hero-bg { position: static; -webkit-mask: none; mask: none; width: 100%; height: auto; aspect-ratio: 1 / 1; max-height: 58vh; }
   .hero-bg img { object-position: 80% 30%; }
   .hero-t { position: relative; left: auto; top: auto; transform: none; width: auto; padding: 24px var(--side) 40px; }
-  .pitch { margin: 32px 0; font-size: 46px; max-width: 8em; }
-  .row { gap: 24px; }
-  .trailer { margin-top: 48px; }
-  .sounds { margin: 72px 0; padding: 72px var(--side); } .sounds h2 { font-size: 42px; margin-bottom: 28px; }
-  .pair { gap: 16px; } .pair p { font-size: 16px; } .pair figcaption { padding: 22px 24px 0; }
-  .ruin { --out: 12px; --up: 12px; margin: 72px 0; padding: 48px var(--side); }
-  .ruin-t { display: block; padding: 32px 24px; } .ruin h2 { font-size: 44px; } .ruin p { font-size: 17px; margin-top: 14px; }
-  .specs { padding: 88px var(--side); }
-  .end { padding-top: 40px; } .end-bg { aspect-ratio: 1 / 1; max-height: 70vh; }
+  .pitch { margin: 26px 0; font-size: 40px; max-width: 8em; }
+  .trailer { margin-top: 24px; }
+  .sounds { display: block; margin: 56px 0; padding: 48px var(--side); } .sounds h2 { margin-bottom: 22px; }
+  .pair { gap: 16px; }
+  .ruin { --in: 0px; --out: 12px; --up: 12px; margin: 56px 0; padding: 44px var(--side); }
+  .ruin-t { display: block; padding: 26px 24px; } .ruin p { margin-top: 10px; }
+  .ruin-p::before { border-width: 3px; }
+  .specs { padding: 64px var(--side) 0; }
+  .end { padding-top: 64px; } .end-bg { height: auto; aspect-ratio: 1.15; max-height: 60vh; }
 }
 @media (max-width: 600px) {
   .links { display: none; }
-  .trailer-i { width: 60px; } .trailer-t { left: 16px; bottom: 14px; font-size: 15px; }
-  .sounds ul { grid-template-columns: 1fr 1fr; gap: 12px 14px; } .snd-l { font-size: 15px; padding: 10px 0; }
+  .trailer-i { width: 52px; } .trailer-t { left: 16px; bottom: 14px; }
+  .sounds ul { grid-template-columns: 1fr 1fr; gap: 12px 14px; }
   .pair { grid-template-columns: 1fr; gap: 20px; }
-  .specs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 20px; } .specs dd { font-size: 52px; }
+  .specs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; }
   .foot { flex-direction: column; padding: 28px 24px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
