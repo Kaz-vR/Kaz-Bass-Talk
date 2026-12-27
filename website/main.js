@@ -25,6 +25,7 @@ let now = $('.snd.pick'), playing = false, ctx = null, stills = null, last = nul
 const figure = (a, at, late) => {
   last = [a, at, late];
   const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(scope.clientWidth * d), g = scope.getContext('2d'), col = getComputedStyle(now).getPropertyValue('--own');
+  if (!W) return; // not on screen
   if (scope.width !== W) scope.width = scope.height = W;
   g.clearRect(0, 0, W, W);
   let top = 0.02; for (let k = 0; k < N + late; k++) top = Math.max(top, Math.abs(a[at + k]));
