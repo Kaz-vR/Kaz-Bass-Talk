@@ -25,36 +25,40 @@
     <div class="hero-t">
       <h1 class="lockup"><img class="mark" src="../design/logo-tight.svg" alt="" width="109" height="100"><span class="word"><b>RUIN-1</b><i aria-label="Synthesizer" role="text"><u>S</u><u>Y</u><u>N</u><u>T</u><u>H</u><u>E</u><u>S</u><u>I</u><u>Z</u><u>E</u><u>R</u></i></span></h1>
       <p class="pitch">Distortion you can play.</p>
-      <div class="row"><a class="btn b1 big" href="#buy">Buy RUIN-1</a><span class="price">€99</span></div>
+      <div class="row"><a class="btn b1" href="#buy">Buy RUIN-1</a><span class="price">€99</span></div>
     </div>
   </section>
 
   <section class="film" id="trailer" aria-label="Trailer">
-    <div class="trailer">
-      <video src="assets/demo.mp4" poster="assets/film/trailer.jpg" preload="none" playsinline></video>
-      <button type="button" class="trailer-b" aria-label="Watch the trailer"><span class="trailer-i"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg></span></button>
+    <h2 class="title">Trailer</h2>
+    <div class="film-b">
+      <div class="trailer">
+        <video src="assets/demo.mp4" poster="assets/film/trailer.jpg" preload="none" playsinline></video>
+        <button type="button" class="trailer-b"><span class="trailer-i"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg>Play trailer</span></button>
+      </div>
+      <p class="film-t">Ten seconds up close: the waves, the filter and the knobs in motion.</p>
     </div>
-    <div class="film-t"><h3>Trailer</h3><p>Ten seconds up close: the waves, the filter and the knobs in motion.</p></div>
   </section>
 
   <!-- the sounds: bank presets played by the synth's own engine (tools/site-sounds.ts), each in one of the synth's six
        colours (--own); the figure is the picked sound drawn on an oscilloscope against itself a moment later (data-delay, in
        samples at 24 kHz), and moves with it while it plays. assets/scope/stills.json: the figures at rest, in this order -->
   <section class="sounds" id="sounds">
-    <h2>Hear it.</h2>
+    <h2>Hear it</h2>
     <canvas class="scope" aria-hidden="true"></canvas>
     <ul>
-      <li class="snd" style="--own:#129b82"><button type="button" data-src="assets/sounds/low-haze-drone.mp3" data-delay="90" aria-pressed="false" aria-label="Play Low Haze Drone"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Low Haze Drone</span></button></li>
-      <li class="snd pick" style="--own:#f20000"><button type="button" data-src="assets/sounds/reese-bass.mp3" data-delay="40" aria-pressed="false" aria-label="Play Reese Bass"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Reese Bass</span></button></li>
-      <li class="snd" style="--own:#f23005"><button type="button" data-src="assets/sounds/hefty-hoover.mp3" data-delay="26" aria-pressed="false" aria-label="Play Hefty Hoover"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Hefty Hoover</span></button></li>
-      <li class="snd" style="--own:#7174da"><button type="button" data-src="assets/sounds/bladerunner-drone.mp3" data-delay="60" aria-pressed="false" aria-label="Play Bladerunner Drone"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Bladerunner Drone</span></button></li>
-      <li class="snd" style="--own:#9f62d8"><button type="button" data-src="assets/sounds/sine-sub.mp3" data-delay="110" aria-pressed="false" aria-label="Play Sine Sub"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Sine Sub</span></button></li>
-      <li class="snd" style="--own:#c09b6d"><button type="button" data-src="assets/sounds/organ-pedal.mp3" data-delay="44" aria-pressed="false" aria-label="Play Organ Pedal"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Organ Pedal</span></button></li>
+      <li class="snd" style="--own:#129b82"><button type="button" data-src="assets/sounds/low-haze-drone.mp3" data-delay="90" aria-pressed="false" aria-label="Play Low Haze Drone"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Low Haze Drone</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
+      <li class="snd pick" style="--own:#f20000"><button type="button" data-src="assets/sounds/reese-bass.mp3" data-delay="40" aria-pressed="false" aria-label="Play Reese Bass"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Reese Bass</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
+      <li class="snd" style="--own:#f23005"><button type="button" data-src="assets/sounds/hefty-hoover.mp3" data-delay="26" aria-pressed="false" aria-label="Play Hefty Hoover"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Hefty Hoover</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
+      <li class="snd" style="--own:#7174da"><button type="button" data-src="assets/sounds/bladerunner-drone.mp3" data-delay="60" aria-pressed="false" aria-label="Play Bladerunner Drone"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Bladerunner Drone</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
+      <li class="snd" style="--own:#9f62d8"><button type="button" data-src="assets/sounds/sine-sub.mp3" data-delay="110" aria-pressed="false" aria-label="Play Sine Sub"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Sine Sub</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
+      <li class="snd" style="--own:#c09b6d"><button type="button" data-src="assets/sounds/organ-pedal.mp3" data-delay="44" aria-pressed="false" aria-label="Play Organ Pedal"><svg class="i-play" viewBox="0 0 20 24" aria-hidden="true"><path d="M0 0l20 12L0 24z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 0h5v16H1zM10 0h5v16h-5z" fill="currentColor"/></svg><span class="snd-n">Organ Pedal</span><span class="snd-d" aria-hidden="true">0:14</span></button></li>
     </ul>
   </section>
 
   <!-- the pages in the synth's own tab order, RUIN the star (owner's picks, 27 Dec) -->
   <section id="features" aria-label="Features">
+    <h2 class="title">Sound and movement</h2>
     <div class="pair">
       <figure><img src="assets/film/osc.jpg" alt="Close-up of oscillator A: its glowing waveform and its knobs" width="2560" height="1600" loading="lazy"><figcaption><h3>Sound source</h3><p>Two oscillators with up to seven unison voices, a clean sine sub on its own path and fourteen noise textures.</p></figcaption></figure>
       <figure><img src="assets/film/lfo.jpg" alt="Close-up of an LFO shape on the LFO page" width="2560" height="1600" loading="lazy"><figcaption><h3>Movement</h3><p>Six LFOs with humanize, drift and bloom, through a nine-row matrix. A held note keeps changing.</p></figcaption></figure>
@@ -65,6 +69,7 @@
       <img src="assets/film/ruin-page.jpg" alt="The RUIN page: a row of eight drive, filter and EQ boxes, the open Drive 1 with its spectrum, and the keyboard" width="2400" height="1371" loading="lazy">
       </div>
     </div>
+    <h2 class="title">Effects and presets</h2>
     <div class="pair">
       <figure><img src="assets/film/fx.jpg" alt="Close-up of the crush, tape and pitch boxes on the FX page" width="2560" height="1600" loading="lazy"><figcaption><h3>Effects</h3><p>Tape wow and drift, chorus, crush and a dark vintage reverb. Each one has its own low cut.</p></figcaption></figure>
       <figure><img src="assets/film/presets.jpg" alt="Close-up of the preset list on the PRESETS page" width="2560" height="1600" loading="lazy"><figcaption><h3>Presets</h3><p>Hand-built sounds on shelves. Every one opens on the page you see, so you can turn any knob and make it yours.</p></figcaption></figure>
@@ -72,18 +77,21 @@
   </section>
 
   <section class="specs" id="specs" aria-label="Specs">
+    <h2 class="title">Specs</h2>
     <dl>
-      <div><dt>CPU for each voice</dt><dd>3%</dd></div>
-      <div><dt>install size</dt><dd>25 MB</dd></div>
-      <div><dt>voices at once</dt><dd>8</dd></div>
-      <div><dt>internet needed</dt><dd>0</dd></div>
+      <div><dt>CPU per voice</dt><dd>3%</dd></div>
+      <div><dt>Install size</dt><dd>25 MB</dd></div>
+      <div><dt>Voices at once</dt><dd>8</dd></div>
+      <div><dt>Internet needed</dt><dd>0</dd></div>
     </dl>
     <p>VST3 and standalone. Windows 10+ and macOS 11+.</p>
   </section>
 
   <section class="end" id="buy" aria-label="Buy RUIN-1">
-    <div class="lockup"><img class="mark" src="../design/logo-tight.svg" alt="" width="109" height="100"><span class="word"><b>RUIN-1</b><i aria-label="Synthesizer" role="text"><u>S</u><u>Y</u><u>N</u><u>T</u><u>H</u><u>E</u><u>S</u><u>I</u><u>Z</u><u>E</u><u>R</u></i></span></div>
-    <div class="row"><a class="btn b1 big" href="#buy">Buy RUIN-1</a><span class="price">€99</span></div>
+    <div class="end-h">
+      <div class="lockup"><img class="mark" src="../design/logo-tight.svg" alt="" width="109" height="100"><span class="word"><b>RUIN-1</b><i aria-label="Synthesizer" role="text"><u>S</u><u>Y</u><u>N</u><u>T</u><u>H</u><u>E</u><u>S</u><u>I</u><u>Z</u><u>E</u><u>R</u></i></span></div>
+      <div class="row"><a class="btn b1" href="#buy">Buy RUIN-1</a><span class="price">€99</span></div>
+    </div>
     <img class="end-bg" src="assets/film/buy.jpg" alt="The RUIN-1 synthesizer at the end of a tunnel of red light" width="2880" height="1500" loading="lazy">
   </section>
 </main>

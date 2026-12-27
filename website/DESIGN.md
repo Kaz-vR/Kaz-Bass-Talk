@@ -95,27 +95,29 @@ Solid `#f23005` (no glow) is for Buy and the play button of the trailer.
 - Headings: weight 300, letter-spacing -0.02em. Sizes in section 5.
 - The RUIN-1 name: weight 400, very wide tracking (0.40em), 64px on desktop; "SYNTHESIZER" under it at
   13px, weight 500, `#c9c3bd`, spaced by main.js to the width of RUIN-1.
-- Labels (Sound, Inside, Specs): 11-12px, uppercase, tracking 0.3em, logo orange.
-- Body: weight 300, 16-19px, line-height 1.6, `--soft`.
-- Spec numbers: weight 200, 42px, a small label under each.
-- Buttons: 12px, weight 600, uppercase, tracking 0.22em.
+- Body: weight 400, 17px, line-height 1.55, `--soft` `#cfc9c3`; the boxes `--card` `#171412`.
+- Spec numbers: weight 300, 52px, a small label under each.
+- Buttons: 15px (menu Buy 13px), weight 600, uppercase, tracking 0.08em.
 
 ---
 
 ## 5. Shapes and spacing
 
 - **Buttons are square. Never rounded** (owner: rounded doesn't fit the synth). This includes the arrows.
-  - Main: solid OSC B orange (`--buy`), near-black text, no glow; hover the logo orange. 50px tall beside the price.
+  - Main: solid OSC B orange (`--buy`), near-black text, no glow; hover the logo orange. 56px tall beside the price.
   - Secondary: 1px `#4a4542` outline, light text. Same size.
-  - Small (menu Buy): height 32px.
+  - Small (menu Buy): height 40px.
   - Arrows: 52 x 52px square outline, hover red outline and glow.
 - **No divider lines** anywhere (owner: "I like the removal of the lines"). Separate parts with space.
 - **No frames around the video.** It sits in the darkness and becomes part of the background.
 - **Every part fits one screen** (owner's pick, 27 Dec, "same page, smaller": everything was too big and took ages to
   scroll through; the denser side-by-side layouts were turned down as crowded). The column (`--col`) follows the window's
   height: 960 px on a 780 px high laptop window, 740 to 1040. The whole page is about 6 screens (it was 9). Check new parts
-  against a 1440 x 780 window. Only the hero, "Hear it.", the RUIN part and the Buy picture reach the screen's edges.
-- **Sizes now:** pitch 60 x `--h` (40px), the RUIN title 36, "Hear it." 34, spec numbers 42, card titles 20, text 15-16, small 14.
+  against a 1440 x 780 window. Only the hero, "Hear it", the RUIN part and the Buy picture reach the screen's edges.
+- **Sizes now** (owner's pick "2 Titles", 27 Dec: polished, easier to read): pitch 60 x `--h` (40px), every part's title 36
+  (phone 32), spec numbers 52, card titles 22, sounds 18-19, text 17, small 15. `--gap` 80px between the parts (phone 64).
+- **Every part starts with the same title** (`h2`), at the column's left edge: Trailer, Hear it, Sound and movement, The RUIN
+  page, Effects and presets, Specs. No full stops in titles.
 - Focus: 2px logo orange outline, 3px offset.
 
 ---
@@ -127,10 +129,11 @@ wide as RUIN-1. The triangle alone is "the icon".
 
 1. **Hero** (`.hero`): the synth from the front, sharp and fully lit, in red fog above dark water (`film/hero.jpg`), a little
    right of the middle; the logo, a one-line pitch, Buy and the price in the black on the left. Text is never on the synth.
-2. **Trailer** (`.film`, the video in `.trailer`): in the column, its title and one line in a box beneath it, like the cards (owner, 27 Dec); the still, a square play button; plays
+2. **Trailer** (`.film`, the video in `.trailer`): in the column, its title above, one line in a box beneath it, like the cards (owner, 27 Dec);
+   the still, a square "Play trailer" button; plays
    `assets/demo.mp4` (which has no sound yet) with its own controls, then goes back to the still.
-3. **Sounds** (`.sounds`, "Hear it."; owner's pick, 27 Dec, "the huge screen, each sound its own colour"): one
-   oscilloscope across the page. On the left six bank presets in a list, the picked one a solid bar; on the right its
+3. **Sounds** (`.sounds`, "Hear it"; owner's pick, 27 Dec, "the huge screen, each sound its own colour"): one
+   oscilloscope across the page. On the left six bank presets in a list with their length, the picked one a solid bar; on the right its
    figure, big. **Each sound has one of the synth's six colours, exact** (`--own`): Low Haze teal `#129b82` (amp), Reese
    `#f20000` (Osc A), Hoover `#f23005` (Osc B), Bladerunner `#7174da` (filter), Sine Sub `#9f62d8` (sub), Organ `#c09b6d`
    (noise). The bar, figure, grid and play marks follow it. It opens on the Reese. The figure is the sound drawn against
@@ -142,7 +145,7 @@ wide as RUIN-1. The triangle alone is "the icon".
    text under them; **the RUIN page, the star** (owner's pick "3. Red"): the whole page sharp and readable, in a
    doorway of light in a red room (`film/ruin-light.jpg`); then FX and Presets as a pair.
 5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.
-6. **Buy** (`.end`): the logo, Buy and the price in the middle, then the lit synth at the end of the tunnel
+6. **Buy** (`.end`): the logo on the left, Buy and the price on the right, then the lit synth at the end of the tunnel
    (`film/buy.jpg`, no text on it). Then the footer.
 
 ## 7. Phones and tablets (900px and under)

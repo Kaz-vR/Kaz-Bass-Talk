@@ -9,13 +9,14 @@
 /* the euro sign, which the files above don't have */
 @font-face { font-family: Inter; font-weight: 300; font-display: swap; src: url('../design/fonts/inter-euro-300-normal.woff2') format('woff2'); unicode-range: U+20AC; }
 :root {
-  --page: #000; --card: #100d0c; --ink: #ece8e4; --head: #f3eee8; --soft: #b5aea7; --on: #0a0100;
+  --page: #000; --card: #171412; --ink: #ece8e4; --head: #f3eee8; --soft: #cfc9c3; --on: #0a0100;
   --red: #f20000; --buy: #f23005; --hot: #f25d07;
   /* every part fits one screen (owner's pick, 27 Dec: "same page, smaller"), so the column follows the window's height:
      960 px on a 780 px high laptop window, never over 1040. --side is the space beside it, --h scales the hero's words. */
   --vh: 100vh;
   --col: clamp(740px, calc(var(--vh) * 1.23), 1040px);
   --side: max(40px, calc((100vw - var(--col)) / 2));
+  --gap: 80px; /* between the parts */
   --h: clamp(.6px, calc(var(--vh) / 1180), .8px);
 }
 @supports (height: 100svh) { :root { --vh: 100svh; } }
@@ -28,13 +29,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 ul { list-style: none; }
 :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
 h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--head); text-wrap: balance; }
+/* every part starts with the same title, above it (owner's pick "2 Titles", 27 Dec) */
+h2 { font-size: 36px; line-height: 1.1; }
+.title { padding: 0 var(--side); margin-bottom: 28px; }
 
 /* ---------- buttons: square, solid */
-.btn { height: 56px; padding: 0 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; transition: background .25s; }
+.btn { height: 56px; padding: 0 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transition: background .25s; }
 .b1 { background: var(--buy); color: var(--on); } .b1:hover { background: var(--hot); }
-.bs { height: 32px; padding: 0 20px; font-size: 12px; }
-.big { height: 50px; padding: 0 32px; }
-.row { display: flex; align-items: center; gap: 20px; }
+.bs { height: 40px; padding: 0 24px; font-size: 13px; }
+.row { display: flex; align-items: center; gap: 24px; }
 .price { font-size: 32px; line-height: 1; font-weight: 300; letter-spacing: -.03em; color: var(--head); }
 
 /* ---------- the logo: the triangle as tall as the two words, SYNTHESIZER as wide as RUIN-1 */
@@ -45,10 +48,10 @@ h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--
 .lockup u { text-decoration: none; }
 
 /* ---------- the menu: on the shot; a dark bar once the page scrolls */
-.nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 var(--side); transition: height .4s, background .4s; }
-.nav.small { height: 56px; background: rgba(10,8,7,.95); }
+.nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 var(--side); transition: height .4s, background .4s; }
+.nav.small { height: 60px; background: rgba(10,8,7,.95); }
 .nav-logo img { height: 22px; width: auto; }
-.links { display: flex; gap: 40px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #d2ccc6; }
+.links { display: flex; gap: 36px; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
 .links a { padding: 10px 0; transition: color .25s; } .links a:hover, .links a.on { color: var(--hot); }
 
 /* ---------- 1 HERO: the synth as a dark shape in red fog, the words in the black on its left */
@@ -59,86 +62,90 @@ h2 { font-weight: 300; line-height: 1.06; letter-spacing: -.025em; color: var(--
 .hero-t { position: absolute; z-index: 2; left: var(--side); top: 46%; transform: translateY(-50%); width: calc(400 * var(--h)); }
 .pitch { font-weight: 300; font-size: calc(60 * var(--h)); line-height: 1.06; letter-spacing: -.025em; color: var(--head); text-wrap: balance; margin: calc(56 * var(--h)) 0 calc(44 * var(--h)); }
 
-/* ---------- 2 TRAILER: in the column, its title in a box beneath it, like the cards */
-.film { margin: 20px var(--side) 0; background: var(--card); scroll-margin-top: 88px; }
-.film-t { padding: 18px 24px 24px; } .film-t p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+/* ---------- 2 TRAILER: in the column, a line about it in a box beneath it, like the cards */
+.film { margin-top: 8px; scroll-margin-top: 88px; }
+.film-b { margin: 0 var(--side); background: var(--card); }
+.film-t { padding: 22px 28px 24px; color: var(--soft); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
 .trailer { position: relative; background: #000; aspect-ratio: 16 / 9; overflow: hidden; }
 .trailer video { width: 100%; height: 100%; object-fit: cover; }
 .trailer-b { position: absolute; inset: 0; width: 100%; }
-.trailer-i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; aspect-ratio: 1; display: grid; place-items: center; background: var(--buy); color: var(--on); transition: background .25s; }
-.trailer-i svg { width: 26%; margin-left: 4%; }
+.trailer-i { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 64px; padding: 0 28px; display: flex; align-items: center; gap: 16px; font-size: 16px; font-weight: 600; white-space: nowrap; background: var(--buy); color: var(--on); transition: background .25s; }
+.trailer-i svg { width: 15px; }
 .trailer-b:hover .trailer-i { background: var(--hot); }
 .trailer.playing .trailer-b { display: none; }
 
 /* ---------- 3 SOUNDS: one wide oscilloscope; the list on the left, the picked sound's figure on the right, all in that
    sound's own colour (--c, set by main.js) */
 @property --c { syntax: '<color>'; inherits: true; initial-value: #f20000; }
-.sounds { --sh: clamp(490px, calc(var(--vh) * .72), 680px); --cx: calc(100% - var(--side) + 25px - var(--sh) / 2); --line: color-mix(in srgb, var(--c) 17%, transparent);
-  position: relative; height: var(--sh); margin: 80px 0; padding: 0 var(--side); display: flex; flex-direction: column; justify-content: center; overflow: hidden; transition: --c .3s; }
+.sounds { --sh: clamp(520px, calc(var(--vh) * .77), 680px); --cx: calc(100% - var(--side) + 25px - var(--sh) / 2); --line: color-mix(in srgb, var(--c) 17%, transparent);
+  position: relative; height: var(--sh); margin: var(--gap) 0; padding: 0 var(--side); display: flex; flex-direction: column; justify-content: center; overflow: hidden; transition: --c .3s; }
 .sounds::before { content: ''; position: absolute; inset: 0; left: calc(var(--cx) - 2800px); width: 5600px; background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 70px 70px, linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 70px 70px; }
 .scope { position: absolute; top: 0; right: calc(var(--side) - 25px); width: var(--sh); height: 100%; }
-.sounds h2 { position: relative; font-size: 34px; margin-bottom: 24px; }
-.sounds ul { position: relative; width: min(380px, 38%); margin-left: -18px; }
-.snd button { display: flex; align-items: center; gap: 18px; width: 100%; height: 52px; padding: 0 18px; font-size: 16px; color: var(--ink); white-space: nowrap; transition: height .25s, color .25s; }
+.sounds h2 { position: relative; margin-bottom: 22px; }
+.sounds ul { position: relative; width: min(400px, 42%); margin-left: -18px; }
+.snd button { display: flex; align-items: center; gap: 18px; width: 100%; height: 56px; padding: 0 18px; font-size: 18px; color: var(--ink); white-space: nowrap; transition: height .25s, color .25s; }
 .snd svg { flex: none; width: 12px; color: var(--own); } .snd .i-pause { display: none; }
 .snd button:hover { color: var(--own); }
-.snd.pick button { height: 72px; font-size: 18px; background: var(--own); color: var(--on); } .snd.pick svg { color: var(--on); }
+.snd.pick button { height: 72px; font-size: 19px; background: var(--own); color: var(--on); } .snd.pick svg { color: var(--on); }
+.snd-d { margin-left: auto; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--soft); } .snd button:hover .snd-d, .snd.pick .snd-d { color: inherit; }
+.snd.pick button:hover { color: var(--on); }
 .snd.on .i-play { display: none; } .snd.on .i-pause { display: block; }
 
 /* ---------- 4 FEATURES: a pair, the RUIN page in its doorway of light, a pair */
 #features { scroll-margin-top: 88px; }
-h3 { font-weight: 400; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; color: var(--head); }
+h3 { font-weight: 400; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; color: var(--head); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 var(--side); }
-.pair figure { background: var(--card); padding-bottom: 24px; }
+.pair figure { background: var(--card); padding-bottom: 28px; }
 .pair img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.pair figcaption { padding: 18px 24px 0; }
-.pair p { margin-top: 6px; font-size: 15px; line-height: 1.5; max-width: 440px; color: var(--soft); text-wrap: pretty; }
+.pair figcaption { padding: 22px 28px 0; }
+.pair p { margin-top: 8px; font-size: 17px; line-height: 1.55; color: var(--soft); text-wrap: pretty; }
 /* the RUIN page in a doorway: a red room, one frame of light round the page, as far out as the window allows */
-.ruin { isolation: isolate; --in: 44px; --out: min(60px, calc(var(--side) + var(--in) - 20px)); --up: 34px; margin: 72px 0; padding: calc(var(--up) * 2) calc(var(--side) + var(--in)); background: #2c0000 url('assets/film/ruin-light.jpg') center / cover; }
+.ruin { isolation: isolate; --in: 44px; --out: min(60px, calc(var(--side) + var(--in) - 20px)); --up: 34px; margin: var(--gap) 0; padding: calc(var(--up) * 2) calc(var(--side) + var(--in)); background: #2c0000 url('assets/film/ruin-light.jpg') center / cover; }
 .ruin-p { position: relative; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .ruin-p::before { content: ''; position: absolute; z-index: -1; inset: calc(var(--up) * -1) calc(var(--out) * -1); border: 9px solid var(--hot); box-shadow: 0 0 14px 2px var(--buy), 0 0 70px 8px rgba(242,48,5,.75), inset 0 0 14px 2px var(--buy), inset 0 0 70px 8px rgba(242,48,5,.75); pointer-events: none; }
-.ruin-t { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; padding: 26px 30px 24px; }
-.ruin h2 { font-size: 36px; }
-.ruin p { font-size: 16px; line-height: 1.55; max-width: 480px; margin-top: 2px; color: var(--soft); }
+.ruin-t { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; padding: 28px 30px; }
+.ruin p { text-wrap: pretty; font-size: 17px; line-height: 1.55; margin-top: 5px; color: var(--soft); }
 .ruin img { position: relative; width: 100%; height: auto; }
 
 /* ---------- 5 SPECS */
-.specs { padding: 72px var(--side) 0; }
-.specs dl { display: flex; justify-content: space-between; gap: 32px; }
+.specs { padding: var(--gap) var(--side) 0; } .specs .title { padding: 0; }
+.specs dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .specs dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
-.specs dd { font-size: 42px; line-height: 1; font-weight: 200; letter-spacing: -.04em; color: var(--head); white-space: nowrap; }
-.specs dt, .specs p { color: var(--soft); font-size: 14px; } .specs dt { margin-top: 6px; }
-.specs p { margin-top: 28px; }
+.specs dd { font-size: 52px; line-height: 1; font-weight: 300; letter-spacing: -.04em; color: var(--head); white-space: nowrap; }
+.specs dt, .specs p { color: var(--soft); font-size: 17px; } .specs dt { margin-top: 10px; }
+.specs p { margin-top: 32px; }
 
-/* ---------- 6 BUY: the logo and the button, then the lit synth in the tunnel */
-.end { display: flex; flex-direction: column; align-items: center; gap: 24px; padding-top: 76px; }
-.end-bg { width: 100%; height: max(calc(var(--vh) * .56), 30vw); object-fit: cover; object-position: 50% 80%; margin-top: 18px; }
+/* ---------- 6 BUY: the logo on the left, the button and the price on the right, then the lit synth in the tunnel */
+.end { padding-top: var(--gap); }
+.end-h { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 var(--side); }
+.end-bg { width: 100%; height: max(calc(var(--vh) * .56), 30vw); object-fit: cover; object-position: 50% 80%; margin-top: 40px; }
 
-.foot { display: flex; justify-content: space-between; gap: 20px; padding: 22px var(--side); background: #000; font-size: 13px; color: var(--soft); }
+.foot { display: flex; justify-content: space-between; gap: 20px; padding: 28px var(--side); background: #000; font-size: 15px; color: var(--soft); }
 .foot nav { display: flex; gap: 28px; } .foot a:hover { color: var(--head); }
 
 /* ---------- tablet and phone: one column */
 @media (max-width: 900px) {
-  :root { --h: .85px; --side: 24px; }
+  :root { --h: .85px; --side: 24px; --gap: 64px; }
   .links { gap: 22px; }
   .hero { height: auto; }
   .hero-bg { position: static; -webkit-mask: none; mask: none; width: 100%; height: auto; aspect-ratio: 1 / 1; max-height: 58vh; }
   .hero-bg img { object-position: 80% 30%; }
   .hero-t { position: relative; left: auto; top: auto; transform: none; width: auto; padding: 24px var(--side) 40px; }
   .pitch { margin: 26px 0; font-size: 40px; max-width: 8em; }
-  .film { margin-top: 24px; }
-  .sounds { --sh: min(calc(100vw - 48px), 440px); --cx: 50%; height: auto; margin: 56px 0; padding: 40px var(--side); } .sounds h2 { margin-bottom: 8px; }
+  .sounds { --sh: min(calc(100vw - 48px), 440px); --cx: 50%; height: auto; padding: 40px var(--side); } .sounds h2 { margin-bottom: 8px; }
   .scope { position: relative; right: auto; height: var(--sh); margin: 0 auto 20px; } .sounds ul { width: auto; margin: 0; }
   .pair { gap: 16px; }
-  .ruin { --in: 0px; --out: 12px; --up: 12px; margin: 56px 0; padding: 44px var(--side); }
+  .ruin { --in: 0px; --out: 12px; --up: 12px; padding: 44px var(--side); }
   .ruin-t { display: block; padding: 26px 24px; } .ruin p { margin-top: 10px; }
   .ruin-p::before { border-width: 3px; }
-  .specs { padding: 64px var(--side) 0; }
-  .end { padding-top: 64px; } .end-bg { height: auto; aspect-ratio: 1.15; max-height: 60vh; }
+  .end-bg { height: auto; aspect-ratio: 1.15; max-height: 60vh; }
 }
 @media (max-width: 600px) {
   .links { display: none; }
-  .trailer-i { width: 52px; }
+  h2 { font-size: 32px; } .title { margin-bottom: 20px; }
+  .trailer-i { height: 56px; padding: 0 22px; gap: 12px; }
+  .film-t { padding: 18px 20px 20px; } .pair figcaption { padding: 20px 20px 0; }
+  .end-h { flex-direction: column; align-items: flex-start; }
   .pair { grid-template-columns: 1fr; gap: 20px; }
   .specs dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; }
   .foot { flex-direction: column; padding: 28px 24px; }
