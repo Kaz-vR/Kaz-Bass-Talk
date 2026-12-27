@@ -1,152 +1,68 @@
-// RUIN-1 website: the menu, the demo video, the features strip and the reveals.
+// RUIN-1 website: the menu, the trailer and the sounds.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-// The menu: shrinks into a black bar once the page scrolls, and lights the link of the part you are in.
-const nav = document.querySelector('.nav');
-if (nav) {
-  const links = [...nav.querySelectorAll('.links a')];
+// The menu: a dark bar once the page scrolls; the link of the part you are in lights up.
+{
+  const nav = $('.nav'), links = $$('.links a');
   const onScroll = () => {
     nav.classList.toggle('small', scrollY > 40);
-    let cur = 'home';                                                   // Home lights while you are in the header
-    for (const id of ['sound', 'features', 'setup', 'buy']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * 0.4) cur = id; }
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = 'buy'; // the very bottom is the Buy part
-    links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${cur}`));
+    let cur = '';
+    for (const a of links) if ($(a.hash).getBoundingClientRect().top < innerHeight * 0.4) cur = a.hash;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = '#buy';
+    links.forEach((a) => a.classList.toggle('on', a.hash === cur));
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 }
 
-// The audio demo: the logo is the play button; until the video file is there, nothing happens.
-const vid = document.querySelector('.vid');
-const video = vid?.querySelector('video');
-vid?.querySelector('.vid-play')?.addEventListener('click', () => {
-  vid.classList.add('playing');
-  video.controls = true;
-  video.play().catch(() => { vid.classList.remove('playing'); video.controls = false; });
-});
-
-// The features strip: the current page in the middle, its neighbours at the sides, a loop with no ends
-// (owner's call): every page sits at its circular distance from the current one, so the last page is already
-// on the left of the first; a page that wraps round does so while it is out of sight.
-const strip = document.querySelector('.strip');
-if (strip) {
-  const slides = [...strip.querySelectorAll('.slide')];
-  const n = document.querySelector('.cap-n'), title = document.querySelector('.cap-title'), text = document.querySelector('.cap-text');
-  let cur = 0;
-  const where = (j) => { const c = slides.length; let d = (j - cur) % c; if (d > c / 2) d -= c; if (d < -c / 2) d += c; return d; };
-  const was = slides.map(where);
-  const show = (i) => {
-    const from = cur, to = (i + slides.length) % slides.length, dir = Math.sign(where(to)) || 1;
-    cur = to;
-    const step = slides[cur].offsetWidth + (innerWidth < 600 ? 14 : 34);
-    slides.forEach((s, j) => {
-      const d = where(j);
-      s.classList.toggle('jump', Math.abs(d - was[j]) > 1);
-      s.classList.toggle('far', Math.abs(d) > 1);
-      s.classList.toggle('on', d === 0);
-      s.style.transform = `translateX(${d * step}px) scale(${d === 0 ? 1 : 0.94})`;
-      was[j] = d;
-    });
-    if (from !== to) strip.dispatchEvent(new CustomEvent('slide', { detail: { from, to, dir } }));   // strip3d.js: the swing
-    n.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
-    title.textContent = slides[cur].dataset.title;
-    text.textContent = slides[cur].dataset.text;
-  };
-  document.querySelector('.cap .prev').addEventListener('click', () => show(cur - 1));
-  document.querySelector('.cap .next').addEventListener('click', () => show(cur + 1));
-  slides.forEach((s, j) => s.addEventListener('click', () => { if (j !== cur) show(j); }));
-  // swipe on touch screens (sideways gestures are the strip's, vertical scrolling stays the page's), drag with a mouse
-  let x0 = null, y0 = null, x1 = null;
-  const start = (x, y) => { x0 = x; y0 = y; x1 = x; };
-  const end = () => { if (x0 !== null && Math.abs(x1 - x0) > 40) show(cur + (x1 < x0 ? 1 : -1)); x0 = y0 = x1 = null; };
-  strip.addEventListener('touchstart', (e) => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  strip.addEventListener('touchmove', (e) => {
-    if (x0 === null) return;
-    x1 = e.touches[0].clientX;
-    if (Math.abs(x1 - x0) > Math.abs(e.touches[0].clientY - y0) && e.cancelable) e.preventDefault();
-  }, { passive: false });
-  strip.addEventListener('touchend', end);
-  strip.addEventListener('touchcancel', end);
-  strip.addEventListener('mousedown', (e) => start(e.clientX, e.clientY));
-  addEventListener('mousemove', (e) => { if (x0 !== null) x1 = e.clientX; });
-  addEventListener('mouseup', () => { if (x0 !== null) end(); });
-  strip.addEventListener('dragstart', (e) => e.preventDefault());
-  strip.tabIndex = 0;
-  strip.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
-  addEventListener('resize', () => show(cur));
-  show(0);
-}
-
-// The logo beside the name: its top on the top of the letters of RUIN-1, its bottom on the bottom of the letters
-// of SYNTHESIZER (owner's call). Measured from the font itself (at 1000 px: canvas rounds its metrics), so it
-// holds at every size; placed until the row settles.
-const ink = (el, txt) => {
-  const cs = getComputedStyle(el), g = document.createElement('canvas').getContext('2d'), k = parseFloat(cs.fontSize) / 1000;
-  g.font = `${cs.fontStyle} ${cs.fontWeight} 1000px ${cs.fontFamily}`;
-  const m = g.measureText(txt.toUpperCase()), r = el.getBoundingClientRect();
-  const lh = parseFloat(cs.lineHeight) || r.height, A = m.fontBoundingBoxAscent * k, D = m.fontBoundingBoxDescent * k;
-  const base = r.top + (lh - (A + D)) / 2 + A;
-  return { top: base - m.actualBoundingBoxAscent * k, bottom: base + m.actualBoundingBoxDescent * k };
+// The sounds: one plays at a time and stops at its end. The sound itself is a plain <audio>; its line is drawn from the
+// same file, decoded, at the moment being heard (if it can't be decoded, the still waveform stays).
+const audio = new Audio(); audio.preload = 'none';
+const waves = new Map();
+let now = null, ctx = null;
+const rows = $$('.snd');
+const btn = (row) => $('button', row);
+const decode = async (src) => {
+  if (waves.has(src)) return;
+  waves.set(src, null);
+  try { ctx ??= new OfflineAudioContext(1, 1, 24000); waves.set(src, await ctx.decodeAudioData(await (await fetch(src)).arrayBuffer())); } catch { /* the still waveform stays */ }
 };
-// SYNTHESIZER as wide as RUIN-1 (owner's call): its letter spacing set so its first and last letters' ink lines up with
-// RUIN-1's, measured from the font at 1000 px; the trailing spacing is cancelled so the box is the ink.
-const inkX = (el, txt, spacing) => {
-  const cs = getComputedStyle(el), g = document.createElement('canvas').getContext('2d'), k = parseFloat(cs.fontSize) / 1000, t = txt.toUpperCase();
-  g.font = `${cs.fontStyle} ${cs.fontWeight} 1000px ${cs.fontFamily}`;
-  const m = g.measureText(t);
-  return { left: -m.actualBoundingBoxLeft * k, width: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * k + spacing * (t.length - 1), n: t.length };
-};
-const matchWidths = () => {
-  const b = document.querySelector('.lockup .word b'), i = document.querySelector('.lockup .word i'); if (!b || !i) return;
-  const sb = parseFloat(getComputedStyle(b).letterSpacing) || 0, tb = inkX(b, b.textContent, sb), ti = inkX(i, i.textContent, 0);
-  const s = (tb.width - ti.width) / (ti.n - 1);
-  i.style.letterSpacing = `${s}px`; i.style.marginRight = `${-s}px`;
-  i.style.marginLeft = `${tb.left - ti.left}px`; // first letters' left ink edges on one line
-};
-const alignMark = () => {
-  const box = document.querySelector('.lockup'); if (!box) return;
-  matchWidths();
-  const mark = box.querySelector('.mark'), b = box.querySelector('.word b'), i = box.querySelector('.word i');
-  for (let t = 0; t < 4; t++) {
-    const top = ink(b, b.textContent).top, bottom = ink(i, i.textContent).bottom;
-    mark.style.height = `${bottom - top}px`;
-    mark.style.marginTop = `${(parseFloat(mark.style.marginTop) || 0) + top - mark.getBoundingClientRect().top}px`;
+const label = (row, on) => { row.classList.toggle('on', on); if (!on) row.classList.remove('live'); btn(row).setAttribute('aria-pressed', on); btn(row).setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${$('.snd-n', row).textContent}`); };
+const draw = () => {
+  if (!now || audio.paused) return;
+  const buf = waves.get(btn(now).dataset.src);
+  if (buf && !still) {
+    const cv = $('canvas', now), d = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'), a = buf.getChannelData(0), n = Math.round(buf.sampleRate * 0.09);
+    // start on a rising zero crossing, so the line stands still enough to read, as a scope does
+    let at = Math.max(1, Math.min(a.length - n * 2, Math.round(audio.currentTime * buf.sampleRate)));
+    for (let k = 0; k < n; k++) if (a[at + k - 1] < 0 && a[at + k] >= 0) { at += k; break; }
+    g.clearRect(0, 0, W, H); g.strokeStyle = getComputedStyle(cv).color; g.lineWidth = 4 * d; g.lineJoin = 'round';
+    g.beginPath();
+    for (let x = 0; x <= W; x += d) g.lineTo(x, H / 2 - Math.max(-1, Math.min(1, a[at + Math.floor(x / W * (n - 1))] * 1.6)) * H * 0.46);
+    g.stroke(); now.classList.add('live');
   }
+  requestAnimationFrame(draw);
 };
-// The header's scale on shorter computer screens (style.css, --hk): 1 from an 886 px tall window up (the header is
-// the synth, the logo and the buttons, about 730 px, with the same room round it as before), smaller below it
-// in proportion to the room under the menu (68 px), so everything in the header shrinks together; phones keep 1.
-const heroScale = () => {
-  const k = innerWidth > 600 ? Math.min(1, Math.max(0.5, (innerHeight - 68) / (886 - 68))) : 1;
-  document.documentElement.style.setProperty('--hk', k.toFixed(4));
-};
-heroScale();
-alignMark();
-document.fonts?.ready.then(alignMark);
-addEventListener('resize', () => { heroScale(); alignMark(); });
-
-// The parts ease up into view as they reach the screen (not with reduced motion).
-if (!still && 'IntersectionObserver' in window) {
-  const els = document.querySelectorAll('.part > .k, .part > h2, .vid, .strip, .cap, .specs, .note, .end > *');
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
-  els.forEach((el) => { el.classList.add('rv'); io.observe(el); });
-}
-
-// The fire and sparks: the header and the Buy part have rendered loops (index.html) with live sparks (sparks.js).
-// The Buy part's fire runs live for now (fire.html, owner's call): shown once its first frame is drawn, paused while
-// the Buy part is off screen; with reduced motion it is never started and the GIF's still stays.
-{
-  const bg = document.querySelector('.end-bg'), live = bg?.querySelector('iframe');
-  if (live && still) live.remove();
-  else if (live) {
-    addEventListener('message', (e) => { if (e.source === live.contentWindow && e.data === 'fire-ready') bg.classList.add('live'); });
-    new IntersectionObserver(([en]) => live.contentWindow?.postMessage(en.isIntersecting ? 'fire-play' : 'fire-pause', '*'), { rootMargin: '200px' }).observe(bg);
-  }
-}
-
-// Buy (the menu link and the buttons) takes you all the way to the bottom, the Buy part with its fire (owner's call).
-document.querySelectorAll('a[href="#buy"]').forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault();
-  scrollTo({ top: document.documentElement.scrollHeight, behavior: still ? 'auto' : 'smooth' });
-  history.replaceState(null, '', '#buy');
+const stop = () => { audio.pause(); if (now) label(now, false); };
+rows.forEach((row) => btn(row).addEventListener('click', () => {
+  if (now === row && !audio.paused) return stop();
+  const src = btn(row).dataset.src;
+  if (now !== row) { stop(); rows.forEach((r) => r.classList.toggle('open', r === row)); now = row; audio.src = src; }
+  $('.trailer video').pause();
+  label(row, true); decode(src);
+  audio.play().then(() => requestAnimationFrame(draw)).catch((e) => { if (e.name !== 'AbortError') label(row, false); });
 }));
+audio.addEventListener('ended', () => now && label(now, false));
+
+// The trailer: the still until it is pressed, then the video with its own controls; back to the still at the end.
+{
+  const box = $('.trailer'), v = $('video', box);
+  $('.trailer-b', box).addEventListener('click', () => {
+    stop(); box.classList.add('playing'); v.controls = true;
+    v.play().then(() => v.focus()).catch(() => { box.classList.remove('playing'); v.controls = false; });
+  });
+  v.addEventListener('ended', () => { box.classList.remove('playing'); v.controls = false; v.load(); });
+}

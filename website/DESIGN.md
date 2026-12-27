@@ -8,18 +8,17 @@ The site lives in `website/` (`index.html`, `style.css`, `main.js`). Shared bran
 
 ---
 
-## 1. The direction: "Siren", a red light in a dark room
+## 1. The direction: "Film" (owner's pick "A", 27 Dec)
 
-Grew out of round 1's redesign #2 "Light from darkness" (references: Hasselblad, Teenage Engineering,
-Apple MacBook Pro product pages), sharpened by the owner's notes into a siren: the red-orange of a red wall
-alarm light. Supporting references for the single red accent on black: Bloober Team, Raycast. The reference
-library is in `references/` (see `references/README.md`, tag `lorn`).
+**Every section is one big shot of the synth, like stills from the trailer**: dark, close, hazy, embers in the air, the
+synth's own lit controls the only light. It replaced the "Siren" page (3D synth, carousel, fire; kept in git and in
+`backups/live-2026-12-26`). Built from `website/index.html`, `style.css`, `main.js` (menu, trailer, sounds), `sparks.js`.
 
-**Mood:** pure black. The only light in the page is a red-orange alarm or siren glow. It must feel
-**dangerous and cinematic**, never cosy, warm-amber or friendly. It belongs with the synth's concept: dark,
-worn, cinematic, alive (LORN, see the root `CLAUDE.md`).
+**Mood:** dangerous and cinematic, never cosy, warm-amber or friendly; dark, worn, alive (LORN, root `CLAUDE.md`).
 
-**The one rule above all:** red is the only thing that glows on its own, and the only colour on Buy.
+**Stand-ins and placeholders, to replace:** the shots in `assets/film/` (the owner will redo the trailer's close-ups:
+replace the file, keep the name); the price, `.price`, in two places; the hero's line, `.pitch`. "Ruin" is never used as
+the slogan (owner's call: it reads as negative).
 
 ---
 
@@ -47,7 +46,8 @@ brightest point of a rendered fire is exactly `#f25d07` (never clipped to yellow
 ### Neutrals
 | Hex | Use |
 |---|---|
-| `#000000` | The page. Always pure black, never a tinted near-black |
+| `#14110f` | The page (`--page`) |
+| `#000000` | The hero, trailer, Buy part and footer |
 | `#f3eee8` | Headings, the RUIN-1 name (`--head`) |
 | `#ece8e4` | Text (`--ink`) |
 | `#9b958f` | Body text, ledes (`--soft`) |
@@ -74,35 +74,11 @@ Visual sheet of the whole palette: ask Claude to render it (the owner keeps a PN
 
 ---
 
-## 3. Light (the glows)
+## 3. Light
 
-Glows are layered and complex (the owner likes "the more complex gradient"), never one flat gradient, and
-always fade to pure black.
-- **Header** (owner's pick "E", in the trailer's style): smoke lit by a soft warm spotlight from the top right, darker
-  round the logo and text so they stay legible. Rendered with the trailer engine (`bg` shot,
-  `bg@ruin:real=1,og=1,tint=0.22,clear=1,fine=1,fluid=1.5,beams=2,sparks=0.65,hidesp=1` at **1600** wide: the smoke's
-  brightness depends on the render width) as a seamless 8 s loop (frames 25-224, the last 25 crossfaded into the
-  start) in `assets/header-smoke.mp4` (0.6 MB; a muted autoplaying video, since a GIF of it is 17 MB even at 800 wide),
-  poster `header-smoke.jpg`, cover-fitted behind everything (`.hero-bg`).
-- **Audio demo:** a soft red radial glow behind the video, `rgba(255,60,20,.14)` to `rgba(120,10,4,.08)`
-  to transparent.
-- **Buy part** (owner's pick of six fire pitches, 3 "Glow from below"): the header's kind of smoke lit by a band of
-  fire light along the bottom, rendered with the trailer engine (`bg@ruin:real=1,clear=1,cleary=0.6,bot=1,beams=6,fluid=1.6`
-  at 1600 wide, frames 20-124, a seamless loop of frames 40-124 with the last 20 crossfaded into 20-39), a dark area
-  behind the content; `assets/buy-fire.gif` (owner's call: a GIF; 800 wide, 10 frames a second, a palette per frame
-  with ordered dithering: a shared palette flattened the dark oranges into a patch that read as olive), cover-fitted
-  behind everything (`.end-bg`), still `buy-fire.jpg` with reduced motion.
-  **Live for now** (owner's call, so it is easy to change): `fire.html` runs the trailer engine itself
-  (`tools/trailer/shots.js` and `fluid.js`, the same look string, 1600 wide, 25 frames a second) in an iframe over the
-  GIF, faded in once its first frame is drawn and paused while the Buy part is off screen (`main.js`); the GIF stays
-  as the fallback (no WebGL, reduced motion, while the live fire warms up). It is heavy: the full engine, not a
-  lighter version, so it is a stand-in until the look is final and becomes a loop again. To publish: `fire.html`
-  with its paths rewritten (the import map to `./vendor/`, `cap: 'fire'`, `smoke: 'fire/smoke-owner.png'`, the font
-  to `design/fonts/`, the engine `./fire/shots.js`), and `fire/shots.js`, `fire/fluid.js`, `fire/smoke-owner.png`
-  copied from `tools/trailer/`, `fire/meta.json` from `website/fire/`.
-- **The synth image:** `drop-shadow(0 50px 60px rgba(0,0,0,.95))` plus a faint red glow
-  `drop-shadow(0 0 40px rgba(255,40,20,.18))`.
-- Every section with a glow has `overflow: hidden`, so glows never cause sideways scrolling.
+The light is in the shots themselves (haze, glow and embers graded in). The only live light is `sparks.js`: a few slow
+embers over the hero and the Buy part. The page is `#14110f`; the hero, trailer, Buy part and footer are black.
+Solid `#f23005` (no glow) is for Buy, the play buttons and the sound that is picked.
 
 ---
 
@@ -127,98 +103,43 @@ always fade to pure black.
 ## 5. Shapes and spacing
 
 - **Buttons are square. Never rounded** (owner: rounded doesn't fit the synth). This includes the arrows.
-  - Main: solid OSC B orange (`--buy`), black text, its glow. Height 48px, padding 0 28px.
+  - Main: solid OSC B orange (`--buy`), near-black text, no glow; hover the logo orange. 72px tall beside the price.
   - Secondary: 1px `#4a4542` outline, light text. Same size.
   - Small (menu Buy): height 34px.
   - Arrows: 52 x 52px square outline, hover red outline and glow.
 - **No divider lines** anywhere (owner: "I like the removal of the lines"). Separate parts with space.
 - **No frames around the video.** It sits in the darkness and becomes part of the background.
-- **One screen per part** (owner's call): every part (Header, Audio Demo, Features, Set up, Buy part with the
-  footer) is exactly one screen tall, on phones and computers, its content centred under the menu. Each part's big
-  visual (the synth, the video, the carousel) is sized from the screen's height, so the whole part always fits; checked
-  at 1920x1080, 1440x900, 1366x768, 1280x720, 820x1180, 430x932, 390x844 and 375x667. The black space is the
-  screen's own: no extra gaps between parts.
-- **Optical centring** (owner's call): each part's content sits a little above the true middle (the empty space
-  split about 44 above / 56 below, between the menu bar and the screen's bottom; the Header 34 / 66, since the tilted
-  synth reads low), using two invisible spacers per part (`.sp-a`, `.sp-b`). Measured from the visible pixels at five
-  sizes. The Audio Demo is the exception until the video exists: its empty 16:9 box is centred, so the play icon
-  looks low; with the video in it, the part is balanced.
+- **One unit for the whole page**: `--u` is 1 px on a 1440 px wide window and grows and shrinks with it (.7 to 1.5);
+  `--h` also follows the height, for the hero and the Buy part. So a laptop shows the same page as a desktop (owner's call).
 - Focus: 2px logo orange outline, 3px offset.
 
 ---
 
-## 6. The parts (the owner's names for them)
+## 6. The parts (the owner's order, 27 Dec)
 
-**"The logo" (owner's word)** means the whole lockup: the triangle icon, the word **RUIN-1**, and the word
-**SYNTHESIZER** under it, together. The triangle alone is "the icon". On the website the full logo is in the Header;
-the menu, the play button and the Buy part show the icon only. Its rules: the icon's top meets the top of the letters
-of RUIN-1 and its bottom the bottom of the letters of SYNTHESIZER; **SYNTHESIZER is exactly as wide as RUIN-1** (its
-letter spacing is set from the font in `main.js`, first and last letters lined up with RUIN-1's at every size).
+**"The logo" (owner's word)** means the whole lockup: the triangle, **RUIN-1** and **SYNTHESIZER** under it, exactly as
+wide as RUIN-1. The triangle alone is "the icon".
 
-Use these names when talking about the site.
+1. **Hero** (`.hero`): one shot fitted to the height and held right; the logo, a one-line pitch, Buy and the price in the
+   dark on the left. Text is never on the synth, the menu never over the synth's logo.
+2. **Trailer** (`.trailer`): the still, a square play button, "Watch the trailer"; plays `assets/demo.mp4` (which has no
+   sound yet) with its own controls, then goes back to the still.
+3. **Sounds** (`.sounds`, "Hear it."): six bank presets. The picked one is a tall solid `#f23005` bar, the rest quiet rows
+   in the synth's module colours. The clips are played by the synth's own engine: `npx tsx tools/site-sounds.ts <dir>`,
+   then MP3 at 192k (gains: low haze +3.5, hoover -1, sine sub +6, organ +4.5 dB). The lines are each clip's real
+   waveform and follow the sound while it plays. One plays at a time; the trailer and the sounds stop each other.
+4. **Features** (`.shot`): four close-ups on 70 % of the width, sides swapping, the words in the dark beside them.
+5. **Specs** (`.specs`): four large thin numbers and one line about systems and formats.
+6. **Buy** (`.end`): the logo above the synth, Buy and the price below it. Then the footer.
 
-1. **Header** (`.hero`): the menu on top (icon left, Home / Sound / Features / Specs / Buy in the middle: Home takes you to the Header, Buy to the Buy part; small red Buy right); it
-   stays fixed and shrinks into a black bar when the page scrolls. Below it, **one centred column** (owner's call,
-   "for now"):
-   - **the synth in 3D, in the middle** (`hero3d.js`, three.js self-hosted in `vendor/`, MIT): a box with the synth's
-     picture on its face, deep wooden cheeks, the body running from wood to wood (no holes). **No lighting at all**:
-     every surface shows the picture's own colours exactly (colours pass straight through; measured against the flat
-     picture within half a level). At rest it faces you straight on, tipped back 3 degrees, turning round its exact
-     middle; it follows the mouse a little (about 14 degrees), drag it to turn it all the way, let go and it springs
-     back. The picture `<img>` underneath is the fallback (no WebGL, reduced motion);
-   - under it, centred: the logo, the lede, the two buttons (Buy now, Hear it), the tiny "VST3 Standalone Fully
-     offline" line;
-   - the logo is aligned so the icon's top meets the top of the letters of RUIN-1 and its bottom the bottom of the
-     letters of SYNTHESIZER (measured from the font in `main.js`, holds at every size).
-2. **Audio Demo** (`#sound`): label "Sound", heading "Trailer" (owner's call; the video is the trailer shots so far, `assets/demo.mp4`), the video with no frame, always playing in a muted loop (no play button). Until the
-   video plays, the glowing logo is the play button with a small "▷ Play" under it (no box around the
-   logo). The video file goes in `website/assets/demo.mp4`.
-3. **Features** (`#features`): label "Inside", heading "Every page lights up.", and the **carousel**. It
-   must always stay a carousel (owner): the current page big in the middle, its neighbours faded at the
-   sides (opacity .28, greyed), a **loop with no ends** (on page 1 the last page is already on the left),
-   each page the **same 3D synth as the header** (owner's call; `strip3d.js`: the box with the page's picture on its
-   face, unlit, one shared renderer), at the old clips' size and place, facing you straight on: **no tilt and no
-   mouse following** (owner's call). Going to the next or previous page gives a small springy swing (owner's pick of
-   the two tried: the first): the arriving page turns in from the side it comes from at 11 degrees, dipped 2 degrees,
-   and settles with a slight overshoot; the leaving one turns away a little. Stills for now, taken by `node tools/site-feature-shots.mjs` into `website/assets/shots/pages/` (the owner
-   wants the displays moving later). Under it, the caption from 2.1: square arrow, the counter "01 / 06" and the title on the left, the
-   description on the right, square arrow. Swipe on phones, drag with a mouse, click a side page, arrow
-   keys.
-4. **Set up** (`#setup`): label "Specs", heading "Light on the machine.", four large thin numbers (3% CPU
-   per voice, 25 MB install size, 0 internet needed, 8 voices), one line about systems and formats.
-5. **Buy part** (`#buy`): the logo, "Your sound. Its ruin.", one red "Buy RUIN-1", over the fire loop and its
-   rising sparks, right above the footer.
-6. **Footer**: "© 2026 RUIN-1" and the links, small and dim.
+## 7. Phones and tablets (900px and under)
 
----
-
-## 7. Phones (600px and under)
-
-One centred column. The header stacks (the 3D synth edge to edge, then the logo, lede, buttons full width up
-to 300px); on touch, a sideways drag turns the synth and vertical scrolling stays the page's. The menu keeps only the logo and the small Buy. The carousel's slides are 86vw; the
-caption puts the arrows beside the title and the description below. Specs in two columns. The footer is
-centred. No sideways scrolling at 375-390px; check it every time.
+Each shot the full width, its words under it. The picked sound's waveform goes under its name. The menu's links go at 600px.
 
 ## 8. Motion
 
-- **Scroll snapping** (owner's call): on phones it is firm (`scroll-snap-type: y mandatory`): every swipe lands on
-  the next part, perfectly framed. On computers it is gentle (`proximity`): wheels and trackpads scroll freely, and
-  the page only settles onto a part when you stop close to it. The footer shares the last screen with the Buy part.
-
-Restrained (owner picked motions 1 and 3 from the motion pitches):
-- Parts ease up into view once as they reach the screen (0.8s, `cubic-bezier(.2,.7,.2,1)`).
-- The menu shrinks into a black bar on scroll and lights the link of the part you are in.
-- The carousel slides with the same curve.
-- **Header sparks** (`sparks.js`): the trailer's sparks, live over the smoke loop: few (as many as mockup E, about 20 on a
-  laptop screen), born where they glow and drifting very slowly up (4-11 px a second), each at its own
-  depth (sharp short streaks in the focus band, soft discs nearer the lens), cooling `#f25d07` → `#f23005` →
-  `#f20000` → fading out, the glow one step cooler than the core. 30 frames a second, only while on screen; with
-  reduced motion no sparks and the smoke is its still poster.
-- **Buy sparks** (`sparks.js`, the same engine): the sparks of fire pitch 6, born along the bottom and rising out of the
-  fire as fast as the fire rises (owner's call: the loop's smoke moves about 2 % of its picture's width a second, so
-  0.6-1.4 x that, from the picture's cover-fitted width), a slight diagonal, dying on the way up (6-11 s); about 40
-  on a laptop screen.
-- Everything is off with `prefers-reduced-motion`.
+No scroll snapping, no reveals. The embers, the playing waveform, the sound rows opening, the menu's bar. All off with
+`prefers-reduced-motion`.
 
 ---
 
@@ -228,7 +149,7 @@ Likes: the synth in 3D in the header, unlit (true colours), tipped back slightly
 melting into the dark; the carousel; the synth angled; neon that looks truly neon (gamut edge plus glow);
 dark, dangerous, cinematic; restraint.
 
-Dislikes: rounded buttons; divider lines; soft amber or "cosy" warm gradients; text covering images;
+Dislikes: "ruin" as a slogan; rounded buttons; divider lines; soft amber or "cosy" warm gradients; text covering images;
 everything centred on desktop; content hugging the screen edges; colours that are pulled back and tame
 when they should be neon; obvious template looks; typical plugin-site clutter (sale banners, loud gradients).
 
@@ -265,7 +186,8 @@ service like UXKIN (owner's call). Use it for every design decision, before rely
   `design/` in **both** `index.html` and `style.css` (the font is loaded from the stylesheet; once it was missed and the
   site fell back to a system font). The published `tuner.js` loads the owner's saved tuning and forces some colours
   over the stylesheet: check the live page with that saved tuning loaded before saying a colour change is done.
-- **The tuner** (dev only, only in the published preview, never in `website/`; the ◐ button on the left turns it on):
+- **The tuner is not loaded on the Film page** (its handles sit on the old header and fire); its file stays online and in
+  `backups/live-2026-12-26`. How it worked: (dev only, only in the published preview, never in `website/`; the ◐ button on the left turns it on):
   balls for colours; on the header a **square** for the smoke's **Curves**, an **orange square** for the sparks' Curves
   (applied to the sparks as they look over black, their transparency kept), and on the Buy part a **red square** for
   the fire's Curves (the GIF's frames are decoded with `ImageDecoder` and played under the curves, since scripts only

@@ -71,5 +71,5 @@ const hero = document.querySelector('.hero');
 if (hero) sparks(hero, { bg: '.hero-bg', count: 16, base: 4, sharp: 0.7, v: [4, 7], life: [7, 8], sway: 2.5, streak: 0.12, rise: false });
 // the Buy part: pitch 6's sparks, rising out of the fire and dying on the way up
 const buy = document.querySelector('.end');
-if (buy) sparks(buy, { bg: '.end-bg', count: 34, base: 6, sharp: 0.62, fire: 0.02, life: [6, 5], sway: 3, streak: 0.12, rise: true });   // as fast as the fire (owner's call)
+if (buy) sparks(buy, { bg: '.end-bg', count: 16, base: 4, sharp: 0.7, v: [4, 7], life: [7, 8], sway: 2.5, streak: 0.12, rise: false });   // the same slow embers as the hero (layout A, Film)
 }
