@@ -24,11 +24,16 @@ now), the licence (row left out), a trailer with sound. macOS and AU are not lis
 | Hex | Variable | Use |
 |---|---|---|
 | `#070505` | `--bg` | The page, the oscilloscope |
-| `#151213` | `--band` | The lighter bands: presets, specifications |
-| `#0f0b0a` | `--row` | A preset's row |
 | `#ff3d17` | `--red` | The one red: Buy, the RUIN step, the picked preset, "Step 1", the oscilloscope's glow |
 | `#160300` | `--on` | Text on red |
 | `#d2cac7` | `--mut` | Secondary text |
+
+### The skin (owner, 27 Dec, picked from 20 versions made after a moodboard; `assets/skin/`)
+
+Each texture stays in its own part: **light leak** only in the trailer's band; **red fog** in Demo some presets and Specifications;
+**worn paint** on `h1`, `h2`, the Buy buttons and the picked preset, never in the red step; **cracked concrete** behind all five steps, the red one
+included. The synth pictures in the steps have the "close" shadow (dark, short, just under the picture). All textures are our own, drawn in code (`tools/site-skin/`)
+with noise (no photos). The cracks stay clear of the text: at 900 px and under they sit at the right edge.
 
 ## 3. Type
 
